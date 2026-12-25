@@ -22,11 +22,8 @@ npm run dev
 | Command | Does |
 | --- | --- |
 | `npm run dev` | shows the site while you write |
-| `npm run build` | writes the site to `dist` |
-| `npm run build:check` | the same, but first checks every example with TypeScript, and stops when something is wrong |
+| `npm run build` | checks every example with TypeScript, stops when something is wrong, and writes the site to `dist` |
 | `npm run preview` | shows what is in `dist` |
-
-`build:check` still finds examples to put right in the guides of `primitives`.
 
 ## What is where
 

@@ -9,8 +9,7 @@
   },
   "scripts": {
     "dev": "bspress dev",
-    "build": "bspress build",
-    "build:check": "bspress build --check",
+    "build": "bspress build --check",
     "preview": "bspress preview"
   },
   "devDependencies": {
