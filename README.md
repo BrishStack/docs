@@ -26,7 +26,7 @@ npm run dev
 | `npm run build:check` | the same, but first checks every example with TypeScript, and stops when something is wrong |
 | `npm run preview` | shows what is in `dist` |
 
-`build:check` still finds examples to put right in the guides of `ui` and `primitives`.
+`build:check` still finds examples to put right in the guides of `primitives`.
 
 ## What is where
 
