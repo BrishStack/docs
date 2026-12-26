@@ -9,8 +9,9 @@
   },
   "scripts": {
     "dev": "bspress dev",
-    "build": "bspress build --check",
-    "preview": "bspress preview"
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && bspress build --check && node playground/build.mjs",
+    "preview": "bspress preview",
+    "test": "tsc -p playground && node --test --test-concurrency=2 playground/test/page.test.mjs"
   },
   "devDependencies": {
     "@brishstack/compiler": "file:../js/packages/compiler",
@@ -27,6 +28,8 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",

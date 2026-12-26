@@ -40,8 +40,10 @@ export default defineConfig({
     { text: 'primitives', to: '/primitives/dialog' },
     { text: 'router', to: '/router/routes' },
     { text: 'press', to: '/press/getting-started' },
+    { text: { en: 'Playground', bn: 'প্লেগ্রাউন্ড' }, to: '/playground' },
   ],
   side: {
+    '/': [{ text: names.guides, pages: ['index', 'start', 'playground'] }],
     '/js': [{ text: names.guides, pages: ['index', 'dom', 'compiler', 'async', 'store', 'server'] }],
     '/css': [{ text: names.guides, pages: ['index', 'safety'] }],
     '/ui': [

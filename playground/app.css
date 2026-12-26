@@ -1,0 +1,40 @@
+/* The page has the header of the site, so it has its styles too, in one file: classes in two would not keep their order. */
+@import "@brishstack/css";
+@import "@brishstack/ui/theme.css";
+@import "../node_modules/@brishstack/press/src/theme/press.css";
+
+:root {
+  --code-word: light-dark(#cf222e, #ff7b72);
+  --code-text: light-dark(#0a3069, #a5d6ff);
+  --code-tag: light-dark(#116329, #7ee787);
+  --code-call: light-dark(#6639ba, #d2a8ff);
+  --code-number: light-dark(#0550ae, #79c0ff);
+  --code-note: light-dark(#59636e, #9198a1);
+}
+body,
+.shell {
+  display: flex;
+  flex-direction: column;
+}
+body {
+  height: 100dvh;
+}
+.shell {
+  flex: 1;
+  min-height: 0;
+}
+/* On a wide screen the header has all of its links. */
+@media (width >= 64rem) {
+  .shell > .side {
+    display: none;
+  }
+}
+.shell > main {
+  flex: 1;
+  /* The open menu of a phone pushes it down instead of flat. */
+  min-height: 22rem;
+  outline: none;
+}
+#playground {
+  height: 100%;
+}
