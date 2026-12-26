@@ -1,0 +1,74 @@
+%PDF-1.5
+1 0 obj
+<</Type/Catalog/Pages 2 0 R>>
+endobj
+2 0 obj
+<</Type/Pages/Kids[3 0 R]/Count 1>>
+endobj
+3 0 obj
+<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/ArtBox[0 0 200 200]/Contents 4 0 R/Resources<</Pattern<</P1 6 0 R/P2 7 0 R/P3 8 0 R>>>>>>
+endobj
+4 0 obj
+<</Length 885>>
+stream
+/Pattern cs /P1 scn
+156.389 53.65 m
+154.666 41.956 149.305 30.695 140.305 21.695 c
+118.045 -0.565 81.955 -0.565 59.695 21.695 c
+50.695 30.695 45.334 41.956 43.611 53.65 c
+46.409 48.776 49.886 44.19 54.038 40.038 c
+66.697 27.38 83.378 21 100 21 c
+116.622 21 133.303 27.38 145.962 40.038 c
+150.114 44.19 153.591 48.776 156.389 53.65 c
+h
+f
+/Pattern cs /P2 scn
+156.389 77.65 m
+154.666 65.956 149.305 54.695 140.305 45.695 c
+118.045 23.435 81.955 23.435 59.695 45.695 c
+50.695 54.695 45.334 65.956 43.611 77.65 c
+46.409 72.776 49.886 68.19 54.038 64.038 c
+66.697 51.38 83.378 45 100 45 c
+116.622 45 133.303 51.38 145.962 64.038 c
+150.114 68.19 153.591 72.776 156.389 77.65 c
+h
+f
+/Pattern cs /P3 scn
+59.695 150.305 m
+100 190.61 l
+140.305 150.305 l
+162.565 128.045 162.565 91.955 140.305 69.695 c
+118.045 47.435 81.955 47.435 59.695 69.695 c
+37.435 91.955 37.435 128.045 59.695 150.305 c
+h
+f
+endstream
+endobj
+5 0 obj
+<</Title(docs)>>
+endobj
+6 0 obj
+<</Type/Pattern/PatternType 2/Shading<</ShadingType 2/ColorSpace/DeviceRGB/Coords[19.39 29.325 180.61 29.325]/Extend[true true]/Function<</FunctionType 2/Domain[0 1]/N 1/C0[0.545 0.361 0.965]/C1[0.753 0.149 0.827]>>>>>>
+endobj
+7 0 obj
+<</Type/Pattern/PatternType 2/Shading<</ShadingType 2/ColorSpace/DeviceRGB/Coords[19.39 53.325 180.61 53.325]/Extend[true true]/Function<</FunctionType 2/Domain[0 1]/N 1/C0[0.31 0.49 1]/C1[0.357 0.239 0.961]>>>>>>
+endobj
+8 0 obj
+<</Type/Pattern/PatternType 2/Shading<</ShadingType 2/ColorSpace/DeviceRGB/Coords[19.39 121.805 180.61 121.805]/Extend[true true]/Function<</FunctionType 2/Domain[0 1]/N 1/C0[0.22 0.882 0.961]/C1[0.122 0.482 1]>>>>>>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000054 00000 n 
+0000000105 00000 n 
+0000000258 00000 n 
+0000001191 00000 n 
+0000001223 00000 n 
+0000001458 00000 n 
+0000001687 00000 n 
+trailer
+<</Size 9/Root 1 0 R/Info 5 0 R>>
+startxref
+1919
+%%EOF
