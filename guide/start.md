@@ -35,7 +35,7 @@ export default function App() {
 
 ## Get the packages
 
-They are not on npm yet, and their repositories are private until the first release. With access to them, build the two you need, with Node 22 or newer:
+They are not on npm yet, and their repositories are private until the first release. With access to them, build the two you need, with Node 22.12 or newer:
 
 ```sh
 git clone https://github.com/BrishStack/js.git

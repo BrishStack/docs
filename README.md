@@ -6,7 +6,7 @@ This repository holds only the first page, a guide to start with, and the settin
 
 ## Run it
 
-You need Node 22 or newer. The packages are not on npm yet, so their repositories must be beside this one:
+You need Node 22.12 or newer. The packages are not on npm yet, so their repositories must be beside this one:
 
 ```text
 js  css  icons  primitives  ui  router  press  docs
