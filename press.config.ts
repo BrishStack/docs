@@ -32,6 +32,7 @@ export default defineConfig({
     ...['ui', 'primitives', 'router', 'press'].map((name) => guides(name)),
   ],
   languages: { en: { name: 'English' }, bn: { name: 'বাংলা', from: 'bn' } },
+  codeTheme: { light: './theme/brishstack-light.json', dark: './theme/brishstack-dark.json' },
   nav: [
     { text: { en: 'Start', bn: 'শুরু' }, to: '/start' },
     { text: 'js', to: '/js' },
