@@ -2,15 +2,8 @@
 @import "@brishstack/css";
 @import "@brishstack/ui/theme.css";
 @import "../node_modules/@brishstack/press/src/theme/press.css";
+@import "../theme/code.css";
 
-:root {
-  --code-word: light-dark(#cf222e, #ff7b72);
-  --code-text: light-dark(#0a3069, #a5d6ff);
-  --code-tag: light-dark(#116329, #7ee787);
-  --code-call: light-dark(#6639ba, #d2a8ff);
-  --code-number: light-dark(#0550ae, #79c0ff);
-  --code-note: light-dark(#59636e, #9198a1);
-}
 body,
 .shell {
   display: flex;

@@ -11,7 +11,8 @@
     "dev": "bspress dev",
     "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && bspress build --check && node playground/build.mjs",
     "preview": "bspress preview",
-    "test": "tsc -p playground && node --test --test-concurrency=2 playground/test/page.test.mjs"
+    "theme": "node theme/make.mjs",
+    "test": "tsc -p playground && node --test --test-concurrency=2 theme/make.test.mjs playground/test/page.test.mjs"
   },
   "devDependencies": {
     "@brishstack/compiler": "file:../js/packages/compiler",

@@ -1,14 +1,28 @@
 import { For, type Renderable } from '@brishstack/js';
 
-const words = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|\b(import|export|from|default|const|let|return|if|else|for|of|in|new|async|await|function|type|interface|as|typeof|class(?!=)|throw|try|catch|true|false|null|undefined)\b|(<\/[\w.]*>?|(?<![\w)\]])<(?:[A-Za-z][\w.]*)?>?|(?<=[\"'}\s])\/?>)|\b(\d[\w.]*)\b|([\w$]+)(?=\s*\()/g;
-const looks = ['text-(--code-note)', 'text-(--code-text)', 'text-(--code-word)', 'text-(--code-tag)', 'text-(--code-number)', 'text-(--code-call)'];
+// Each kind of word, with its colour from the BrishStack code theme. The first that fits wins.
+const KINDS: [look: string, words: RegExp][] = [
+  ['italic text-(--code-cloud)', /\/\/[^\n]*|\/\*[\s\S]*?\*\//],
+  ['text-(--code-sea)', /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/],
+  // The name of a tag, and of a type where one can stand.
+  ['text-(--code-river)', /(?<=<\/|(?<![\w)\]])<)[A-Za-z][\w.]*|(?<=(?:[:<|&]|\b(?:type|interface|as|new|extends))\s*)(?:[A-Z]\w*|(?:string|number|boolean|void|unknown|any|never)\b)/],
+  ['text-(--code-mist)', /(?<=\s)[A-Za-z][\w:-]*(?==["'{])/],
+  ['text-(--code-dusk)', /\b(?:true|false|null|undefined|\d[\w.]*)\b/],
+  [
+    'text-(--code-rain)',
+    /\b(?:import|export|from|default|const|let|return|if|else|for|of|in|new|async|await|function|type|interface|as|typeof|class|extends|throw|try|catch)\b/,
+  ],
+  ['text-(--code-dusk)', /[\w$]+(?=\s*(?:<[\w\s[\]|,]*>)?\()/],
+  ['text-(--code-mark)', /[{}()[\]<>=;,.:?&|!+*/-]+/],
+];
+const words = new RegExp(KINDS.map(([, { source }]) => `(${source})`).join('|'), 'g');
 /** The code in pieces, each with its colour. Only a guess: the compiler decides what is right. */
 function pieces(code: string): { text: string; look: string }[] {
   const all: { text: string; look: string }[] = [];
   let end = 0;
   for (const match of code.matchAll(words)) {
     if (match.index > end) all.push({ text: code.slice(end, match.index), look: '' });
-    all.push({ text: match[0], look: looks[match.slice(1).findIndex((group) => group !== undefined)] ?? '' });
+    all.push({ text: match[0], look: KINDS[match.slice(1).findIndex((group) => group !== undefined)]?.[0] ?? '' });
     end = match.index + match[0].length;
   }
   all.push({ text: `${code.slice(end)}\n`, look: '' });

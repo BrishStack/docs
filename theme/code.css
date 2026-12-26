@@ -1,0 +1,11 @@
+/* Made by make.mjs. */
+:root {
+  --code-ink: light-dark(#090909, #f5f5f5);
+  --code-rain: light-dark(#224bb2, #84aefa);
+  --code-river: light-dark(#03697b, #7ad4e6);
+  --code-dusk: light-dark(#6938a7, #c5aaf7);
+  --code-sea: light-dark(#126e50, #7ddeb6);
+  --code-mist: light-dark(#405f74, #9cc0d6);
+  --code-cloud: light-dark(#636d77, #89939e);
+  --code-mark: light-dark(#555f69, #a2acb7);
+}
