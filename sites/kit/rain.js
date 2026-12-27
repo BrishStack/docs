@@ -224,7 +224,7 @@ function start() {
     for (const g of glasses) {
       if (g.off > high * 1.2) continue; water(g); const a = Math.cos(g.tilt) * scale; const b = Math.sin(g.tilt) * scale; const cx = (g.x + g.w / 2 + move) * scale; const cy = (floor + g.off - top) * scale;
       wordPen.setTransform(a / scale, b / scale, -b / scale, a / scale, cx, cy); const x = (-g.w / 2 - m) * scale; const y = (-high - m) * scale;
-      const sx = soft.width / wide; const sy = soft.height / (floor - top + high * 0.4); softPen.drawImage(g.pot, (g.x + move - m) * sx, (floor + g.off - high - m - top) * sy, (g.pot.width / scale) * sx, (g.pot.height / scale) * sy);
+      const sx = soft.width / wide; const sy = soft.height / (floor - top + high * 0.4); softPen.globalAlpha = clamp(1 - g.off / (high * 0.5), 0, 1); softPen.drawImage(g.pot, (g.x + move - m) * sx, (floor + g.off - high - m - top) * sy, (g.pot.width / scale) * sx, (g.pot.height / scale) * sy);
       wordPen.drawImage(g.body, x, y); wordPen.drawImage(g.pot, x, y); wordPen.drawImage(g.shine, x, y); wordPen.drawImage(g.rim, x, y);
     }
 
@@ -246,6 +246,12 @@ function start() {
     drawDrops(1.01, 9, 26);
   }
 
+  // The small drops below the word: how full each letter is, up to where they burst.
+  const small = [...box.querySelectorAll('.drops li')]; let turn = 0;
+  const tell = () => {
+    glasses.forEach((g, i) => { const full = Math.min(1, level(g) / 0.8); small[i].style.setProperty('--full', full === 1 ? '100%' : `${Math.round(14 + 72 * full ** 1.6)}%`); small[i].classList.toggle('full', full === 1); });
+    box.style.setProperty('--tint', grade > 0.02 ? css(mix(rgb.primitives[1], tint, grade)) : css(rgb.primitives[1]));
+  };
   const still = () => !raining && !hold && !cloud && !drops.length && !sparks.length && !rings.length && (risen < 0 || risen > 2) && glasses.every((g) => Math.abs(g.offSpeed) < 2 && Math.abs(g.tiltSpeed) < 0.02 && g.speed.every((v) => Math.abs(v) < 3));
   function frame(now) {
     if (!seen || document.hidden || still()) { running = false; return; }
@@ -253,7 +259,7 @@ function start() {
     slow = Math.max(0, slow + Math.min(60, now - before) - 22); if (slow > 700 && sharp > 0.75) { slow = 0; sharp = scale > 1.5 ? 1.5 : scale > 1 ? 1 : 0.75; lay(); }
     // The time of the first frame can lie before the start.
     step(clamp((now - before) / 1000, 0, 0.033)); before = now; draw();
-    box.style.setProperty('--eye-x', eye.x.toFixed(4)); box.style.setProperty('--eye-y', eye.y.toFixed(4)); requestAnimationFrame(frame);
+    box.style.setProperty('--eye-x', eye.x.toFixed(4)); box.style.setProperty('--eye-y', eye.y.toFixed(4)); if (!(turn++ % 6)) tell(); requestAnimationFrame(frame);
   }
   const wake = () => { if (running || !seen) return; running = true; before = performance.now(); requestAnimationFrame(frame); };
 
@@ -277,13 +283,13 @@ function start() {
     link.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && over()); link.addEventListener('pointerleave', off);
     link.addEventListener('focus', () => link.matches(':focus-visible') && over()); link.addEventListener('blur', off);
   }
-  const say = () => { toggle.textContent = raining ? 'Stop the rain' : 'Let it rain'; box.classList.toggle('dryer', !raining); };
+  const say = () => { toggle.ariaLabel = toggle.title = raining ? 'Stop the rain' : 'Let it rain'; box.classList.toggle('dryer', !raining); };
   toggle.hidden = false; say(); toggle.addEventListener('click', () => { raining = !raining; say(); wake(); });
   calm.addEventListener('change', () => { raining = !calm.matches; risen = 9; say(); wake(); });
   document.addEventListener('visibilitychange', wake);
   const look = () => { if (getComputedStyle(canvas).color !== ink) lay(); };
   new MutationObserver(look).observe(document.documentElement, { attributes: true }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', look);
-  new ResizeObserver(lay).observe(canvas); lay(); box.classList.add('ready');
+  new ResizeObserver(lay).observe(canvas); lay(); tell(); box.classList.add('ready');
   // Several reports can come at once. The last one is true.
   new IntersectionObserver((all) => { const entry = all.at(-1); seen = entry.isIntersecting; if (entry.intersectionRatio > 0.45 && risen < 0) risen = 0; wake(); }, { threshold: [0, 0.2, 0.46, 0.7] }).observe(canvas);
 }

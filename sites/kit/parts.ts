@@ -1,5 +1,5 @@
 import { renderIcon } from '@brishstack/icons';
-import { brandGithub, chevronDown } from '@brishstack/icons/set';
+import { brandGithub, chevronDown, pause, play } from '@brishstack/icons/set';
 import { Layout as BaseLayout, type View } from '@brishstack/press/theme';
 import { html } from '@brishstack/web/html';
 import { ssrRaw as raw } from '@brishstack/web/server';
@@ -10,6 +10,13 @@ const icon = (of: Parameters<typeof renderIcon>[0]) => raw(renderIcon(of, { size
 // In the order of the rainbow, from left to right.
 const clouds = ['icons', 'press', 'ui', 'primitives', 'js', 'css', 'router'] as const;
 const rain = JSON.stringify({ row: letters('brishstack'), colours: Object.fromEntries(clouds.map((name) => [name, colours[name]])) });
+/** A colour of that rainbow, from 0 to 1. */
+const hue = (part: number) => {
+  const at = part * (clouds.length - 1);
+  const low = Math.floor(at);
+  const of = (i: number) => colours[clouds[Math.min(i, clouds.length - 1)]!][1];
+  return `color-mix(in oklab, ${of(low)}, ${of(low + 1)} ${Math.round((at - low) * 100)}%)`;
+};
 const hub = address('docs');
 const footer = [
   ['Learn', [['Start', '/start'], ['The course', '/learn'], ['Playground', '/playground'], ['Examples', '/examples'], ['Which package', '/packages']]],
@@ -66,7 +73,11 @@ export const parts = (own: Site) => {
       <canvas aria-hidden="true"></canvas>
       <div class="dry" aria-hidden="true">${raw(word('brishstack', 190, 'var(--color-line)'))}</div>
       <nav aria-label="Packages"><ul class="clouds">${clouds.map((id, i) => html`<li style=${`--at:${i};--glow:${colours[id][1]}`}><a href=${address(id)} data-cloud=${id}>${raw(mark(id, 64))}<span>${id}</span></a></li>`)}</ul></nav>
-      <div class="rain-end"><p><span class="mouse">Point at a logo, and its colour rains. Press and hold to pour.</span><span class="touch">Press and hold to pour.</span> Can you fill every letter?</p><button type="button" class="btn btn-sm" data-rain-toggle="" hidden>Stop the rain</button></div>
+      <div class="rain-end"><div class="pour">
+        <p>Hold to pour</p>
+        <ul class="drops" aria-hidden="true">${[...'brishstack'].map((_, i) => html`<li style=${`--hue:${hue(i / 9)}`}></li>`)}</ul>
+        <button type="button" data-rain-toggle="" hidden>${icon(pause)}${icon(play)}</button>
+      </div></div>
     </div>
   </footer>`;
   const Layout = (view: View) => {
