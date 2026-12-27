@@ -18,7 +18,7 @@ body {
 }
 /* On a wide screen the header has all of its links. */
 @media (width >= 64rem) {
-  .shell > .side {
+  .shell .side {
     display: none;
   }
 }

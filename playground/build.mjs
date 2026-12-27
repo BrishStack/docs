@@ -1,14 +1,15 @@
 // Puts the playground into the pages that press made for it in `dist`, and a link to it at the live examples.
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import brishstack from '@brishstack/compiler/vite';
 import { brishstackCss as css } from '@brishstack/css/vite';
 import { build } from 'vite';
 
 const root = import.meta.dirname;
-const out = join(root, '../dist');
+/** The site is in `dist`, or in the folder that is named. */
+const out = resolve(process.argv[2] ?? join(root, '../dist'));
 const require = createRequire(import.meta.url);
 const modules = join(root, '../node_modules/@brishstack');
 
@@ -94,8 +95,8 @@ for (const file of Object.keys(pages)) {
   html = replace(html, '</head>', `<script type="module" src="${base}${page[0].fileName}"></script>\n</head>`);
   html = replace(
     html,
-    /<div class="mx-auto max-w-352[^"]*">(<nav class="side[\s\S]*?<\/nav>)<main[^>]*>([\s\S]*?<\/div>)[\s\S]*?(?=<p class="sr-only" role="status" data-said>)/,
-    '<div class="shell">$1<main id="page:text" tabindex="-1"><div id="playground" lang="en" dir="ltr"></div><noscript>$2</noscript></main></div>',
+    /<div class="mx-auto max-w-352[^"]*">(<div class="press-bar"><nav class="side[\s\S]*?<\/nav>)<\/div><main[^>]*>([\s\S]*?<\/div>)[\s\S]*?(?=<p class="sr-only" role="status" data-said>)/,
+    '<div class="shell">$1</div><main id="page:text" tabindex="-1"><div id="playground" lang="en" dir="ltr"></div><noscript>$2</noscript></main></div>',
   );
   writeFileSync(join(out, file), html);
 }
