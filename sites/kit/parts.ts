@@ -1,0 +1,96 @@
+import { renderIcon } from '@brishstack/icons';
+import { brandGithub, chevronDown } from '@brishstack/icons/set';
+import { Layout as BaseLayout, type View } from '@brishstack/press/theme';
+import { html } from '@brishstack/web/html';
+import { ssrRaw as raw } from '@brishstack/web/server';
+import { brish, colours, letters, mark, word } from './marks.ts';
+import { address, builder, names, type Site, sites } from './sites.ts';
+
+const icon = (of: Parameters<typeof renderIcon>[0]) => raw(renderIcon(of, { size: '1.125rem', class: 'shrink-0' }));
+// In the order of the rainbow, from left to right.
+const clouds = ['icons', 'press', 'ui', 'primitives', 'js', 'css', 'router'] as const;
+const rain = JSON.stringify({ row: letters('brishstack'), colours: Object.fromEntries(clouds.map((name) => [name, colours[name]])) });
+const hub = address('docs');
+const footer = [
+  ['Learn', [['Start', '/start'], ['The course', '/learn'], ['Playground', '/playground'], ['Examples', '/examples'], ['Which package', '/packages']]],
+  ['Project', [['Status', '/project#status'], ['Versions', '/project#versions'], ['Browsers', '/project#browsers'], ['Benchmarks', '/project#benchmarks'], ['Security', '/project#security']]],
+] as const;
+
+/** Links to the other sites, also where a guide names a file on GitHub that is a page of ours. */
+const toSites = (text: string) =>
+  text
+    .replaceAll('https://ui.brishstack.com/builder/', builder)
+    .replace(/https:\/\/(\w+)\.brishstack\.com/g, (all, name) => (name in sites ? address(name) : all))
+    .replace(/https:\/\/github\.com\/BrishStack\/(\w+)\/blob\/main\/docs\/([\w-]+)\.md/g, (all, name, page) =>
+      name in sites && !['engine', 'releasing'].includes(page) ? `${address(name)}/docs/${page === 'index' ? '' : `${page}/`}` : all);
+
+/** The numbers of a table, each with a bar. Every row has a scale of its own, or all share one when a row has one number. */
+const withBars = (text: string) =>
+  text.replace(/<table>[\s\S]*?<\/table>/g, (table) => {
+    if (!/<td[^>]*>[\d.,]+ (?:ms|µs|kB)<\/td>/.test(table)) return table;
+    const of = (cell: string) => Number(cell.replace(/[^\d.]/g, ''));
+    const cell = /<td[^>]*>([\d.,]+ (?:ms|µs|kB))<\/td>/g;
+    const numbers = (text: string) => [...text.matchAll(cell)].map(([, number]) => of(number!));
+    return table
+      .replace(/<tr>[\s\S]*?<\/tr>/g, (row) => {
+        const most = Math.max(...numbers(numbers(row).length > 1 ? row : table));
+        let at = 0;
+        return row.replace(cell, (_, text) => `<td><span class="bar${at++ ? '' : ' ours'}"><i style="--part:${(of(text) / most).toFixed(3)}"></i>${text}</span></td>`);
+      })
+      .replace(/<th[^>]*align-right[^>]*>/g, '<th>');
+  });
+
+export const parts = (own: Site) => {
+  const Header = (view: View) => {
+    const { SearchButton, Languages, ThemeButton } = view.parts;
+    return html`<header class="contents"><p class="press-notice">${view.notice}</p><div class="top">
+      <div class="top-in">
+        <nav class="flex items-center gap-1" aria-label="BrishStack sites"><a class="brand" href=${view.home} aria-label=${`BrishStack ${own}, home`}>${raw(mark(own, 32))}${raw(word(own, 15))}</a>
+        <details class="menu family">
+          <summary><span class="sr-only">All BrishStack sites</span>${icon(chevronDown)}</summary>
+          <ul>${names.map(
+            (id) => html`<li><a href=${address(id)} aria-current=${id === own ? 'true' : undefined}>${raw(mark(id, 36))}<span><b>${id}</b><small>${sites[id][0]}</small></span></a></li>`,
+          )}</ul>
+        </details></nav>
+        <nav aria-label=${view.texts.main} class="top-nav">${view.nav.map((link) => html`<a class="nav" href=${link.href} aria-current=${link.current}>${link.text}</a>`)}</nav>
+        <div class="tools">${SearchButton(view)}${Languages(view)}${ThemeButton(view)}<a class="github" href=${`https://github.com/BrishStack/${own}`} aria-label="GitHub">${icon(brandGithub)}</a></div>
+      </div>
+    </div></header>`;
+  };
+  const Footer = () => html`<footer class="foot">
+    <div class="foot-in">
+      <div class="foot-own"><p class="foot-logo">${raw(brish(56))}${raw(word('brishstack', 21))}</p><p>MIT licensed. Made with <a href=${address('press')}>press</a>.</p><p>No cookies, no trackers. Your choice of light or dark stays in this browser.</p></div>
+      ${footer.map(([name, links]) => html`<nav aria-label=${name}><h2>${name}</h2><ul>${links.map(([text, to]) => html`<li><a href=${hub + to}>${text}</a></li>`)}</ul></nav>`)}
+    </div>
+    <div class="rain" data-rain=${rain}>
+      <canvas aria-hidden="true"></canvas>
+      <div class="dry" aria-hidden="true">${raw(word('brishstack', 190, 'var(--color-line)'))}</div>
+      <nav aria-label="Packages"><ul class="clouds">${clouds.map((id, i) => html`<li style=${`--at:${i};--glow:${colours[id][1]}`}><a href=${address(id)} data-cloud=${id}>${raw(mark(id, 64))}<span>${id}</span></a></li>`)}</ul></nav>
+      <div class="rain-end"><p><span class="mouse">Point at a logo, and its colour rains. Press and hold to pour.</span><span class="touch">Press and hold to pour.</span> Can you fill every letter?</p><button type="button" class="btn btn-sm" data-rain-toggle="" hidden>Stop the rain</button></div>
+    </div>
+  </footer>`;
+  const Layout = (view: View) => {
+    const group = view.groups.find(({ links }) => links.some(({ current }) => current));
+    const crumbs =
+      view.kind === 'guide'
+        ? `<p class="crumbs"><a href="${view.home}">${own}</a>${group?.text ? `<span aria-hidden="true">/</span>${group.text}` : ''}</p>`
+        : '';
+    // The first page is a front, not a guide: the name at the top leads to it.
+    const groups = view.groups.map((each) => ({ ...each, links: each.links.filter(({ href }) => href !== view.home) })).filter(({ links }) => links.length);
+    return BaseLayout({ ...view, groups, html: crumbs + toSites(view.html) });
+  };
+  // press makes a section of every `##`. What stands above the first one is the opening, and the last one is the last call.
+  const Home = (view: View) => {
+    const drawn = withBars(
+      view.html.replace(/(<li>.*?)<code>(\w+)<\/code>/g, (all, start, id) =>
+        id in sites ? `${start}${mark(id, 36)}<small>${id}</small>` : all),
+    );
+    const at = drawn.indexOf('<section');
+    const last = drawn.lastIndexOf('<section');
+    return html`<div class=${`front guide front-${own}`}>
+      <section class="opening">${raw(drawn.slice(0, at))}</section>
+      ${raw(drawn.slice(at, last))}${raw(drawn.slice(last).replace('<section', '<section class="last"').replace('</section>', `<div class="last-mark" aria-hidden="true">${mark(own, 420)}</div></section>`))}
+    </div>`;
+  };
+  return { Header, Layout, Home, Footer };
+};

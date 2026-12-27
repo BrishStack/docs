@@ -6,7 +6,7 @@ This repository holds only the first page, a guide to start with, and the settin
 
 ## Run it
 
-You need Node 22.12 or newer. The packages are not on npm yet, so their repositories must be beside this one:
+You need Node 22.18 or newer. The packages are not on npm yet, so their repositories must be beside this one:
 
 ```text
 js  css  icons  primitives  ui  router  press  docs
@@ -25,6 +25,22 @@ npm run dev
 | `npm run build` | checks every example with TypeScript, stops when something is wrong, and writes the site to `dist` |
 | `npm run preview` | shows what is in `dist` |
 | `npm test` | tries the playground of `dist` in three browsers. Once before: `npx playwright install` |
+
+## The sites of the packages
+
+Each package gets a site of its own in `sites/`. `css` is the first.
+
+| Command | Does |
+| --- | --- |
+| `npm run sites -- dev css` | shows a site while you write, at the port in `sites/kit/sites.ts` |
+| `npm run sites -- build` | checks and builds all of them, or those that are named |
+| `npm run sites -- preview css` | shows what was built |
+| `npm run test:sites` | tries what was built in three browsers |
+
+- `sites/kit/`: what they share: header, footer with its rain, logos, letters, fonts and style.
+- `sites/<name>/`: the settings, the first page, the colour, and pages that only the site has. The guides stay in the repository of the package.
+
+Links between the sites lead to ports of this computer. With `ONLINE=1` they lead to `https://<name>.brishstack.com`.
 
 ## What is where
 

@@ -46,7 +46,15 @@ export default defineConfig({
   side: {
     '/': [{ text: names.guides, pages: ['index', 'start', 'playground'] }],
     '/js': [{ text: names.guides, pages: ['index', 'dom', 'compiler', 'async', 'store', 'server'] }],
-    '/css': [{ text: names.guides, pages: ['index', 'safety'] }],
+    '/css': [
+      {
+        text: names.guides,
+        pages: [
+          ...['index', 'from-tailwind', 'differences', 'themes', 'components', 'variants', 'own-classes'],
+          ...['safety', 'in-the-browser', 'editors'],
+        ],
+      },
+    ],
     '/ui': [
       { text: names.look, pages: ['theming', 'commands'] },
       {

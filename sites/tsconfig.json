@@ -1,0 +1,5 @@
+{
+  "extends": "../playground/tsconfig.json",
+  "compilerOptions": { "allowImportingTsExtensions": true, "types": ["node"] },
+  "include": ["kit/*.ts", "*/press.config.ts"]
+}

@@ -1,0 +1,4 @@
+@import "../kit/kit.css";
+@theme { --brand: oklch(53% 0.09 195); --brand-deep: oklch(40% 0.072 195); --brand-text: oklch(50% 0.09 195); --brand-soft: oklch(96% 0.02 195); --brand-line: oklch(86% 0.054 195); }
+@theme dark { --brand-text: oklch(72% 0.115 195); --brand-soft: oklch(25% 0.036 195); --brand-line: oklch(38% 0.054 195); }
+@theme (prefers-color-scheme: dark) { --brand-text: oklch(72% 0.115 195); --brand-soft: oklch(25% 0.036 195); --brand-line: oklch(38% 0.054 195); }
