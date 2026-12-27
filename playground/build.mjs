@@ -1,5 +1,5 @@
 // Puts the playground into the pages that press made for it in `dist`, and a link to it at the live examples.
-import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
@@ -8,8 +8,9 @@ import { brishstackCss as css } from '@brishstack/css/vite';
 import { build } from 'vite';
 
 const root = import.meta.dirname;
-/** The site is in `dist`, or in the folder that is named. */
+/** The site is in `dist`, or in the folder that is named. A site with a theme of its own names its stylesheet too. */
 const out = resolve(process.argv[2] ?? join(root, '../dist'));
+const style = resolve(process.argv[3] ?? join(root, 'app.css'));
 const require = createRequire(import.meta.url);
 const modules = join(root, '../node_modules/@brishstack');
 
@@ -35,7 +36,11 @@ const own = {
 
 const read = (file) => readFileSync(join(out, file), 'utf8');
 /** The pages, and the words of the links to them. */
-const pages = { 'playground/index.html': 'Open in playground', 'bn/playground/index.html': 'প্লেগ্রাউন্ডে খুলুন' };
+const pages = Object.fromEntries(
+  Object.entries({ 'playground/index.html': 'Open in playground', 'bn/playground/index.html': 'প্লেগ্রাউন্ডে খুলুন' }).filter(([file]) =>
+    existsSync(join(out, file)),
+  ),
+);
 const shell = read('playground/index.html');
 const [, base] = /href="([^"]*)assets\/press\.css"/.exec(shell);
 /** The classes of the header, which no file here has. */
@@ -55,6 +60,7 @@ async function bundle(input, options = {}) {
     resolve: {
       dedupe: names,
       alias: [
+        { find: './app.css', replacement: style },
         { find: /^(?:node:)?(path|assert)$/, replacement: `${root}/node-parts/$1.js` },
       ],
     },
@@ -84,14 +90,14 @@ const assets = join(out, 'assets/playground');
 rmSync(assets, { recursive: true, force: true });
 mkdirSync(assets);
 for (const each of [...frame, ...page]) writeFileSync(join(out, each.fileName), each.code ?? each.source);
-const style = page.find(({ fileName }) => fileName.endsWith('.css')).fileName;
+const sheet = page.find(({ fileName }) => fileName.endsWith('.css')).fileName;
 
 const replace = (text, from, to) => {
   if (!text.match(from)) throw new Error(`press draws its pages in another way now: there is no ${from}`);
   return text.replace(from, to);
 };
 for (const file of Object.keys(pages)) {
-  let html = replace(read(file), `${base}assets/press.css`, base + style);
+  let html = replace(read(file), `${base}assets/press.css`, base + sheet);
   html = replace(html, '</head>', `<script type="module" src="${base}${page[0].fileName}"></script>\n</head>`);
   html = replace(
     html,
@@ -109,7 +115,7 @@ const textOf = (html) =>
 let links = 0;
 for (const file of globSync('**/*.html', { cwd: out })) {
   const html = read(file);
-  const to = file.startsWith('bn/') ? 'bn/playground/index.html' : 'playground/index.html';
+  const to = file.startsWith('bn/') && pages['bn/playground/index.html'] ? 'bn/playground/index.html' : 'playground/index.html';
   const linked = html.replace(
     /(data-live="[^"]*"[^>]*><\/div>\n<div class="caption">.*?)(<\/div>\n<pre[^>]*><code[^>]*>)([\s\S]*?)(?=<\/code>)/g,
     (all, caption, between, code) => {
