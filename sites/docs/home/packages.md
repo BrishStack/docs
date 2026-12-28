@@ -16,10 +16,11 @@ Seven packages, each with one job. Take the one you need.
 
 ## What each one brings along
 
-Install the packages in the last column together with the one you take. What your visitors load depends only on what you import.
+Required runtime dependencies install automatically with `npm`, `pnpm`, `yarn`, and `bun`. What your visitors load depends only on what you import.
 
 | Package | What it is | Needs |
 | --- | --- | --- |
+| cli | interactive `brishstack` / `bstack` CLI and `create-brishstack` wizard | nothing (delegates to installed package CLIs) |
 | css | classes, and a compiler for them | nothing |
 | js | signals, components, a store, and the DOM | nothing. JSX needs its compiler while you build |
 | icons | 304 icons and 32 brand logos | nothing. The JSX components need js |

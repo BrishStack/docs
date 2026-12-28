@@ -6,7 +6,7 @@ export default site('docs', {
   nav: ['Start', 'Learn', 'Playground', 'Examples', 'Packages'].map((text) => ({ text, to: `/${text.toLowerCase()}` })),
   side: {
     '/': [
-      { text: 'Begin', pages: ['start', 'packages', 'playground', 'examples'] },
+      { text: 'Begin', pages: ['start', 'cli', 'packages', 'playground', 'examples'] },
       course,
       { text: 'The project', pages: ['project'] },
     ],

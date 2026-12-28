@@ -35,6 +35,8 @@ export default function App() {
 
 ## Get the packages
 
+Once published, the fastest way to start any BrishStack project is the interactive [BrishStack CLI](/cli) (`npm create brishstack`), which picks your template, theme, and packages and drops you straight into `brishstack dev`.
+
 > [!NOTE]
 > They are not on npm yet, so build the two you need yourself. You need Node 22.12 or newer. After the first release, one `npm install` takes the place of this part.
 
