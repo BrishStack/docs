@@ -6,7 +6,8 @@ import { ssrRaw as raw } from '@brishstack/web/server';
 import { brish, colours, letters, mark, word } from './marks.ts';
 import { address, builder, names, type Site, sites } from './sites.ts';
 
-const icon = (of: Parameters<typeof renderIcon>[0]) => raw(renderIcon(of, { size: '1.125rem', class: 'shrink-0' }));
+const icon = (of: Parameters<typeof renderIcon>[0], variant?: 'stroke' | 'fill') =>
+  raw(renderIcon(of, { variant, size: '1.125rem', class: 'shrink-0' }));
 // In the order of the rainbow, from left to right.
 const clouds = ['icons', 'press', 'ui', 'primitives', 'js', 'css', 'router'] as const;
 const rain = JSON.stringify({ row: letters('brishstack'), colours: Object.fromEntries(clouds.map((name) => [name, colours[name]])) });
@@ -60,7 +61,7 @@ export const parts = (own: Site) => {
           )}</ul>
         </details></nav>
         <nav aria-label=${view.texts.main} class="top-nav">${view.nav.map((link) => html`<a class="nav" href=${link.href} aria-current=${link.current}>${link.text}</a>`)}</nav>
-        <div class="tools">${SearchButton(view)}${Languages(view)}${ThemeButton(view)}<a class="github" href=${`https://github.com/BrishStack/${own}`} aria-label="GitHub">${icon(brandGithub)}</a></div>
+        <div class="tools">${SearchButton(view)}${Languages(view)}${ThemeButton(view)}<a class="github" href=${`https://github.com/BrishStack/${own}`} aria-label="GitHub">${icon(brandGithub, 'fill')}</a></div>
       </div>
     </div></header>`;
   };

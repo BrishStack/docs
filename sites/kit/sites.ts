@@ -4,7 +4,7 @@ export const sites = {
   js: ['Update only what changed', 4433, 257, 0.189],
   css: ['Classes you know, safe by default', 4432, 195, 0.09],
   primitives: ['Behaviour for your own design', 4434, 295, 0.224],
-  icons: ['272 icons, each drawn twice', 4435, 88, 0.108],
+  icons: ['304 icons, each drawn twice', 4435, 88, 0.108],
   ui: ['84 finished components', 4436, 338, 0.224],
   router: ['Links that cannot be wrong', 4437, 145, 0.167],
   press: ['Markdown to a site like this', 4438, 43, 0.146],

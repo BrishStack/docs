@@ -30,6 +30,26 @@ addEventListener('message', async ({ data, source }) => {
   if (data.mode) {
     document.documentElement.className = data.mode;
   }
+  if (Array.isArray(data.cssPatch)) {
+    const app = document.getElementById('app');
+    if (!app) {
+      tell({ cssPatchFailed: true });
+      return;
+    }
+    const candidates = Array.from(app.querySelectorAll('*'));
+    let matchedAll = true;
+    for (const { attr, prev, next } of data.cssPatch as { attr: 'class' | 'style'; prev: string; next: string }[]) {
+      const target = candidates.find((el) => (el.getAttribute(attr) ?? '').trim() === prev.trim());
+      if (!target) {
+        matchedAll = false;
+        break;
+      }
+      if (next) target.setAttribute(attr, next);
+      else target.removeAttribute(attr);
+    }
+    tell(matchedAll ? { cssPatched: true } : { cssPatchFailed: true });
+    return;
+  }
   if (!data.code) return;
   try {
     const { default: Example } = await import(module(data.code));

@@ -1,7 +1,8 @@
 // Runs the sites: `npm run sites -- dev css`, `build css`, `preview css`. `build` without a name builds all.
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { cpSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { names, sites } from './kit/sites.ts';
 
 const here = import.meta.dirname;
@@ -12,9 +13,50 @@ if (!['dev', 'build', 'preview'].includes(command) || wrong || (command !== 'bui
   console.error(`Use: npm run sites -- dev|build|preview <site>. There are: ${ready.join(', ')}`);
   process.exit(1);
 }
-for (const name of chosen.length ? chosen : ready) {
-  const options = command === 'build' ? ['--check'] : ['--port', String(sites[name][1])];
-  const bspress = join(here, '../node_modules/@brishstack/press/dist/cli.js');
-  const { status } = spawnSync(process.execPath, [bspress, command, ...options], { cwd: join(here, name), stdio: 'inherit' });
+
+const bspress = join(here, '../node_modules/@brishstack/press/dist/cli.js');
+const run = (args, cwd) => {
+  const { status, signal, error } = spawnSync(process.execPath, args, { cwd, stdio: 'inherit' });
+  if (error) throw error;
   if (status) process.exit(status);
+  if (signal && command === 'build') process.exit(1);
+};
+
+for (const name of chosen.length ? chosen : ready) {
+  const siteDir = join(here, name);
+  const options = command === 'build' ? ['--check'] : ['--port', String(sites[name][1])];
+  // Some pages are written by a script, out of the package itself.
+  const make = join(siteDir, 'make.mjs');
+  if (command !== 'preview' && existsSync(make)) await import(pathToFileURL(make).href);
+  // The playground changes what press wrote, and press does not touch files that changed.
+  if (command === 'build' && name === 'docs') rmSync(join(siteDir, 'dist'), { recursive: true, force: true });
+  run([bspress, command, ...options], siteDir);
+  if (command !== 'build') continue;
+  if (name === 'docs') {
+    const out = join(siteDir, 'dist');
+    const style = join(siteDir, 'playground.css');
+    run([join(here, '../playground/build.mjs'), out, ...(existsSync(style) ? [style] : [])], siteDir);
+  }
+  // The theme builder is an app of its own. It comes along as it is.
+  if (name === 'ui') {
+    const builderDist = join(here, '../../ui/builder/dist');
+    if (existsSync(builderDist)) {
+      const dest = join(siteDir, 'dist/builder');
+      rmSync(dest, { recursive: true, force: true });
+      cpSync(builderDist, dest, { recursive: true });
+    } else {
+      console.warn(`Warning: ${builderDist} not found; skipping /builder copy for ui.`);
+    }
+  }
+  // The small site in the frame on the first page of press.
+  if (name === 'press') {
+    const sampleDist = join(siteDir, 'sample/dist');
+    if (existsSync(sampleDist)) {
+      const dest = join(siteDir, 'dist/sample');
+      rmSync(dest, { recursive: true, force: true });
+      cpSync(sampleDist, dest, { recursive: true });
+    } else {
+      console.warn(`Warning: ${sampleDist} not found; skipping /sample copy for press.`);
+    }
+  }
 }

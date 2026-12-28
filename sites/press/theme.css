@@ -1,0 +1,4 @@
+@import "../kit/kit.css";
+@theme { --brand: oklch(53% 0.146 43); --brand-deep: oklch(45% 0.155 34); --brand-text: oklch(50% 0.146 43); --brand-soft: oklch(96% 0.022 43); --brand-line: oklch(86% 0.06 43); --site-1: #ffb199; --site-2: #ff6a3d; --site-3: #a3123a; --site-btn: #a3123a; --site-btn-fg: #ffffff; }
+@theme dark { --brand-text: oklch(72% 0.115 43); --brand-soft: oklch(25% 0.04 43); --brand-line: oklch(38% 0.06 43); --site-1: #ffc4b0; --site-2: #ff7d55; --site-3: #f0506c; --site-btn: #ffb199; --site-btn-fg: #24070e; }
+@theme (prefers-color-scheme: dark) { --brand-text: oklch(72% 0.115 43); --brand-soft: oklch(25% 0.04 43); --brand-line: oklch(38% 0.06 43); --site-1: #ffc4b0; --site-2: #ff7d55; --site-3: #f0506c; --site-btn: #ffb199; --site-btn-fg: #24070e; }

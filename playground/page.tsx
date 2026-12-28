@@ -20,20 +20,26 @@ const linked = hasCode(location.hash);
 const isOurs =
   document.referrer.startsWith(`${location.origin}/`) &&
   (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate';
-const last = linked ? null : read('code');
+// Always reset to the default example on reload (clear any previously persisted draft).
+if (!linked) {
+  keep('code');
+  keep('unread');
+}
+/** In-memory copy of the visitor's edits for this session only (resets on reload). */
+let ownCode: string | null = null;
 /** The visitor's own code, among the examples. Without a name, the code came with a link. */
 const OWN = 'own';
 
-const [code, setCode] = signal(linked ? '' : (last ?? examples[FIRST]!.code));
-const [example, setExample] = signal(linked ? '' : last === null ? FIRST : OWN);
+const [code, setCode] = signal(linked ? '' : examples[FIRST]!.code);
+const [example, setExample] = signal(linked ? '' : FIRST);
 const [problem, setProblem] = signal<Problem | undefined>(undefined);
 const [busy, setBusy] = signal(true);
 /** Why the code does not run by itself. */
 const [waits, setWaits] = signal<'link' | 'stuck' | ''>(
-  (linked && !isOurs) || (last !== null && read('unread')) ? 'link' : wasStuck ? 'stuck' : '',
+  linked && !isOurs ? 'link' : wasStuck ? 'stuck' : '',
 );
 const [side, setSide] = signal('code');
-const [hasOwn, setHasOwn] = signal(read('code') !== null);
+const [hasOwn, setHasOwn] = signal(false);
 
 const reasons = {
   link: { status: 'This code came with a link. It has not run yet.', text: 'Somebody shared this code with you. Have a look at it, then run it.' },
@@ -64,10 +70,10 @@ function put(next: string): void {
   setCode(next);
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
-/** Only what is written here is kept, so that a look at an example or a link costs nobody their own code. */
+/** Only kept in memory for the current session so switching examples preserves edits, while reload resets. */
 function change(next: string): void {
   put(next);
-  keep('code', next);
+  ownCode = next;
   keep('unread', waits() === 'link' ? '1' : undefined);
   setHasOwn(true);
   if (!example()) setExample(OWN);
@@ -84,7 +90,7 @@ function start(): void {
 function choose(key: string): void {
   clearTimeout(timer);
   setExample(key);
-  put(examples[key]?.code ?? read('code') ?? '');
+  put(examples[key]?.code ?? ownCode ?? '');
   if (key === OWN && read('unread')) setWaits('link');
   else start();
 }
@@ -98,7 +104,7 @@ async function openLink(): Promise<void> {
   } catch {
     toaster.add({ title: 'This link has no code in it', variant: 'danger' });
     setExample(hasOwn() ? OWN : FIRST);
-    put(read('code') ?? examples[FIRST]!.code);
+    put(ownCode ?? examples[FIRST]!.code);
     setWaits(hasOwn() && read('unread') ? 'link' : wasStuck ? 'stuck' : '');
     if (!waits()) run();
   }

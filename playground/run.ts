@@ -50,12 +50,49 @@ function checkImports(code: string, compiled: string): void {
   }
 }
 
+interface CssUpdate {
+  attr: 'class' | 'style';
+  prev: string;
+  next: string;
+}
+
+/** Extract static class/className/style string attributes and replace them with placeholders. */
+function extractStyleSkeleton(source: string): { skeleton: string; attrs: { attr: 'class' | 'style'; value: string }[] } {
+  const attrs: { attr: 'class' | 'style'; value: string }[] = [];
+  const skeleton = source.replace(
+    /\b(className|class|style)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+    (_, rawAttr: string, dq?: string, sq?: string) => {
+      const attr: 'class' | 'style' = rawAttr === 'style' ? 'style' : 'class';
+      const value = dq ?? sq ?? '';
+      const id = attrs.length;
+      attrs.push({ attr, value });
+      return `${rawAttr}="__BS_CSS_${id}__"`;
+    },
+  );
+  return { skeleton, attrs };
+}
+
+/** Returns live CSS/style attribute updates if ONLY static class/style strings changed. */
+function getCssOnlyPatch(prevSource: string, nextSource: string): CssUpdate[] | null {
+  const prev = extractStyleSkeleton(prevSource);
+  const next = extractStyleSkeleton(nextSource);
+  if (prev.skeleton !== next.skeleton || prev.attrs.length !== next.attrs.length) return null;
+  const updates: CssUpdate[] = [];
+  for (let i = 0; i < prev.attrs.length; i++) {
+    if (prev.attrs[i]!.value !== next.attrs[i]!.value) {
+      updates.push({ attr: next.attrs[i]!.attr, prev: prev.attrs[i]!.value, next: next.attrs[i]!.value });
+    }
+  }
+  return updates;
+}
+
 export function createRunner(place: HTMLElement, mode: () => string, told: Told) {
   let script: Promise<string> | undefined;
   let compiler: Promise<typeof import('./compile.js')> | undefined;
   let turn = 0;
   let current: HTMLIFrameElement | undefined;
-  let next: { frame: HTMLIFrameElement; code: string } | undefined;
+  let currentSource: string | undefined;
+  let next: { frame: HTMLIFrameElement; code: string; source: string } | undefined;
 
   let calm: ReturnType<typeof setTimeout> | undefined;
 
@@ -68,11 +105,23 @@ export function createRunner(place: HTMLElement, mode: () => string, told: Told)
   addEventListener('message', ({ data, source }) => {
     if (!data?.playground || !source) return;
     if (source === current?.contentWindow && 'error' in data) told.failed({ text: data.error });
+    if (source === current?.contentWindow && data.cssPatched) {
+      keep(RUNS);
+      told.shown();
+      return;
+    }
+    if (source === current?.contentWindow && data.cssPatchFailed && currentSource !== undefined) {
+      const retry = currentSource;
+      currentSource = undefined;
+      void api.run(retry);
+      return;
+    }
     if (!next || source !== next.frame.contentWindow) return;
     if (data.ready) next.frame.contentWindow?.postMessage({ code: next.code, mode: mode() }, '*');
     if (data.shown) {
       current?.remove();
       current = next.frame;
+      currentSource = next.source;
       current.classList.remove('opacity-0');
       next = undefined;
       // A loop may start a little after the first result.
@@ -87,10 +136,23 @@ export function createRunner(place: HTMLElement, mode: () => string, told: Told)
   // Whoever leaves can leave: it was not stuck.
   addEventListener('pagehide', () => keep(RUNS));
 
-  return {
+  const api = {
     mode: () => current?.contentWindow?.postMessage({ mode: mode() }, '*'),
     async run(code: string): Promise<void> {
       const mine = ++turn;
+      if (current?.contentWindow && currentSource !== undefined) {
+        const patch = getCssOnlyPatch(currentSource, code);
+        if (patch) {
+          if (patch.length === 0) {
+            current.contentWindow.postMessage({ mode: mode() }, '*');
+            told.shown();
+            return;
+          }
+          currentSource = code;
+          current.contentWindow.postMessage({ cssPatch: patch, mode: mode() }, '*');
+          return;
+        }
+      }
       drop();
       try {
         script ??= fetch(new URL(import.meta.env.FRAME, import.meta.url)).then((answer) => (answer.ok ? answer.text() : Promise.reject()));
@@ -111,7 +173,7 @@ export function createRunner(place: HTMLElement, mode: () => string, told: Told)
         frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups');
         frame.className = 'absolute inset-0 size-full opacity-0';
         frame.srcdoc = page(await script, mode());
-        next = { frame, code: compiled };
+        next = { frame, code: compiled, source: code };
         keep(RUNS, '1');
         place.append(frame);
       } catch (error) {
@@ -119,4 +181,5 @@ export function createRunner(place: HTMLElement, mode: () => string, told: Told)
       }
     },
   };
+  return api;
 }

@@ -1,0 +1,17 @@
+import { site } from '../kit/site.ts';
+
+export default site('js', {
+  without: ['engine', 'decisions', 'releasing'],
+  sources: [{ from: 'pages', at: '/docs', edit: 'https://github.com/BrishStack/docs/edit/main/sites/js/pages/:path' }],
+  nav: [
+    { text: 'Docs', to: '/docs' },
+    { text: 'Examples', to: '/docs/examples' },
+  ],
+  side: {
+    '/docs': [
+      { text: 'First steps', pages: ['index', 'examples'] },
+      { text: 'Building pages', pages: ['dom', 'compiler', 'async'] },
+      { text: 'Whole apps', pages: ['store', 'server'] },
+    ],
+  },
+});

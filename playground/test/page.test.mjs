@@ -128,17 +128,14 @@ for (const name of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 'w
       await page.waitForTimeout(600);
       assert.equal(await page.locator('iframe').count(), 0);
       assert.deepEqual(await violations(page), []);
-      // It is kept with the change, but still nobody has asked for it.
+      // Editing a link clears its hash and resets to the default example on reload.
       await page.reload();
-      await page.status.getByText('has not run yet').waitFor();
-      assert.equal((await page.code.inputValue()).trim(), code);
-      await page.getByRole('button', { name: 'Copy link' }).click();
-      await page.waitForURL(/#code=/);
-      await page.reload();
-      await page.status.getByText('has not run yet').waitFor();
-      assert.equal(await page.locator('iframe').count(), 0);
-      await page.getByRole('button', { name: 'Run' }).click();
-      await page.result.getByText("চা & </script> 'tea'").waitFor();
+      await page.result.getByRole('button', { name: 'Pour a cup' }).waitFor();
+      const reopened = await open(link);
+      await reopened.status.getByText('has not run yet').waitFor();
+      assert.equal(await reopened.locator('iframe').count(), 0);
+      await reopened.getByRole('button', { name: 'Run' }).click();
+      await reopened.result.getByText("চা & </script> 'tea'").waitFor();
 
       const broken = await open('/playground/#code=nothing');
       await broken.getByText('This link has no code in it').waitFor();
@@ -195,19 +192,19 @@ for (const name of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 'w
       }
     });
 
-    test('keeps the last code, and does not run what did not come to an end', async () => {
+    test('resets on reload, and does not run what did not come to an end', async () => {
       const page = await open();
       await page.code.fill('export default () => <h1>Kept</h1>;');
       await page.result.getByRole('heading', { name: 'Kept' }).waitFor();
       await page.reload();
-      await page.result.getByRole('heading', { name: 'Kept' }).waitFor();
+      await page.result.getByRole('button', { name: 'Pour a cup' }).waitFor();
       // As a page leaves it that was closed while it was frozen.
       await page.context().addInitScript(() => top === self && localStorage.setItem('playground-runs', '1'));
       await page.reload();
       await page.getByText('did not come to an end the last time').waitFor();
       assert.equal(await page.locator('iframe').count(), 0);
       await page.getByRole('button', { name: 'Run' }).click();
-      await page.result.getByRole('heading', { name: 'Kept' }).waitFor();
+      await page.result.getByRole('button', { name: 'Pour a cup' }).waitFor();
     });
 
     test('works in a browser that keeps nothing', async () => {

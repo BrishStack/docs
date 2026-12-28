@@ -1,0 +1,111 @@
+# Start with a small app
+
+A list of teas that you can add to, made with `@brishstack/js` and `@brishstack/css`. It takes about five minutes. This is what you will have, in the colours of this site:
+
+```tsx src/app.tsx live height=300
+import { For, signal } from '@brishstack/js';
+
+export default function App() {
+  const [teas, setTeas] = signal(['Assam', 'Darjeeling']);
+  const [name, setName] = signal('');
+
+  const add = (event: SubmitEvent) => {
+    event.preventDefault();
+    if (!name().trim()) return;
+    setTeas([...teas(), name().trim()]);
+    setName('');
+  };
+
+  return (
+    <section class="card w-full max-w-sm p-5">
+      <h2 class="text-lg font-semibold">{teas().length} teas</h2>
+      <ul class="my-3">
+        <For each={teas()}>{(tea) => <li>{tea}</li>}</For>
+      </ul>
+      <form class="flex gap-2" onSubmit={add}>
+        <input class="input" aria-label="New tea" value={name()} onInput={(event) => setName(event.currentTarget.value)} />
+        <button type="submit" class="btn btn-primary">
+          Add
+        </button>
+      </form>
+    </section>
+  );
+}
+```
+
+## Get the packages
+
+> [!NOTE]
+> They are not on npm yet, so build the two you need yourself. You need Node 22.12 or newer. After the first release, one `npm install` takes the place of this part.
+
+```sh
+git clone https://github.com/BrishStack/js.git
+git clone https://github.com/BrishStack/css.git
+(cd js && npm ci && npm run build)
+(cd css && npm ci && npm run build)
+```
+
+Then make a folder for the app beside them:
+
+```sh
+mkdir tea && cd tea
+npm init -y
+npm install ../js/packages/signals ../js/packages/core ../js/packages/web ../css
+npm install --save-dev ../js/packages/compiler vite
+```
+
+## Write the app
+
+The app itself is the code above, in `src/app.tsx`. Three small files start it:
+
+```ts vite.config.ts
+import brishstack from '@brishstack/compiler/vite';
+import { brishstackCss } from '@brishstack/css/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({ plugins: [brishstackCss(), brishstack()] });
+```
+
+```tsx src/main.tsx
+import { render } from '@brishstack/web';
+import './app.css';
+import App from './app.js';
+
+render(() => <App />, document.querySelector('main')!);
+```
+
+```css src/app.css
+@import "@brishstack/css";
+```
+
+And the page, `index.html`:
+
+```html index.html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Teas</title>
+  </head>
+  <body>
+    <main></main>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+## Run it
+
+```sh
+npx vite
+```
+
+Open the address it prints. `npx vite build` writes the finished app to `dist`.
+
+## Go on
+
+- [The course](learn/index.md) turns a page like this into a whole app, one package at a time.
+- [Signals and components](https://js.brishstack.com/docs): what `signal`, `For` and the braces do.
+- [Styling with classes](https://css.brishstack.com/docs): colours, your own values, and more classes.
+- [Which package](packages.md) does what, when you know what you need.
