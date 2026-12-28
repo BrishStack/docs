@@ -5,7 +5,7 @@ title: BrishStack
 
 # Build the whole front of your app
 
-Seven packages made for each other. Take all of them, or only the one you need.
+Eight packages made for each other. Take all of them, or only the one you need.
 
 [Start with a small app](start.md) [Open the playground](playground.md)
 
@@ -25,6 +25,7 @@ Each package has a site of its own, with guides, examples and something to try.
 - [Move between pages](https://router.brishstack.com) `router`
 - [Find an icon](https://icons.brishstack.com) `icons`
 - [Write guides like these](https://press.brishstack.com) `press`
+- [Create, run, and check everything](/cli) `cli`
 
 ## They fit without glue
 

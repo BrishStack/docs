@@ -36,6 +36,8 @@ for (const name of chosen.length ? chosen : ready) {
     const out = join(siteDir, 'dist');
     const style = join(siteDir, 'playground.css');
     run([join(here, '../playground/build.mjs'), out, ...(existsSync(style) ? [style] : [])], siteDir);
+    const makeDock = join(siteDir, 'make-dock.mjs');
+    if (existsSync(makeDock)) run([makeDock], siteDir);
   }
   // The theme builder is an app of its own. It comes along as it is.
   if (name === 'ui') {
