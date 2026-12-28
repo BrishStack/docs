@@ -850,7 +850,7 @@
         <p class="os-label">Atmosphere</p>
         <div class="os-group">
           <div class="os-row">
-            <div class="os-row-info"><span class="os-row-title">Active Rainfall</span><span class="os-row-sub">Play or pause ambient falling droplets</span></div>
+            <div class="os-row-info"><span class="os-row-title">Active Rainfall</span><span class="os-row-sub">Play or pause the rain, the cat and the mice</span></div>
             <button type="button" role="switch" class="os-switch" id="osRainSw" aria-checked="${!state.paused}" aria-label="Active Rainfall"></button>
           </div>
           <div class="os-row">

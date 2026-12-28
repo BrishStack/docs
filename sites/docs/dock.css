@@ -610,30 +610,7 @@
   }
 
   /* ---------------- 2. Packages Directory ---------------- */
-  .w-pkg-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .68rem;
-  }
-  .w-pkg-item {
-    display: flex;
-    flex-direction: column;
-    gap: .36rem;
-    padding: .85rem .95rem;
-    border-radius: 12px;
-    border-end-end-radius: 3px;
-    border: 1px solid light-dark(rgb(15 23 42 / .09), rgb(255 255 255 / .1));
-    background: light-dark(rgb(255 255 255 / .62), rgb(255 255 255 / .045));
-    text-decoration: none;
-    color: var(--color-ink);
-    transition: border-color .14s ease, background .14s ease, transform .14s ease;
-  }
-  .w-pkg-item:hover { border-color: var(--pkg-c); background: light-dark(#fff, rgb(255 255 255 / .1)); transform: translateY(-1px); }
-  .w-pkg-top { display: flex; align-items: center; gap: .48rem; }
   .w-pkg-dot { width: .58rem; height: .58rem; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); background: var(--pkg-c); box-shadow: 0 0 8px var(--pkg-c); flex: none; }
-  .w-pkg-name { font: 700 .8rem ui-monospace, Menlo, monospace; }
-  .w-pkg-stat { margin-left: auto; font: 600 .64rem ui-monospace, Menlo, monospace; padding: .15rem .42rem; border-radius: 6px; border-end-end-radius: 2px; background: light-dark(rgb(15 23 42 / .055), rgb(255 255 255 / .09)); color: var(--color-quiet); white-space: nowrap; }
-  .w-pkg-desc { font-size: .76rem; line-height: 1.44; color: var(--color-quiet); }
 
   /* ---------------- 3. System Settings (Full macOS-style App) ---------------- */
   html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
@@ -1160,20 +1137,6 @@
     background: light-dark(rgb(255 255 255 / .46), rgb(255 255 255 / .03));
     flex: none;
   }
-  .if-row-top { display: flex; align-items: center; gap: .5rem; }
-  .if-search {
-    flex: 1;
-    min-width: 0;
-    padding: .38rem .66rem;
-    border-radius: 8px;
-    border-end-end-radius: 2px;
-    border: 1px solid var(--mg-hairline);
-    background: light-dark(rgb(255 255 255 / .82), rgb(0 0 0 / .32));
-    color: var(--color-ink);
-    font: 500 .76rem ui-monospace, Menlo, monospace;
-    outline: none;
-  }
-  .if-search:focus { border-color: var(--os-accent); }
   .if-count {
     font: 600 .66rem ui-monospace, Menlo, monospace;
     color: var(--color-quiet);
@@ -1296,9 +1259,6 @@
   .mac-win[data-win="cli"] .mac-title { color: rgb(226 232 240 / .78); }
   .mac-win[data-win="cli"].is-focused .mac-title { color: #f8fafc; }
   .mac-win[data-win="cli"] .mac-light:not(:hover) { border-color: rgb(255 255 255 / .14); }
-  .mac-win[data-win="cli"] .mac-resize {
-    background: linear-gradient(135deg, transparent 52%, rgb(255 255 255 / .22) 52% 60%, transparent 60% 72%, rgb(255 255 255 / .22) 72% 80%, transparent 80%);
-  }
 
   .bsh-screen {
     flex: 1 1 auto;
@@ -1376,7 +1336,6 @@
   }
   .os-text-input:focus { border-color: var(--os-accent); }
   /* Packages explorer rows */
-  .pkg-cat-dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
   .pkg-row-head { display: flex; align-items: center; flex-wrap: wrap; gap: .32rem .48rem; min-width: 0; }
   .pkg-row-name { font: 700 .8rem ui-monospace, Menlo, monospace; color: var(--color-ink); overflow-wrap: anywhere; }
   .pkg-row-stat { font: 600 .63rem ui-monospace, Menlo, monospace; padding: .14rem .4rem; border-radius: 6px; border-end-end-radius: 2px; background: light-dark(rgb(15 23 42 / .06), rgb(255 255 255 / .1)); color: var(--color-quiet); white-space: nowrap; flex: none; }
@@ -1493,16 +1452,11 @@
     line-height: inherit;
     caret-color: #22d3ee;
   }
-  .bsh-raw-bar {
-    color: #67e8f9;
-    font-weight: 600;
-  }
   .t-cyan { color: #22d3ee; }
   .t-green { color: #4ade80; }
   .t-amber { color: #fbbf24; }
   .t-red { color: #fb7185; }
   .t-pink { color: #f472b6; }
-  .t-violet { color: #a78bfa; }
   .t-muted { color: #64748b; }
   .t-bright { color: #f8fafc; font-weight: 700; }
   .t-dir { color: #60a5fa; font-weight: 600; }

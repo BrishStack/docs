@@ -3,6 +3,8 @@
 const box = document.querySelector('.rain');
 const canvas = box?.querySelector('canvas');
 const pen = canvas?.getContext('2d');
+/** The home page of the docs. */
+const home = () => document.querySelector('.front-docs-minimal');
 if (pen) start();
 
 function start() {
@@ -66,7 +68,15 @@ function start() {
     const size = canvas.getBoundingClientRect(); if (!size.width) return;
     wide = size.width; tall = size.height; scale = Math.min(devicePixelRatio || 1, wide > 1600 ? 1.5 : 2, sharp);
     ink = getComputedStyle(canvas).color; dark = Number(/[\d.]+/.exec(ink.replace('oklch(', ''))[0]) > (ink.startsWith('rgb') ? 128 : ink.includes('%') ? 50 : 0.5);
-    const room = wide - 2 * clamp(wide * 0.035, 16, 64); k = room / row.wide; high = HIGH * k; floor = Math.round(tall - high * 0.5 - 84); top = Math.floor(floor - high * 1.75);
+    // On the home page of the docs a cat walks around the word: free floor on both sides, and two lines on a high, narrow page.
+    const front = home(); const two = front && tall > wide * 0.85 && wide < 1200; const flat = front && tall < 400; const dock = flat ? 58 : 84;
+    const lines = two ? [[0, 5], [5, 10]] : [[0, 10]]; const widths = lines.map(([a, b]) => letters[b - 1].x + letters[b - 1].w - letters[a].x);
+    const room = wide - 2 * (!front ? clamp(wide * 0.035, 16, 64) : two ? clamp(wide * 0.15, 42, 190) : clamp(wide * 0.125, 60, 230));
+    k = Math.min(room / Math.max(...widths), front ? ((tall - dock) * (two ? 0.21 : flat ? 0.4 : 0.32)) / HIGH : Infinity); high = HIGH * k; floor = Math.round(tall - high * (flat ? 0.22 : 0.5) - dock);
+    const line = two ? high * 1.2 : 0; top = Math.floor(floor - high * 1.75 - line);
+    // Where each letter stands. `base` is above the floor for the upper line. The cat needs this too.
+    const place = letters.map((letter, i) => { const at = lines.findIndex(([, b]) => i < b); return { x: (wide - widths[at] * k) / 2 + (letter.x - letters[lines[at][0]].x) * k, w: letter.w * k, base: at < lines.length - 1 ? -line : 0 }; });
+    box.row = { high, floor, letters: place };
     canvas.width = Math.round(wide * scale); canvas.height = Math.round(tall * scale);
     word.width = canvas.width; word.height = Math.round((floor - top) * scale); mirror.width = canvas.width; mirror.height = Math.round(high * 0.62 * scale);
     soft.width = Math.max(64, Math.round(wide / (high * 0.1))); soft.height = Math.max(8, Math.round((floor - top + high * 0.4) / (high * 0.1))); wash.width = 96; wash.height = 48;
@@ -95,15 +105,15 @@ function start() {
       const near = clamp(t * last, 0, last); const low = Math.floor(near);
       // Each letter has its own canvas for its water. One for all has to be copied ten times a frame, which is very slow in Safari.
       const [pot, potPen] = layer(); pot.width = mask.width; pot.height = mask.height;
-      return { pot, potPen, x: (wide - room) / 2 + letter.x * k, w, outside, rim, body, shine, feet, t, i, up: new Float32Array(count), speed: new Float32Array(count), drip: 0,
+      return { pot, potPen, x: place[i].x, w, outside, rim, body, shine, feet, t, i, base: place[i].base, up: new Float32Array(count), speed: new Float32Array(count), drip: 0,
         off: old[i]?.off ?? (risen > 0 ? 0 : high * 1.4), offSpeed: 0, tilt: 0, tiltSpeed: 0,
         layers: old[i]?.layers ?? [{ name: names[Math.min(last, low + 1)], part: 0.24 + ((i * 7) % 5) * 0.035 }, { name: names[low], part: 0.24 + ((i * 3) % 4) * 0.05 }] };
     });
-    draw();
+    draw(); box.dispatchEvent(new Event('row'));
   }
 
   const level = (g) => g.layers.reduce((sum, { part }) => sum + part, 0);
-  const headY = (g) => floor - high + g.off;
+  const headY = (g) => floor + g.base - high + g.off;
   const surface = (g, x) => headY(g) + high * (1 - level(g)) - g.up[clamp(Math.round(((x - g.x) / g.w) * (g.up.length - 1)), 0, g.up.length - 1)];
   const push = (g, x, force) => { const c = ((x - g.x) / g.w) * (g.up.length - 1); for (let i = 0; i < g.up.length; i++) g.speed[i] += force * Math.exp(-((i - c) ** 2) / 5); };
   const rock = (g, force) => { for (let i = 0; i < g.up.length; i++) g.speed[i] += force * (i / (g.up.length - 1) - 0.5); };
@@ -144,7 +154,7 @@ function start() {
       if (d.z !== 1) { if (d.z < 1 && d.y > d.end) { if (Math.random() < 0.3) ring(d.x, d.end, d.color, 9 * d.z); return false; } return d.y < d.end; }
       for (const g of glasses) {
         const y = headY(g); if (d.past.has(g) || d.x < g.x || d.x > g.x + g.w || d.y < y) continue;
-        if (d.y > floor) { d.past.add(g); continue; }
+        if (d.y > floor + g.base) { d.past.add(g); continue; }
         if (d.y >= surface(g, d.x)) { fill(g, d.name, PART); push(g, d.x, -Math.min(130, 40 + d.vy * 0.08)); g.offSpeed += 7; splash(d.x, d.y - 2, d.color, 2); return false; }
       }
       if (d.y > d.end) { ring(d.x, d.end, d.color, 26 * Math.sqrt(size) + 8); splash(d.x, d.end, d.color, 2, 0.5); return false; }
@@ -167,7 +177,7 @@ function start() {
       g.drip = raining || hold || cloud ? Math.min(g.drip, 0.5) : 0;
       if (raining || hold || cloud) {
         const lost = level(g) * 0.055 * time; const low = g.layers[0]; if (low) { low.part -= lost; g.drip += lost; if (low.part <= 0.002 && g.layers.length > 1) g.layers.shift(); }
-        if (g.drip >= PART && g.feet.length && g.off < 4) { g.drip -= PART; ring(g.x + g.feet[Math.floor(Math.random() * g.feet.length)], floor + 2 + Math.random() * high * 0.05, rgb[low?.name ?? pick][1], high * 0.22); }
+        if (g.drip >= PART && !g.base && g.feet.length && g.off < 4) { g.drip -= PART; ring(g.x + g.feet[Math.floor(Math.random() * g.feet.length)], floor + 2 + Math.random() * high * 0.05, rgb[low?.name ?? pick][1], high * 0.22); }
       }
       const { up, speed } = g; const n = up.length;
       for (let turn = 0; turn < 2; turn++) {
@@ -222,10 +232,10 @@ function start() {
     const m = MARGIN(); const move = -eye.x * 14;
     wordPen.setTransform(1, 0, 0, 1, 0, 0); wordPen.clearRect(0, 0, word.width, word.height); softPen.clearRect(0, 0, soft.width, soft.height);
     for (const g of glasses) {
-      if (g.off > high * 1.2) continue; water(g); const a = Math.cos(g.tilt) * scale; const b = Math.sin(g.tilt) * scale; const cx = (g.x + g.w / 2 + move) * scale; const cy = (floor + g.off - top) * scale;
+      if (g.off > high * 1.2) continue; water(g); wordPen.save(); wordPen.setTransform(1, 0, 0, 1, 0, 0); wordPen.beginPath(); wordPen.rect(0, 0, word.width, (floor + g.base - top) * scale); wordPen.clip(); const a = Math.cos(g.tilt) * scale; const b = Math.sin(g.tilt) * scale; const cx = (g.x + g.w / 2 + move) * scale; const cy = (floor + g.base + g.off - top) * scale;
       wordPen.setTransform(a / scale, b / scale, -b / scale, a / scale, cx, cy); const x = (-g.w / 2 - m) * scale; const y = (-high - m) * scale;
-      const sx = soft.width / wide; const sy = soft.height / (floor - top + high * 0.4); softPen.globalAlpha = clamp(1 - g.off / (high * 0.5), 0, 1); softPen.drawImage(g.pot, (g.x + move - m) * sx, (floor + g.off - high - m - top) * sy, (g.pot.width / scale) * sx, (g.pot.height / scale) * sy);
-      wordPen.drawImage(g.body, x, y); wordPen.drawImage(g.pot, x, y); wordPen.drawImage(g.shine, x, y); wordPen.drawImage(g.rim, x, y);
+      const sx = soft.width / wide; const sy = soft.height / (floor - top + high * 0.4); softPen.globalAlpha = clamp(1 - g.off / (high * 0.5), 0, 1); softPen.drawImage(g.pot, (g.x + move - m) * sx, (floor + g.base + g.off - high - m - top) * sy, (g.pot.width / scale) * sx, (g.pot.height / scale) * sy);
+      wordPen.drawImage(g.body, x, y); wordPen.drawImage(g.pot, x, y); wordPen.drawImage(g.shine, x, y); wordPen.drawImage(g.rim, x, y); wordPen.restore();
     }
 
     // Its reflection in the wet floor, broken by the waves.
@@ -239,7 +249,7 @@ function start() {
 
     // Soft shadows: the water of the word, made tiny and enlarged, in its own colours; and a dark one where each letter stands.
     pen.globalAlpha = dark ? 0.26 : 0.21; for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) pen.drawImage(soft, x * high * 0.035, top + high * (0.09 + y * 0.035) - eye.y * 14, wide, floor - top + high * 0.4); pen.globalAlpha = 1;
-    for (const g of glasses) { const up = clamp(-g.off / high, 0, 1); if (g.off > high * 0.9) continue; const size = g.w * (0.62 + up * 0.5); pen.save(); pen.translate(g.x + g.w / 2 + move, floor + high * 0.02); pen.scale(1, 0.1); const s = pen.createRadialGradient(0, 0, 0, 0, 0, size); s.addColorStop(0, `rgb(8 12 32 / ${(dark ? 0.75 : 0.34) * (1 - up * 0.8)})`); s.addColorStop(1, 'rgb(8 12 32 / 0)'); pen.fillStyle = s; pen.fillRect(-size, -size, size * 2, size * 2); pen.restore(); }
+    for (const g of glasses) { const up = clamp(-g.off / high, 0, 1); if (g.off > high * 0.9 || g.base) continue; const size = g.w * (0.62 + up * 0.5); pen.save(); pen.translate(g.x + g.w / 2 + move, floor + high * 0.02); pen.scale(1, 0.1); const s = pen.createRadialGradient(0, 0, 0, 0, 0, size); s.addColorStop(0, `rgb(8 12 32 / ${(dark ? 0.75 : 0.34) * (1 - up * 0.8)})`); s.addColorStop(1, 'rgb(8 12 32 / 0)'); pen.fillStyle = s; pen.fillRect(-size, -size, size * 2, size * 2); pen.restore(); }
 
     drawDrops(1, 1.01, 14); pen.drawImage(word, 0, top, wide, floor - top);
     for (const s of sparks) { pen.globalAlpha = Math.min(1, s.life * 3); pen.fillStyle = css(s.color); pen.beginPath(); pen.arc(s.x + move, s.y, s.r, 0, 7); pen.fill(); } pen.globalAlpha = 1;
@@ -268,12 +278,12 @@ function start() {
     if (event.button) return; hold = place(event); if (event.pointerType === 'mouse') canvas.setPointerCapture(event.pointerId);
     pick = names[clamp(Math.round((hold.x / wide) * last), 0, last)];
     // A letter that is pressed jumps.
-    if (!calm.matches) for (const g of glasses) if (hold.x > g.x && hold.x < g.x + g.w && hold.y > headY(g) && hold.y < floor) { g.offSpeed = -high * 3.4; g.tiltSpeed += rand(2.4); push(g, hold.x, -120); }
+    if (!calm.matches) for (const g of glasses) if (hold.x > g.x && hold.x < g.x + g.w && hold.y > headY(g) && hold.y < floor + g.base) { g.offSpeed = -high * 3.4; g.tiltSpeed += rand(2.4); push(g, hold.x, -120); }
     wake();
   });
   box.addEventListener('pointermove', (event) => {
     if (calm.matches && !hold) return; const now = place(event); if (hold) hold = now;
-    if (at) { const dx = now.x - at.x; wind = clamp(wind + dx * 0.9, -260, 260); for (const g of glasses) if (now.x > g.x && now.x < g.x + g.w && now.y > headY(g) && now.y < floor) push(g, now.x, clamp((at.y - now.y) * 5 + Math.abs(dx) * 2.4, -90, 90)); }
+    if (at) { const dx = now.x - at.x; wind = clamp(wind + dx * 0.9, -260, 260); for (const g of glasses) if (now.x > g.x && now.x < g.x + g.w && now.y > headY(g) && now.y < floor + g.base) push(g, now.x, clamp((at.y - now.y) * 5 + Math.abs(dx) * 2.4, -90, 90)); }
     at = now; wake();
   });
   for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { hold = null; });
@@ -293,3 +303,7 @@ function start() {
   // Several reports can come at once. The last one is true.
   new IntersectionObserver((all) => { const entry = all.at(-1); seen = entry.isIntersecting; if (entry.intersectionRatio > 0.45 && risen < 0) risen = 0; wake(); }, { threshold: [0, 0.2, 0.46, 0.7] }).observe(canvas);
 }
+
+// The home page of the docs has scripts and styles of its own: a dock, a cat. So going there and leaving it is always a new load.
+addEventListener('click', ({ target }) => { if (home()) target.closest?.('a[href]')?.setAttribute('data-no-soft-nav', ''); }, true);
+(globalThis.__pressNav ??= []).push({ mount() { if (home()) location.reload(); } });

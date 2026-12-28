@@ -1,0 +1,46 @@
+/* The canvases of the cat and the mice. */
+.rain .dry { inset: auto 12.5% 5.5rem; }
+.rain canvas:is(.cat-back-canvas, .mice-canvas) { pointer-events: none; }
+.rain canvas.cat-back-canvas { z-index: -2; }
+.rain canvas.mice-canvas { z-index: 0; }
+
+/* The home page on tablets and phones. Loaded after dock.css.
+   Three shapes: wide (nothing changes), high (the word in two lines), and low (a phone on its side). */
+@media (width < 64rem) {
+  /* One bar in place of two: the menu moves up, next to the search. */
+  body:has(.front-docs-minimal) { --bar: 3.55rem; }
+  body:has(.front-docs-minimal) .press-bar { position: relative; z-index: 170; border: 0; min-height: 0; }
+  body:has(.front-docs-minimal) .press-bar > .side { position: fixed; z-index: 170; top: 0; inset-inline: 0; height: 0; border: 0; }
+  body:has(.front-docs-minimal) .press-bar > .side summary { position: absolute; top: .5rem; inset-inline-end: 8.1rem; min-height: 2.5rem; gap: .375rem; padding: 0 .75rem; border: 1px solid var(--color-edge); border-radius: .5rem; border-end-end-radius: .15rem; background: var(--color-surface); color: var(--color-ink); font-size: .875rem; }
+  body:has(.front-docs-minimal) .press-bar > .side details[open] > div { position: absolute; top: var(--bar); inset-inline: 0; max-height: calc(100svh - var(--bar)); overflow-y: auto; overscroll-behavior: contain; padding-block: 1rem 6.5rem; background: var(--color-surface); box-shadow: 0 1.5rem 3rem -1rem rgb(15 23 42 / .35); }
+  body:has(.front-docs-minimal) .rain.rain { height: calc(100svh - var(--bar)) !important; min-height: 0 !important; }
+
+  /* The dock always fits, and stays clear of the round corners and the home bar of a phone. */
+  .mac-dock-wrap { bottom: max(.6rem, env(safe-area-inset-bottom)); }
+  .mac-dock.mac-dock { --dock-icon-size: clamp(2.05rem, (100vw - 6.4rem) / 8, 3.25rem) !important; gap: clamp(.25rem, 1.1vw, .625rem); max-width: calc(100vw - 1rem); }
+}
+/* High and narrow: the packages get rows with names that can be read and tapped. */
+@media (width < 40rem) and (orientation: portrait) {
+  .rain .clouds { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem 0; width: 100%; margin: 0 auto; padding: .75rem .75rem 0; }
+  .rain .clouds li { min-width: 0; translate: none; }
+  .rain .clouds a { gap: .375rem; padding: .375rem 0; font-size: .8125rem; }
+  .rain .clouds svg { width: clamp(2.1rem, 10vw, 2.75rem); }
+}
+@media (40rem <= width < 64rem) and (orientation: portrait) {
+  .rain .clouds { width: 100%; padding: 1.5rem 1.75rem 0; }
+  .rain .clouds svg { width: 3.4rem; }
+}
+/* Low: every line counts. The packages become one row of small signs, the dock gets thin. */
+@media (height < 30rem) {
+  .rain .clouds { width: 100%; margin: 0 auto; padding: .25rem 5vw 0; }
+  .rain .clouds li { translate: none; } .rain .clouds a { padding: .25rem .5rem; } .rain .clouds a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rain .clouds svg { width: 1.9rem; }
+  .mac-dock.mac-dock { --dock-icon-size: 1.9rem !important; padding: 5px 10px 6px; height: calc(var(--dock-icon-size) + 12px); border-radius: 14px; border-end-end-radius: 5px; }
+  .mac-dock-wrap { bottom: .35rem; }
+}
+/* Windows: on a phone each one is a sheet between the bar and the dock. Nothing to drag, nothing cut off. */
+@media (width < 48rem), (height < 30rem) {
+  .mac-win.mac-win { left: .4rem !important; top: calc(var(--bar, 4.1rem) + .4rem) !important; width: calc(100vw - .8rem) !important; height: calc(100svh - var(--bar, 4.1rem) - 5.4rem) !important; min-width: 0 !important; min-height: 0 !important; }
+  .mac-win .mac-rz { display: none; }
+}
+@media (height < 30rem) { .mac-win.mac-win { height: calc(100svh - var(--bar, 4.1rem) - 4rem) !important; } }

@@ -105,6 +105,7 @@ export const parts = (own: Site) => {
         ['packages', 'Packages', 'Packages', 'ic-packages'],
       ] as const;
       return html`<link rel="stylesheet" href="/assets/dock.css">
+      <link rel="stylesheet" href="/assets/mice/home.css">
       <noscript><style>.mac-dock-wrap, #macDesktop, .mac-card { display: none !important; }</style></noscript>
       <div class="front-docs-minimal mac-stage">
         <div class="sr-only">
@@ -122,7 +123,7 @@ export const parts = (own: Site) => {
             </ul>
           </nav>
         </div>
-        <div id="macDesktop" aria-label="BrishStack desktop windows" data-dock-config=${dockConfig}></div>
+        <div id="macDesktop" role="region" aria-label="BrishStack desktop windows" data-dock-config=${dockConfig}></div>
         <div class="mac-dock-hotzone" id="macDockHotzone" aria-hidden="true"></div>
         <nav class="mac-dock-wrap" aria-label="BrishStack Dock">
           <div class="mac-dock" id="macDock">
@@ -156,7 +157,8 @@ export const parts = (own: Site) => {
         </div>
         <div class="mac-toast" id="macToast" role="status"></div>
       </div>
-      <script type="module" src="/assets/dock.js"></script>`;
+      <script type="module" src="/assets/dock.js"></script>
+      <script type="module" src="/assets/mice/scene.js"></script>`;
     }
     const drawn = withBars(
       view.html.replace(/(<li>.*?)<code>(\w+)<\/code>/g, (all, start, id) =>

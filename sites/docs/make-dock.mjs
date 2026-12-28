@@ -2,6 +2,7 @@
 //   - assets/dock.css
 //   - assets/dock.js
 //   - assets/icons-catalog.json (all 336 real stroke & fill icons from @brishstack/icons)
+//   - assets/mice/ (the cat and the mice, and the layout of the home page for phones and tablets)
 //   - playground-embed.html (iframe wrapper targeting the built /assets/playground/page-*.{css,js})
 import fs from 'node:fs';
 import path from 'node:path';
@@ -86,6 +87,14 @@ if (fs.existsSync(playgroundDistDir)) {
 </html>
 `;
     fs.writeFileSync(path.join(distDir, 'playground-embed.html'), pgEmbedHtml);
+  }
+}
+
+// 4. Copy the cat and the mice. The scripts next to them only make their pictures.
+const mice = path.join(here, 'mice');
+for (const from of [mice, path.join(mice, 'art')]) {
+  for (const name of fs.readdirSync(from)) {
+    if (/\.(js|css|webp)$/.test(name)) fs.cpSync(path.join(from, name), path.join(assetsDir, 'mice', name));
   }
 }
 

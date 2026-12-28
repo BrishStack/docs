@@ -4,14 +4,15 @@ import type { Site } from './sites.ts';
 let id = 0;
 const at = (d: string, x: number, y: number, turn = 0) => `<path transform="translate(${x} ${y}) rotate(${turn})" d="${d}"`;
 const drop = (r: number) => `M0 ${-r}H${r}V0A${r} ${r} 0 1 1 0 ${-r}Z`; // its tip is at the top right
-const C: Record<Site, Colours> = {
+export type MarkName = Site | 'cli';
+const C: Record<MarkName, Colours> = {
   docs: ['#22d3ee', '#2563eb', '#7c3aed'], js: ['#7dd3fc', '#2f7bff', '#1a3fd6'], css: ['#5eead4', '#12b5a6', '#0b6f7d'],
   primitives: ['#c4b5fd', '#8b5cf6', '#5b21d6'], icons: ['#fde047', '#fbab18', '#ea6a05'], ui: ['#ff9ad5', '#f0419b', '#b3128a'],
-  router: ['#a3e635', '#22b455', '#047a55'], press: ['#ffb199', '#ff6a3d', '#d92c20'],
+  router: ['#a3e635', '#22b455', '#047a55'], press: ['#ffb199', '#ff6a3d', '#d92c20'], cli: ['#67e8f9', '#0891b2', '#0f4c81'],
 };
 const grad = (n: string, a: string, b: string, x1 = 0, y1 = 0, x2 = 1, y2 = 1) => `<linearGradient id="${n}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 type Colours = [string, string, string];
-const draw: Record<Site, (colours: Colours, id: string) => string> = {
+const draw: Record<MarkName, (colours: Colours, id: string) => string> = {
   // One drop, in three layers: rain and stack.
   docs: (_, g) => `<defs>${grad(`${g}1`, '#38e1f5', '#1f7bff')}${grad(`${g}2`, '#4f7dff', '#5b3df5')}${grad(`${g}3`, '#8b5cf6', '#c026d3')}<mask id="${g}m"><rect width="200" height="200" fill="#fff"/>${at(drop(57), 100, 90, -45)} stroke="#000" stroke-width="16"/></mask><mask id="${g}n"><rect width="200" height="200" fill="#fff"/>${at(drop(57), 100, 114, -45)} stroke="#000" stroke-width="16"/></mask></defs>
     <g mask="url(#${g}n)">${at(drop(57), 100, 138, -45)} fill="url(#${g}3)"/></g><g mask="url(#${g}m)">${at(drop(57), 100, 114, -45)} fill="url(#${g}2)"/></g>${at(drop(57), 100, 90, -45)} fill="url(#${g}1)"/>`,
@@ -29,10 +30,12 @@ const draw: Record<Site, (colours: Colours, id: string) => string> = {
   router: ([a, b, c], g) => `<defs>${grad(`${g}1`, a, b)}${grad(`${g}2`, b, c)}<clipPath id="${g}c"><path d="M200 0V200H0Z"/></clipPath></defs>${at(drop(52), 124, 76)} fill="none" stroke="url(#${g}1)" stroke-width="26"/>${at(drop(52), 76, 124, 180)} fill="none" stroke="url(#${g}2)" stroke-width="26"/><g clip-path="url(#${g}c)">${at(drop(52), 124, 76)} fill="none" stroke="url(#${g}1)" stroke-width="26"/></g>`,
   // Leaves of a book, open.
   press: ([a, b], g) => `<defs>${grad(`${g}1`, a, b)}${grad(`${g}2`, '#ff4d3d', '#a3123a', 0, 0, 0, 1)}</defs><path d="M38 10H94V162A28 28 0 0 1 66 190H38Z" fill="url(#${g}2)"/><path fill-rule="evenodd" d="M38 134V72A62 62 0 1 1 100 134ZM100 46A26 26 0 1 0 100 98A26 26 0 1 0 100 46Z" fill="url(#${g}1)"/>`,
+  // A prompt chevron and cursor bar built from BrishStack drop geometry.
+  cli: ([a, b, c], g) => `<defs>${grad(`${g}1`, a, b)}${grad(`${g}2`, b, c, 0, 0, 1, 0)}</defs><path d="M104 138H169A17 17 0 0 1 186 155V172H121A17 17 0 0 1 104 155Z" fill="url(#${g}2)"/><path d="M20 32H68L122 88A20 20 0 0 1 122 116L68 172H20L76 102Z" fill="url(#${g}1)"/>`,
 };
 
 /** The logo of a package. */
-export const mark = (name: Site, size: number) =>
+export const mark = (name: MarkName, size: number) =>
   svg(size, draw[name](C[name], `g${id++}`));
 const svg = (size: number, inside: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="${size}" height="${size}">${inside}</svg>`;
 
@@ -80,5 +83,5 @@ export const word = (text: string, height: number, colour?: string) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" class="word word-${key}" viewBox="0 0 ${wide} 190" height="${height}"><defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${wide}" y2="0"><stop class="s1"/><stop offset="0.5" class="s2"/><stop offset="1" class="s3"/></linearGradient><mask id="${g}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${wide}" height="190"><g fill="none" stroke="#fff" stroke-width="34" stroke-miterlimit="10">${body}</g></mask></defs><rect width="${wide}" height="190" fill="url(#${g})" mask="url(#${g}m)"/></svg>`;
 };
 /** Light, middle and deep. */
-export const colours = { docs: ['#38e1f5', '#1f7bff', '#8b5cf6'], js: ['#7dd3fc', '#2f7bff', '#1a3fd6'], css: ['#5eead4', '#12b5a6', '#0b6f7d'], primitives: ['#c4b5fd', '#8b5cf6', '#5b21d6'], icons: ['#fde047', '#fbab18', '#ea6a05'], ui: ['#ff9ad5', '#f0419b', '#6d1fc9'], router: ['#a3e635', '#22b455', '#047a55'], press: ['#ffb199', '#ff6a3d', '#a3123a'], brishstack: ['#7dbfe0', '#2f86bd', '#24425f'] };
-export const onDark = { docs: ['#38e1f5', '#4a95ff', '#a98aff'], js: ['#a5dcff', '#54a4ff', '#4a7dff'], css: ['#7ff0dc', '#2dd4bf', '#14a3b0'], primitives: ['#d6cbff', '#a98aff', '#8b5cf6'], icons: ['#fde047', '#fbab18', '#ea6a05'], ui: ['#ff9ad5', '#f050ab', '#a064ff'], router: ['#b8ef5a', '#35d673', '#12a87c'], press: ['#ffc4b0', '#ff7d55', '#f0506c'], brishstack: ['#c9e8f3', '#6cc0ea', '#5f8fc0'] };
+export const colours = { docs: ['#38e1f5', '#1f7bff', '#8b5cf6'], js: ['#7dd3fc', '#2f7bff', '#1a3fd6'], css: ['#5eead4', '#12b5a6', '#0b6f7d'], primitives: ['#c4b5fd', '#8b5cf6', '#5b21d6'], icons: ['#fde047', '#fbab18', '#ea6a05'], ui: ['#ff9ad5', '#f0419b', '#6d1fc9'], router: ['#a3e635', '#22b455', '#047a55'], press: ['#ffb199', '#ff6a3d', '#a3123a'], cli: ['#67e8f9', '#0891b2', '#0f4c81'], brishstack: ['#7dbfe0', '#2f86bd', '#24425f'] };
+export const onDark = { docs: ['#38e1f5', '#4a95ff', '#a98aff'], js: ['#a5dcff', '#54a4ff', '#4a7dff'], css: ['#7ff0dc', '#2dd4bf', '#14a3b0'], primitives: ['#d6cbff', '#a98aff', '#8b5cf6'], icons: ['#fde047', '#fbab18', '#ea6a05'], ui: ['#ff9ad5', '#f050ab', '#a064ff'], router: ['#b8ef5a', '#35d673', '#12a87c'], press: ['#ffc4b0', '#ff7d55', '#f0506c'], cli: ['#a5f3fc', '#22d3ee', '#3b82f6'], brishstack: ['#c9e8f3', '#6cc0ea', '#5f8fc0'] };

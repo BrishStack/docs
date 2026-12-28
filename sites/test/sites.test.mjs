@@ -73,7 +73,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         page.errors = [];
         page.on('pageerror', ({ message }) => page.errors.push(message));
         page.on('console', (message) => {
-          if (message.type() === 'error') page.errors.push(message.text());
+          // Safari does not load links ahead without HTTPS, and this server has none.
+          if (message.type() === 'error' && !message.text().startsWith('Prefetch request denied')) page.errors.push(message.text());
         });
         page.scripts = [];
         page.on('response', async (response) => {
@@ -99,7 +100,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             assert.ok(await page.locator('header').isVisible(), `${path} missing header`);
             if (hasFooter) {
               assert.ok(await page.locator('footer.foot').isVisible(), `${path} missing footer`);
-              assert.ok(await page.locator('.rain canvas').isVisible(), `${path} missing raindrop canvas`);
+              assert.ok(await page.locator('.rain canvas').first().isVisible(), `${path} missing raindrop canvas`);
             }
             const wide = await page.evaluate(() => document.documentElement.scrollWidth);
             assert.ok(wide <= 320, `${path} is ${wide} wide in a window of 320`);
@@ -125,7 +126,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         });
 
       test('the letters of the footer rise, and the rain stops when asked', async () => {
-        const page = await open('/');
+        // The home page of the docs has this button in its settings.
+        const page = await open(name === 'docs' ? '/start/' : '/');
         const picture = () =>
           page.evaluate(() => {
             const canvas = document.querySelector('.rain canvas');
@@ -182,6 +184,61 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+      if (name === 'docs') {
+        const scene = (page) => page.waitForFunction(() => document.querySelector('.rain').scene);
+        const cat = (page) => page.evaluate(() => document.querySelectorAll('.mice-canvas, .cat-back-canvas').length);
+
+        test('the cat and the mice hunt for five minutes, and stand still when the rain does', async () => {
+          const page = await open('/');
+          await scene(page);
+          const { bad, caught } = await page.evaluate(() => {
+            const { step, view, brain, state } = document.querySelector('.rain').scene;
+            let bad = 0;
+            for (let i = 0; i < 60 * 300; i++) {
+              step(1 / 60);
+              const { mice, wide } = view();
+              if (!(brain.x > 0 && brain.x < wide) || mice.some(({ x, d }) => !Number.isFinite(x + d))) bad++;
+            }
+            return { bad, caught: state.caught };
+          });
+          assert.equal(bad, 0);
+          assert.ok(caught > 0, 'no mouse was caught');
+          await page.evaluate(() => document.querySelector('[data-rain-toggle]').click());
+          await page.waitForFunction(() => document.querySelector('.rain').scene.state.paused);
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('the cat stays on the home page, and the dock works after coming back', async () => {
+          const page = await open('/start/');
+          assert.equal(await cat(page), 0);
+          await page.locator('a.brand').click();
+          await scene(page);
+          assert.equal(await cat(page), 2);
+          await page.locator('[data-dock-app=settings]').click();
+          await page.locator('.mac-win.is-open').waitFor();
+          await page.goBack();
+          await page.waitForURL('**/start/');
+          await page.waitForFunction(() => !document.querySelector('.front-docs-minimal') && !document.querySelector('.mice-canvas'));
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('the home page fits a phone, upright and on its side, also when it turns', async () => {
+          const page = await open('/', { viewport: { width: 390, height: 844 } });
+          await scene(page);
+          for (const viewport of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) {
+            await page.setViewportSize(viewport);
+            await page.waitForFunction((width) => document.querySelector('.rain').scene.view().wide === width, viewport.width);
+            const outside = await page.evaluate(() =>
+              [...document.querySelectorAll('.mac-dock, .clouds a, .press-bar summary')].filter((each) => {
+                const { left, right, top, bottom } = each.getBoundingClientRect();
+                return left < 0 || right > innerWidth || top < 0 || bottom > innerHeight;
+              }).length);
+            assert.equal(outside, 0, `${viewport.width} wide`);
+          }
+          assert.deepEqual(page.errors, []);
+        });
+      }
+
       test('without a script the page can be read, and the footer shows the name', async () => {
         const page = await open('/', { javaScriptEnabled: false });
         assert.ok(await page.locator('header').isVisible());
@@ -190,16 +247,18 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         assert.ok(await page.locator('.rain .dry svg').isVisible());
       });
 
-      test('a page loads at most 15 kB of script, live examples aside', async () => {
-        const page = await open('/');
-        await page.waitForTimeout(800);
-        const soft = page.scripts.filter(({ url }) => url.endsWith('/assets/soft.js'));
-        const base = page.scripts.filter(({ url }) => !url.endsWith('/assets/soft.js'));
-        const size = base.reduce((sum, { body }) => sum + gzipSync(body).length, 0);
-        assert.ok(size > 0 && size <= 15_000, `base ${size} bytes`);
-        for (const { body } of soft) {
-          const softSize = gzipSync(body).length;
-          assert.ok(softSize > 0 && softSize <= 8_192, `soft.js ${softSize} bytes`);
-        }
-      });
+      // The home page of the docs is a showpiece: a dock with windows, a cat and mice. Every other page stays small.
+      for (const [path, limit] of name === 'docs' ? [['/', 95], ['/start/', 15]] : [['/', 15]])
+        test(`${path} loads at most ${limit} kB of script, live examples aside`, async () => {
+          const page = await open(path);
+          await page.waitForTimeout(800);
+          const soft = page.scripts.filter(({ url }) => url.endsWith('/assets/soft.js'));
+          const base = page.scripts.filter(({ url }) => !url.endsWith('/assets/soft.js'));
+          const size = base.reduce((sum, { body }) => sum + gzipSync(body).length, 0);
+          assert.ok(size > 0 && size <= limit * 1000, `base ${size} bytes`);
+          for (const { body } of soft) {
+            const softSize = gzipSync(body).length;
+            assert.ok(softSize > 0 && softSize <= 8_192, `soft.js ${softSize} bytes`);
+          }
+        });
     });
