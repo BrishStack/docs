@@ -39,10 +39,10 @@ export default () => {
 
   return (
     <div class="w-full text-start">
-      <div class="grid overflow-hidden rounded-panel border border-(--brand-line) bg-surface lg:grid-cols-2">
+      <div class="kit-panel grid lg:grid-cols-2">
         <div class={`grid min-h-96 grid-rows-[auto_1fr] transition-colors ${looks[look()]!.box}`}>
-          <div class="flex gap-1 p-3" role="group" aria-label="Look">
-            <For each={looks}>{({ name }, i) => <button type="button" aria-pressed={String(look() === i())} onClick={() => setLook(i())} class="min-h-10 cursor-pointer rounded-control border border-line bg-canvas px-4 text-base text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas">{name}</button>}</For>
+          <div class="flex flex-wrap gap-1.5 p-3" role="group" aria-label="Look">
+            <For each={looks}>{({ name }, i) => <button type="button" aria-pressed={String(look() === i())} onClick={() => setLook(i())} class="kit-chip">{name}</button>}</For>
           </div>
           <div class="grid justify-items-center pt-16" data-looks="">
             <Select.Root value={size()} onValueChange={setSize} offset={8}>

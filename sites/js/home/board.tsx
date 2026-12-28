@@ -59,7 +59,7 @@ export default () => {
   };
 
   return (
-    <div class="grid w-full overflow-hidden rounded-panel border border-(--brand-line) bg-surface lg:grid-cols-[1fr_24rem]" style="--lit:var(--brand)">
+    <div class="kit-panel grid w-full lg:grid-cols-[1fr_24rem]" style="--lit:var(--brand)">
       <div class="p-4 sm:p-6">
         <div class="flex flex-wrap gap-2">
           <For each={jobs}>{([name], at) => <button type="button" class={`btn min-h-10 ${at() ? 'btn-outline' : 'btn-primary'}`} onClick={() => run(at())}>{name}</button>}</For>

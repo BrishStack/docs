@@ -41,7 +41,7 @@ export default () => {
     <div class="w-full text-start">
       <style>{css}</style>
       <div class="mb-4 flex flex-wrap gap-1.5" role="group" aria-label="Theme">
-        <For each={looks}>{({ name }, i) => <button type="button" aria-pressed={String(at() === i())} onClick={() => setAt(i())} class="min-h-10 cursor-pointer rounded-full border border-(--brand-line) bg-surface px-4 text-base aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas">{name}</button>}</For>
+        <For each={looks}>{({ name }, i) => <button type="button" aria-pressed={String(at() === i())} onClick={() => setAt(i())} class="kit-chip">{name}</button>}</For>
       </div>
       <ThemeScope class={`look-${at()} ${looks[at()]!.dark ? 'dark' : ''}`} style="background:none">
         <div class="grid gap-5 rounded-panel border border-line bg-canvas p-4 font-sans sm:p-6 lg:grid-cols-[minmax(0,1fr)_20rem]">

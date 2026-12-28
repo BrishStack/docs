@@ -13,7 +13,6 @@
   .finder .line b { flex: none; max-width: 70%; font-weight: 500; overflow-wrap: anywhere; } .finder .line span { color: var(--color-quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .finder .line:hover { border-color: var(--brand); background: var(--brand-soft); }
   .finder .stage.large { height: 16rem; } .finder .stage.large > * { zoom: 2; }
   .finder .stage.large * { transition: all .35s cubic-bezier(.3, 1.4, .5, 1); }
-  .finder .looking { width: min(44rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--color-line); border-radius: 1.25rem; border-end-end-radius: .25rem; background: var(--color-canvas); color: var(--color-ink); }
-  .finder .looking::backdrop { background: rgb(8 12 32 / .45); backdrop-filter: blur(6px); }
+  .finder .looking { width: min(44rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; overflow: auto; }
   @media (prefers-reduced-motion: reduce) { .finder .stage * { transition: none; animation: none !important; } }
 }

@@ -9,8 +9,6 @@
   body { font-size: 1.0625rem; }
   :root { --press-top: 4rem; }
 
-  .press-notice { padding: .375rem 1rem; text-align: center; font-size: .875rem; background: var(--color-soft); }
-
   /* Blueprint Grid theme (B): 0px architectural corners + BrishStack raindrop signature on brand anchors. */
   body:has(.front) {
     background-color: var(--color-canvas);
@@ -48,6 +46,53 @@
   .tools [data-search-button] > span[aria-hidden] { border-radius: 5px; border-end-end-radius: var(--radius-corner); }
   .github { display: grid; place-items: center; width: 2.375rem; height: 2.375rem; border: 1px solid light-dark(rgb(15 23 42 / .12), rgb(255 255 255 / .14)); border-radius: var(--radius-control); border-end-end-radius: var(--radius-corner); background: light-dark(rgb(255 255 255 / .46), rgb(255 255 255 / .06)); box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / .8), rgb(255 255 255 / .12)); }
   .github:hover { background: var(--glass-bg-hover); border-color: var(--site-2, var(--color-ink)); }
+
+  /* Shared kit surfaces and flat raindrop controls — used by interactive demos across all 8 sites. */
+  .kit-panel {
+    overflow: hidden;
+    border: 1px solid var(--brand-line, var(--color-line));
+    border-radius: var(--radius-panel);
+    border-end-end-radius: var(--radius-corner);
+    background: var(--glass-bg);
+    box-shadow: var(--glass-rim), 0 8px 24px light-dark(rgb(15 23 42 / .05), rgb(0 0 0 / .24));
+  }
+  .kit-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.375rem;
+    padding-inline: .875rem;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: .875rem;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    border: 1px solid var(--brand-line, var(--color-line));
+    border-radius: var(--radius-control);
+    border-end-end-radius: var(--radius-corner);
+    box-shadow: none;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .kit-chip-sm { min-height: 2rem; padding-inline: .75rem; font-size: .8125rem; }
+  .kit-chip:hover { border-color: var(--color-ink); background: var(--color-soft); }
+  .kit-chip[aria-pressed="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-canvas); }
+  .kit-chip:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  .kit-glass-dialog {
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel);
+    border-end-end-radius: var(--radius-corner);
+    background: linear-gradient(135deg, light-dark(rgb(255 255 255 / .86), rgb(24 30 42 / .72)), light-dark(rgb(255 255 255 / .74), rgb(12 16 24 / .66)));
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    color: var(--color-ink);
+  }
+  .kit-glass-dialog::backdrop {
+    background: light-dark(rgb(226 232 240 / .36), rgb(2 6 14 / .52));
+    backdrop-filter: blur(8px) saturate(150%);
+    -webkit-backdrop-filter: blur(8px) saturate(150%);
+  }
+  @media (prefers-reduced-motion: reduce) { .kit-chip { transition: none; } }
 
   /* Search dialog — liquid glass overlay matching the mega menu. */
   dialog.press-search::backdrop { background: light-dark(rgb(226 232 240 / .36), rgb(2 6 14 / .52)); backdrop-filter: blur(8px) saturate(150%); -webkit-backdrop-filter: blur(8px) saturate(150%); }

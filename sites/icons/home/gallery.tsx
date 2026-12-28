@@ -50,7 +50,7 @@ export const Gallery = (props: { tall?: boolean }) => {
   };
   return (
     <div class="w-full text-start" style={`--size:${size()}px;--line:${fill() ? 'revert-layer' : line()};--tint:${colours[colour()]![1]}`}>
-      <div class="overflow-hidden rounded-panel border border-(--brand-line) bg-surface">
+      <div class="kit-panel">
         <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line p-3 sm:p-4">
           <input type="search" aria-label="Search the icons" placeholder={`Search ${all.length} icons`} class="input h-11 min-w-0 flex-1 basis-56 px-4 text-base" value={text()} onInput={(event) => setText((event.currentTarget as HTMLInputElement).value)} />
           <div class="flex gap-1" role="group" aria-label="Style">
@@ -65,7 +65,7 @@ export const Gallery = (props: { tall?: boolean }) => {
         <div class="grid lg:grid-cols-[1fr_19rem]">
           <div class="min-w-0">
             <div class="flex gap-1.5 overflow-x-auto p-3 sm:px-4" role="group" aria-label="Kind">
-              <For each={['All', ...Object.keys(groups)]}>{(name) => <button type="button" class="min-h-9 cursor-pointer rounded-full border border-line px-3.5 text-sm whitespace-nowrap aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas" aria-pressed={String(group() === name)} onClick={() => setGroup(name)}>{name}</button>}</For>
+              <For each={['All', ...Object.keys(groups)]}>{(name) => <button type="button" class="kit-chip kit-chip-sm" aria-pressed={String(group() === name)} onClick={() => setGroup(name)}>{name}</button>}</For>
             </div>
             <div class={`overflow-y-auto px-2 pb-3 sm:px-3 ${props.tall ? 'h-[min(44rem,75vh)]' : 'h-80'}`} tabindex="0" role="group" aria-label="Icons">
               <ul class="grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] text-(--tint) [&_svg]:size-(--size) [&_svg]:[stroke-width:var(--line)]">

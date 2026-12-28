@@ -11,6 +11,7 @@ export const site = (own: Site, { without = [], sources = [], ...rest }: Config 
     script: '../kit/rain.js',
     notice: 'Not released yet. Names can still change.',
     updated: true,
+    softNav: true,
     codeTheme: {
       light: '../../theme/brishstack-light.json',
       dark: '../../theme/brishstack-dark.json',

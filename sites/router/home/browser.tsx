@@ -55,7 +55,7 @@ export default () => {
   };
   return (
     <div class="w-full text-start">
-      <div class="grid overflow-hidden rounded-panel border border-(--brand-line) bg-surface lg:grid-cols-[1fr_20rem]">
+      <div class="kit-panel grid lg:grid-cols-[1fr_20rem]">
         <div class="min-w-0">
           <div class="flex items-center gap-2 border-b border-line bg-soft p-2.5">
             <button type="button" aria-label="Back" class="grid size-10 cursor-pointer place-items-center rounded-row text-xl hover:bg-canvas disabled:opacity-40" disabled={state().position === 0} onClick={() => router.back()}><ArrowLeftIcon /></button>
@@ -100,7 +100,7 @@ export default () => {
       </div>
       <div class="mt-3 flex flex-wrap items-center gap-2 text-base" role="group" aria-label="Try an address">
         <span class="me-1">Try</span>
-        <For each={tries}>{(each) => <button type="button" class="min-h-9 cursor-pointer rounded-full border border-(--brand-line) bg-surface px-3.5 font-mono text-sm hover:border-ink" onClick={() => router.visit(each)}>{each}</button>}</For>
+        <For each={tries}>{(each) => <button type="button" class="kit-chip kit-chip-sm font-mono" onClick={() => router.visit(each)}>{each}</button>}</For>
       </div>
     </div>
   );

@@ -78,9 +78,7 @@ export default () => {
       <input class="input h-14 w-full px-5 text-lg" type="search" aria-label="Find a class" placeholder={'rounded, or “border-radius”, or “shadow”'} value={text()} onInput={(event) => find((event.currentTarget as HTMLInputElement).value)} />
       <div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Topic">
         <For each={['', ...topics]}>
-          {(name) => (
-            <button type="button" aria-pressed={String(topic() === name)} onClick={() => setTopic(name)} class="min-h-9 cursor-pointer rounded-full border border-line px-3.5 text-sm hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas">{name || 'All'}</button>
-          )}
+          {(name) => <button type="button" aria-pressed={String(topic() === name)} onClick={() => setTopic(name)} class="kit-chip kit-chip-sm">{name || 'All'}</button>}
         </For>
       </div>
       <p role="status" class="mt-4 text-sm text-quiet">
@@ -119,7 +117,7 @@ export default () => {
           );
         }}
       </For>
-      <dialog ref={(element: HTMLDialogElement) => { window_ = element; }} class="looking" aria-label="A class" onClick={(event) => { if (event.target === window_) window_?.close(); }}>
+      <dialog ref={(element: HTMLDialogElement) => { window_ = element; }} class="looking kit-glass-dialog" aria-label="A class" onClick={(event) => { if (event.target === window_) window_?.close(); }}>
         <Show when={open()}>
           {(now) => (
             <div class="grid gap-5 p-5 sm:p-7">
@@ -140,9 +138,7 @@ export default () => {
               <Show when={now().group.rules.length > 1}>
                 <div class="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto p-1" role="group" aria-label="Others of this group">
                   <For each={now().group.rules}>
-                    {(rule) => (
-                      <button type="button" aria-pressed={String(now().rule === rule)} onClick={() => show(now().group, rule)} class="min-h-8 cursor-pointer rounded-full border border-line px-3 font-mono text-[.8125rem] hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas">{rule.name}</button>
-                    )}
+                    {(rule) => <button type="button" aria-pressed={String(now().rule === rule)} onClick={() => show(now().group, rule)} class="kit-chip kit-chip-sm font-mono">{rule.name}</button>}
                   </For>
                 </div>
               </Show>
