@@ -17,7 +17,7 @@ pnpm bsui init
 ```
 
 ```sh tab=yarn
-yarn add @brishstack/ui @brishstack/primitives @brishstack/icons @brishstack/css @brishstack/js @brishstack/web @brishstack/signals
+yarn add @brishstack/ui
 yarn bsui init
 ```
 

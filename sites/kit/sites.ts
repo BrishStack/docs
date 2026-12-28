@@ -14,5 +14,5 @@ export const names = Object.keys(sites) as Site[];
 /** On this Mac each site has a port. Online it has a name. */
 export const address = (name: string) =>
   process.env.ONLINE ? `https://${name}.brishstack.com` : `http://localhost:${sites[name as Site][1]}`;
-/** The theme builder is an app of its own. Its files want the top of an address, so on this Mac it has a port. */
-export const builder = process.env.ONLINE ? 'https://ui.brishstack.com/builder/' : 'http://localhost:4439/';
+/** The theme builder lives inside the ui site at /builder/. */
+export const builder = process.env.ONLINE ? 'https://ui.brishstack.com/builder/' : 'http://localhost:4436/builder/';

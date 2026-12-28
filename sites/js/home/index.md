@@ -7,19 +7,19 @@ home: true
 Signals and components for the browser and the server. When a value changes, that one place on the page is written again, and nothing around it.
 
 ```sh tab=npm
-npm install @brishstack/js @brishstack/web @brishstack/signals
+npm install @brishstack/js
 ```
 
 ```sh tab=pnpm
-pnpm add @brishstack/js @brishstack/web @brishstack/signals
+pnpm add @brishstack/js
 ```
 
 ```sh tab=yarn
-yarn add @brishstack/js @brishstack/web @brishstack/signals
+yarn add @brishstack/js
 ```
 
 ```sh tab=bun
-bun add @brishstack/js @brishstack/web @brishstack/signals
+bun add @brishstack/js
 ```
 
 [Get started](/docs) [See examples](/docs/examples)

@@ -7,19 +7,19 @@ home: true
 Menus, dialogs, date fields and 42 others with their keyboard, focus and screen reader behaviour, and with no look at all. You bring the design.
 
 ```sh tab=npm
-npm install @brishstack/primitives @brishstack/js @brishstack/web @brishstack/signals
+npm install @brishstack/primitives
 ```
 
 ```sh tab=pnpm
-pnpm add @brishstack/primitives @brishstack/js @brishstack/web @brishstack/signals
+pnpm add @brishstack/primitives
 ```
 
 ```sh tab=yarn
-yarn add @brishstack/primitives @brishstack/js @brishstack/web @brishstack/signals
+yarn add @brishstack/primitives
 ```
 
 ```sh tab=bun
-bun add @brishstack/primitives @brishstack/js @brishstack/web @brishstack/signals
+bun add @brishstack/primitives
 ```
 
 [Get started](/docs) [See all components](/docs/components)

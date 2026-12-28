@@ -8,19 +8,19 @@ Install, add the theme with one command, and build a small form that works.
 > The package is not on npm yet. Until its first release, these commands find nothing.
 
 ```sh tab=npm
-npm install @brishstack/ui @brishstack/primitives @brishstack/icons @brishstack/css @brishstack/js @brishstack/web @brishstack/signals
+npm install @brishstack/ui
 ```
 
 ```sh tab=pnpm
-pnpm add @brishstack/ui @brishstack/primitives @brishstack/icons @brishstack/css @brishstack/js @brishstack/web @brishstack/signals
+pnpm add @brishstack/ui
 ```
 
 ```sh tab=yarn
-yarn add @brishstack/ui @brishstack/primitives @brishstack/icons @brishstack/css @brishstack/js @brishstack/web @brishstack/signals
+yarn add @brishstack/ui
 ```
 
 ```sh tab=bun
-bun add @brishstack/ui @brishstack/primitives @brishstack/icons @brishstack/css @brishstack/js @brishstack/web @brishstack/signals
+bun add @brishstack/ui
 ```
 
 ## Add the theme

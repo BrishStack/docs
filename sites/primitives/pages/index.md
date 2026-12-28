@@ -8,19 +8,19 @@ A dialog in your own look, that opens, closes and keeps the focus where it belon
 > The package is not on npm yet. Until its first release, these commands find nothing.
 
 ```sh tab=npm
-npm install @brishstack/primitives @brishstack/js @brishstack/web @brishstack/signals
+npm install @brishstack/primitives
 ```
 
 ```sh tab=pnpm
-pnpm add @brishstack/primitives @brishstack/js @brishstack/web @brishstack/signals
+pnpm add @brishstack/primitives
 ```
 
 ```sh tab=yarn
-yarn add @brishstack/primitives @brishstack/js @brishstack/web @brishstack/signals
+yarn add @brishstack/primitives
 ```
 
 ```sh tab=bun
-bun add @brishstack/primitives @brishstack/js @brishstack/web @brishstack/signals
+bun add @brishstack/primitives
 ```
 
 Your own JSX needs the compiler of [js](https://js.brishstack.com/docs/compiler), which has a plugin for Vite and others.
