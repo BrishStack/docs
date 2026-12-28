@@ -298,4 +298,22 @@ function Page(): Renderable {
   );
 }
 
-render(() => <Page />, document.getElementById('playground') as HTMLElement);
+let disposePage: (() => void) | undefined;
+
+function mountPlayground(): void {
+  const target = document.getElementById('playground');
+  if (!target) return;
+  disposePage?.();
+  target.textContent = '';
+  disposePage = render(() => <Page />, target);
+}
+
+function disposePlayground(): void {
+  clearTimeout(timer);
+  disposePage?.();
+  disposePage = undefined;
+}
+
+const navHooks = ((globalThis as { __pressNav?: { mount?: () => void; dispose?: () => void }[] }).__pressNav ??= []);
+navHooks.push({ mount: mountPlayground, dispose: disposePlayground });
+mountPlayground();

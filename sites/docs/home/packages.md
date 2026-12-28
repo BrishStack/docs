@@ -1,6 +1,6 @@
 # Which package
 
-Seven packages, each with one job. Take the one you need.
+Eight packages, each with one job. Take the one you need.
 
 ## By what you want to do
 
@@ -13,6 +13,7 @@ Seven packages, each with one job. Take the one you need.
 | draw icons | [icons](https://icons.brishstack.com) | anything that has HTML |
 | move between pages without a reload | [router](https://router.brishstack.com) | js, a plain page, or another framework |
 | make a site from Markdown | [press](https://press.brishstack.com) | no app needed |
+| start a project, add parts and check it from the terminal | [cli](cli.md) | all of them |
 
 ## What each one brings along
 

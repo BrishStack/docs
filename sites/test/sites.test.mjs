@@ -74,7 +74,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         page.on('pageerror', ({ message }) => page.errors.push(message));
         page.on('console', (message) => {
           // Safari does not load links ahead without HTTPS, and this server has none.
-          if (message.type() === 'error' && !message.text().startsWith('Prefetch request denied')) page.errors.push(message.text());
+          // Firefox tells when a page moves on in a tab that is not in front.
+          if (message.type() === 'error' && !/^Prefetch request denied|Skipped ViewTransition/.test(message.text())) page.errors.push(message.text());
         });
         page.scripts = [];
         page.on('response', async (response) => {
@@ -219,6 +220,30 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await page.goBack();
           await page.waitForURL('**/start/');
           await page.waitForFunction(() => !document.querySelector('.front-docs-minimal') && !document.querySelector('.mice-canvas'));
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('the playground opens by a link, also after going back, and the buttons of the header work once', async () => {
+          const page = await open('/project/');
+          // It has no live example. The next page has one, and brings its script along.
+          await page.locator('nav.side a[href="/start/"]:visible').first().click();
+          await page.locator('[data-live] > *').first().waitFor();
+          const looks = () => page.evaluate(() => document.documentElement.dataset.theme);
+          const seen = [];
+          for (let i = 0; i < 3; i++) {
+            await page.locator('header button').last().click();
+            seen.push(await looks());
+          }
+          assert.deepEqual(seen, ['light', 'dark', 'device']);
+          for (let i = 0; i < 2; i++) {
+            await page.locator('header nav a[href="/playground/"]:visible').first().click();
+            await page.locator('#playground button').first().waitFor();
+            assert.ok(await page.locator('footer.foot').isHidden());
+            await page.goBack();
+            await page.waitForURL('**/start/');
+            await page.locator('main h1', { hasText: 'Start with' }).waitFor();
+            assert.ok(!(await page.locator('footer.foot').evaluate((foot) => foot.hidden)));
+          }
           assert.deepEqual(page.errors, []);
         });
 

@@ -11,7 +11,7 @@ Where it stands, what a version promises, where it runs, how fast it is, and how
 > [!NOTE]
 > Nothing here is on npm yet, apart from `@brishstack/tsconfig`. Names and details can still change until the first release, `0.1.0`.
 
-All seven packages are built and tested, and each has its guides. Before the first release we still want to:
+All eight packages are built and tested, and each has its guides. Before the first release we still want to:
 
 - try them on real iPhones, with screen readers, and on Linux and Windows;
 - build larger apps with them;
