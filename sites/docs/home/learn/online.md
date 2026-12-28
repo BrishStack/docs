@@ -37,7 +37,9 @@ The parts from `ui` and `primitives` do the first three. What you wrote yourself
 These are the next things that a real desk needs:
 
 - **Keep the orders after a reload.** [A store](https://js.brishstack.com/docs/store) can save itself in the browser.
-- **Get them from a server.** [Loading data](https://router.brishstack.com/docs/loading) in a route, with waiting and errors.
+- **Get them from a server.** [Load data](../guides/data.md), with waiting and errors.
+- **Let only some people in.** [Sign-in and protected pages](../guides/sign-in.md)
+- **Be sure that it still works tomorrow.** [Test your app](../guides/testing.md)
 - **Your own colours.** The [theme builder](https://ui.brishstack.com/builder/) gives you the lines.
 - **Write down how it works.** [press](https://press.brishstack.com) makes a site like this one from Markdown.
 - **See how others are made.** [The examples](../examples.md) are whole apps to read.

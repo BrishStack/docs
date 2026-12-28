@@ -108,6 +108,7 @@ Open the address it prints. `npx vite build` writes the finished app to `dist`.
 ## Go on
 
 - [The course](learn/index.md) turns a page like this into a whole app, one package at a time.
+- [Coming from React or Vue](from-react.md): what you know already, and the one thing that is different.
 - [Signals and components](https://js.brishstack.com/docs): what `signal`, `For` and the braces do.
 - [Styling with classes](https://css.brishstack.com/docs): colours, your own values, and more classes.
 - [Which package](packages.md) does what, when you know what you need.

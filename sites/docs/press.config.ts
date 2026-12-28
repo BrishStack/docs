@@ -6,9 +6,10 @@ export default site('docs', {
   nav: ['Start', 'Learn', 'Playground', 'Examples', 'Packages'].map((text) => ({ text, to: `/${text.toLowerCase()}` })),
   side: {
     '/': [
-      { text: 'Begin', pages: ['start', 'cli', 'packages', 'playground', 'examples'] },
+      { text: 'Begin', pages: ['start', 'from-react', 'packages', 'cli', 'playground', 'examples'] },
       course,
-      { text: 'The project', pages: ['project'] },
+      { text: 'Together', pages: ['guides/forms', 'guides/sign-in', 'guides/data', 'guides/theme', 'guides/server', 'guides/testing'] },
+      { text: 'The project', pages: ['project', 'words'] },
     ],
   },
 });

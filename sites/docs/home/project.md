@@ -1,10 +1,10 @@
 ---
-title: Status, versions, security
+title: Status, roadmap, versions
 ---
 
 # The project
 
-Where it stands, what a version promises, where it runs, how fast it is, and how to report a problem.
+Where it stands, what comes next, what a version promises, where it runs, how fast it is, and how to report a problem.
 
 ## Status
 
@@ -18,6 +18,25 @@ All eight packages are built and tested, and each has its guides. Before the fir
 - compare js with more frameworks than one.
 
 BrishStack is made by one person, [Amin Babu](https://github.com/aminbabu). If you depend on it, count that as a risk. Everything is under the MIT licence, so you can always go on with your own copy. How decisions are made is written down in [the governance of js](https://github.com/BrishStack/js/blob/main/GOVERNANCE.md).
+
+## What comes next
+
+A plan, and no promise. It has no dates, because dates for a small project are guesses.
+
+| When | What |
+| --- | --- |
+| Before `0.1.0` | the checks above, then all packages on npm |
+| Until `1.0.0` | real use, which is expected to change some names. A product made with these packages has to run on them for at least a month |
+| After it | an editor for text made of blocks |
+
+Some things we do not plan, so that you need not wait for them:
+
+- a layer that runs React components;
+- browsers older than [the last two versions](#browsers), and CommonJS;
+- `tailwind.config.js` and `@apply` in css. Settings are written in CSS;
+- pages drawn by PHP. That needs Node, Bun or Deno.
+
+You can move something up: show us [a page that broke or a number you measured](https://github.com/BrishStack/js/blob/main/ROADMAP.md#how-to-influence-it). The long lists are in the roadmaps of [js](https://github.com/BrishStack/js/blob/main/ROADMAP.md) and [css](https://github.com/BrishStack/css/blob/main/ROADMAP.md).
 
 ## Versions
 

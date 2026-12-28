@@ -264,6 +264,59 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+        test('the examples of the guides do what the text beside them says', async () => {
+          let page = await open('/guides/forms/');
+          let shown = page.locator('[data-live]').first();
+          const button = (name) => shown.getByRole('button', { name, exact: true });
+          const says = (text) => shown.getByText(text, { exact: false }).first().waitFor();
+          await button('Save').click();
+          await says('Write the name of the customer.');
+          assert.equal(await page.evaluate(() => document.activeElement.getAttribute('name')), 'name');
+          await shown.getByLabel('Customer').fill('Nadia');
+          await button('Save').click();
+          await says('try again');
+          assert.equal(await shown.getByLabel('Customer').inputValue(), 'Nadia');
+          await button('Save').click();
+          await says('Saved the order of Nadia.');
+          assert.equal(await shown.getByLabel('Customer').inputValue(), '');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/guides/sign-in/');
+          shown = page.locator('[data-live]').first();
+          await shown.getByRole('link', { name: 'My orders' }).click();
+          await shown.getByLabel('Name').fill('Mei');
+          await button('Sign in').click();
+          await says('These are the orders of Mei.');
+          await button('Sign out').click();
+          await says('Everybody can see the teas.');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/guides/data/');
+          shown = page.locator('[data-live]').first();
+          await says('Darjeeling');
+          await shown.getByLabel('The server works').uncheck();
+          await button('Load again').click();
+          await says('The teas did not come.');
+          await shown.getByLabel('The server works').check();
+          await button('Try again').click();
+          await says('Darjeeling');
+
+          page = await open('/guides/theme/');
+          shown = page.locator('[data-live]').first();
+          const ground = () => shown.locator('.card').evaluate((card) => getComputedStyle(card).backgroundColor);
+          await says('Sylhet green');
+          const light = await ground();
+          await shown.getByRole('switch', { name: 'Dark' }).click();
+          assert.notEqual(await ground(), light);
+
+          page = await open('/from-react/');
+          shown = page.locator('[data-live]').first();
+          await button('1 cups').click();
+          await button('2 cups').click();
+          await says('This component ran 1 time.');
+          assert.deepEqual(page.errors, []);
+        });
+
         test('the home page fits a phone, upright and on its side, also when it turns', async () => {
           const page = await open('/', { viewport: { width: 390, height: 844 } });
           await scene(page);
