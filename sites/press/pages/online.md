@@ -66,6 +66,7 @@ jobs:
 
 ## Before you tell people
 
-- Set [`site`](/docs/settings#site). Search engines and other sites need whole addresses.
+- Set [`site`](/docs/settings#site). Search engines and other sites need whole addresses for `canonical`, `og:url`, and `sitemap.xml`.
 - Add a [picture](/docs/settings#picture), for when someone shares a link.
+- Check the generated [`llms.txt`, JSON-LD, and optional `softNav`](/docs/extensions) settings.
 - Does your server send a Content Security Policy? The build [prints one](/docs/getting-started#on-the-server) that fits.

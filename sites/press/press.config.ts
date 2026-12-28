@@ -9,7 +9,7 @@ export default site('press', {
   side: {
     '/docs': [
       { text: 'First steps', pages: ['getting-started', 'writing'] },
-      { text: 'Your site', pages: ['settings', 'online', 'limits'] },
+      { text: 'Your site', pages: ['settings', 'extensions', 'online', 'limits'] },
     ],
   },
 });

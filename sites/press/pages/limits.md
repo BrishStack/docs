@@ -9,7 +9,7 @@ press does one thing: guides in Markdown, as a site. Look here first, so that yo
 | Several versions of the guides side by side | builds one. You can build each version into a folder of its own, with [`base`](/docs/settings) |
 | A blog, dates, tags, a feed | has none |
 | Components in the middle of a text | runs them in [code blocks](/docs/writing#live-examples) only |
-| Your own signs in Markdown, or HTML | shows them as text, so a guide reads the same on GitHub |
+| Your own signs in Markdown, or HTML | shows them as text by default, so a guide reads the same on GitHub. Use the [`markdown` hook](/docs/extensions#markdown) if you need custom `markdown-it` rules |
 | Diagrams, formulas | does not draw them. Use a picture |
 | Pages that a server makes for each visitor | makes files only |
 | A search for more than 1,000 pages | was not made for that |

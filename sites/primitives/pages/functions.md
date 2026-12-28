@@ -38,4 +38,4 @@ Some give only the state and the actions, because the rest depends on the elemen
 
 Rarely. The parts take any tag, any class and [your own component](styling.md#another-element), and they cannot forget an attribute. Take the function when an element of theirs is in your way.
 
-Separator, Label, VisuallyHidden, AspectRatio and ScrollArea have no state, and so no function.
+Separator, Label, VisuallyHidden, AspectRatio, ScrollArea, Portal and DirectionProvider have no state, and so no function.

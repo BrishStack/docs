@@ -119,9 +119,9 @@ export default defineConfig({
 
 ## Fast, and what it cannot do
 
-All guides of BrishStack, 161 pages with their live examples, are built in 2.8 seconds on a laptop with 8 GB. A page without an example loads about 2 kB of script. But press is for guides only: there are no versions side by side, no blog, and no components inside a sentence.
+All eight BrishStack sites, 210 pages with their live examples, build in about 18 seconds sequentially (1.3 to 2.6 seconds per site). A page without an example loads 2.6 kB of script gzipped (`assets/press.js`, plus an optional 7.8 kB `assets/soft.js` when `softNav` is enabled). Every page ships static HTML with OpenGraph, Twitter Card, JSON-LD, and `llms.txt` — and press stays focused on guides: there are no versions side by side, no blog, and no components inside a sentence.
 
-[What press leaves out](/docs/limits)
+[Navigation, SEO, and hooks](/docs/extensions) [What press leaves out](/docs/limits)
 
 | | press |
 | --- | --- |

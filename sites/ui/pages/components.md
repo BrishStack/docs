@@ -120,3 +120,9 @@
 | [Splitter](/docs/splitter) | Two panels with a bar between them, to drag when one needs more room. |
 | [Separator](/docs/separator) | A thin line between groups of things. |
 | [AspectRatio](/docs/aspect-ratio) | A box that keeps its shape at every width, so that a picture or video has its place before it loads. |
+
+## Also exported
+
+- `@brishstack/ui/theme`: `createTheme()`, `encodeTheme()` and `decodeTheme()` — see [Theming](/docs/theming) and [Commands](/docs/commands).
+- `@brishstack/ui/theme-scope`: `<ThemeScope>` to apply a light, dark or custom theme to part of a page (including portaled dialogs and menus) — see [Theming](/docs/theming#one-part-of-the-page).
+- `npx bsui`: `init`, `apply`, `import` and `add` commands — see [Commands](/docs/commands).

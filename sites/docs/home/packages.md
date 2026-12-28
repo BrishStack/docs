@@ -26,7 +26,7 @@ Install the packages in the last column together with the one you take. What you
 | router | addresses, pages and their data | nothing. The JSX components need js |
 | primitives | menus, dialogs, dates and more, 45 in all, without a look | js |
 | ui | 84 components with a look | js, css, primitives, icons |
-| press | a generator for sites like this one | all the others but router, and also Vite and TypeScript |
+| press | a generator for sites like this one | all the others (with router optional for `softNav`), plus Vite and TypeScript |
 
 ## Two questions that come up
 

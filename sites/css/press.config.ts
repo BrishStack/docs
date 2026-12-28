@@ -13,7 +13,7 @@ export default site('css', {
       { text: 'First steps', pages: ['index', 'from-tailwind', 'differences'] },
       { text: 'Styling', pages: ['themes', 'components', 'variants', 'own-classes'] },
       { text: 'Going further', pages: ['safety', 'in-the-browser', 'editors'] },
-      { text: 'Look up', pages: ['classes', 'examples'] },
+      { text: 'Look up', pages: ['classes', 'examples', 'exports'] },
     ],
   },
 });

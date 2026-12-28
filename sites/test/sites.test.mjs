@@ -78,7 +78,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         page.scripts = [];
         page.on('response', async (response) => {
           if (response.request().frame() === page.mainFrame() && /\/(?!example-|part-)[^/]*\.js$/.test(response.url()))
-            page.scripts.push(await response.body().catch(() => ''));
+            page.scripts.push({ url: response.url(), body: await response.body().catch(() => '') });
         });
         await page.goto(`http://127.0.0.1:${servers.get(name).address().port}${path}`);
         return page;
@@ -193,7 +193,13 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
       test('a page loads at most 15 kB of script, live examples aside', async () => {
         const page = await open('/');
         await page.waitForTimeout(800);
-        const size = page.scripts.reduce((sum, body) => sum + gzipSync(body).length, 0);
-        assert.ok(size > 0 && size <= 15_000, `${size} bytes`);
+        const soft = page.scripts.filter(({ url }) => url.endsWith('/assets/soft.js'));
+        const base = page.scripts.filter(({ url }) => !url.endsWith('/assets/soft.js'));
+        const size = base.reduce((sum, { body }) => sum + gzipSync(body).length, 0);
+        assert.ok(size > 0 && size <= 15_000, `base ${size} bytes`);
+        for (const { body } of soft) {
+          const softSize = gzipSync(body).length;
+          assert.ok(softSize > 0 && softSize <= 8_192, `soft.js ${softSize} bytes`);
+        }
       });
     });

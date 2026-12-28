@@ -158,9 +158,10 @@
   }
   .front .opening .action a:not([class]):hover,
   .front .last .words > .action a:not([class]):hover {
-    background: color-mix(in oklab, var(--site-btn, var(--color-primary)) 84%, var(--color-ink));
-    border-color: color-mix(in oklab, var(--site-btn, var(--color-primary)) 84%, var(--color-ink));
+    background: color-mix(in oklab, var(--site-btn, var(--color-primary)) 80%, var(--site-btn-fg, var(--color-on-primary)));
+    border-color: color-mix(in oklab, var(--site-btn, var(--color-primary)) 80%, var(--site-btn-fg, var(--color-on-primary)));
     color: var(--site-btn-fg, var(--color-on-primary));
+    box-shadow: 0 4px 12px color-mix(in oklab, var(--site-btn, var(--color-primary)) 28%, transparent);
   }
   .front .opening .action a:not([class]) + a,
   .front .last .words > .action a:not([class]) + a {

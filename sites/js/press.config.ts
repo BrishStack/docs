@@ -11,7 +11,7 @@ export default site('js', {
     '/docs': [
       { text: 'First steps', pages: ['index', 'examples'] },
       { text: 'Building pages', pages: ['dom', 'compiler', 'async'] },
-      { text: 'Whole apps', pages: ['store', 'server'] },
+      { text: 'Whole apps', pages: ['store', 'server', 'security'] },
     ],
   },
 });
