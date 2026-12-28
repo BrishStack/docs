@@ -62,3 +62,5 @@ for (const name of chosen.length ? chosen : ready) {
     }
   }
 }
+// The docs find the pages of all sites, so this comes when all are built.
+if (command === 'build' && (!chosen.length || chosen.includes('docs'))) run([join(here, 'docs/make-search.mjs')], here);

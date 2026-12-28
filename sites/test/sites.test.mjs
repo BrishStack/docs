@@ -247,6 +247,23 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+        test('the search finds pages of all sites, and says which site they are on', async () => {
+          const page = await open('/start/');
+          await page.keyboard.press('/');
+          const first = async (words) => {
+            await page.locator('.press-search input').fill(words);
+            const hit = page.locator('.press-search .hit').first();
+            await hit.locator('b', { hasText: / · / }).waitFor();
+            return [await hit.locator('b').textContent(), await hit.getAttribute('href')];
+          };
+          assert.deepEqual(await first('ui button'), ['Button · ui', 'http://localhost:4436/docs/button/']);
+          assert.deepEqual(await first('from tailwind css'), ['Coming from Tailwind · css', 'http://localhost:4432/docs/from-tailwind/']);
+          // Our own pages are still there.
+          await page.locator('.press-search input').fill('order desk');
+          await page.locator('.press-search .hit', { hasText: 'Build an order desk' }).first().waitFor();
+          assert.deepEqual(page.errors, []);
+        });
+
         test('the home page fits a phone, upright and on its side, also when it turns', async () => {
           const page = await open('/', { viewport: { width: 390, height: 844 } });
           await scene(page);
