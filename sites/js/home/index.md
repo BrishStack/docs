@@ -22,6 +22,8 @@ yarn add @brishstack/js
 bun add @brishstack/js
 ```
 
+For browser apps using `render()`, install `@brishstack/web` — it pulls in `@brishstack/js` and `@brishstack/signals` automatically.
+
 [Get started](/docs) [See examples](/docs/examples)
 
 ```tsx live=only height=500 from=board.tsx
