@@ -121,7 +121,7 @@ export const parts = (own: Site) => {
       return html`<link rel="stylesheet" href="/assets/dock.css">
       <link rel="stylesheet" href="/assets/mice/home.css">
       <noscript><style>.mac-dock-wrap, #macDesktop, .mac-card { display: none !important; }</style></noscript>
-      <div class="front-docs-minimal mac-stage">
+      <div class="front-docs-minimal mac-stage" data-soft-keep="">
         <div class="sr-only">
           <h1>${t('BrishStack — Eight packages made for each other', 'BrishStack — একে অন্যের সঙ্গে মিলিয়ে বানানো আটটি প্যাকেজ')}</h1>
           <p>${t('Eight MIT-licensed TypeScript packages built to work together or standalone:', 'MIT লাইসেন্সের আটটি TypeScript প্যাকেজ, একসঙ্গে বা আলাদাভাবে ব্যবহারের জন্য:')} @brishstack/js, @brishstack/css, @brishstack/primitives, @brishstack/icons, @brishstack/ui, @brishstack/router, @brishstack/press, ${t('and ', '')}@brishstack/cli.</p>

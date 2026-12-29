@@ -14,18 +14,20 @@ export default defineConfig({
 });
 ```
 
-When enabled, press emits a separate module at `assets/soft.js` (7.8 kB gzipped). Sites that leave `softNav` off never load it and keep the 2.6 kB `assets/press.js` bundle.
+When enabled, press emits a separate module at `assets/soft.js` (8.3 kB gzipped). Sites that leave `softNav` off never load it and keep the 2.6 kB `assets/press.js` bundle.
 
 On each internal link click, `assets/soft.js`:
 
 - fetches the target HTML page and swaps `<main>`, the side list, `.contents-menu`, and `<aside>` (On this page);
-- syncs `<header>` navigation `aria-current="page"` state;
+- gives `<header>` and `<footer>` the words, links and `aria-current` of the new page;
 - updates `<title>`, `<meta name="description">`, `<link rel="canonical">`, `og:title`, `og:description`, and `og:url`;
 - leaves `<header>` and `<footer class="foot">` (including any canvas animation) mounted without recreating them;
 - disposes previous live examples and mounts the new page's examples;
 - scrolls to `#hash` or the top of the page, focuses the heading, and announces the title.
 
-It falls back to a normal browser load for external links, modified or non-primary clicks, `download`, `hreflang`, `rel="external"`, `data-no-soft-nav`, same-page `#hash` links, non-HTML/error responses, or pages without `<main>`.
+A link to the same page in another language works the same way. The reader stays at the same place when both pages have the same sections. If a page has something that must go on running, such as a scene or a game, mark it with `data-soft-keep` in every language. Then only its words change.
+
+It falls back to a normal browser load for external links, modified or non-primary clicks, `download`, `rel="external"`, `data-no-soft-nav`, same-page `#hash` links, non-HTML/error responses, or pages without `<main>`.
 
 ## View transitions
 

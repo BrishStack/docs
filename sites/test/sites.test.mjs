@@ -296,6 +296,45 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+        test('another language comes without a reload, and the rain, the cat and the dock go on', async () => {
+          for (const [path, there] of [['/start/', '/bn/start/'], ['/', '/bn/']]) {
+            const page = await open(path);
+            if (path === '/') {
+              await scene(page);
+              await page.locator('[data-dock-app=settings]').click();
+              await page.locator('.mac-win.is-open').waitFor();
+            }
+            await page.evaluate(() => (window.stays = document.querySelector('.rain').scene ?? true));
+            const change = async (language, to) => {
+              await page.locator('header .tools details.menu > summary').click();
+              await page.locator(`header a[hreflang=${language}]`).click();
+              await page.waitForFunction((lang) => document.documentElement.lang === lang, language);
+              assert.equal(new URL(page.url()).pathname, to);
+              assert.ok(await page.evaluate(() => window.stays === (document.querySelector('.rain').scene ?? true)), `${path} was loaded again`);
+              assert.deepEqual(page.errors, []);
+            };
+            await change('bn', there);
+            assert.equal(await page.locator('.top-nav a').first().textContent(), 'শুরু');
+            assert.equal(await page.locator('.foot h2').first().textContent(), 'শিখুন');
+            assert.equal(await page.locator('[data-rain-toggle]').getAttribute('title'), 'বৃষ্টি থামান');
+            if (path === '/') {
+              assert.equal(await cat(page), 2);
+              assert.ok(await page.locator('.mac-win.is-open').isVisible());
+              assert.equal(await page.locator('[data-action-slot=start] a').getAttribute('href'), '/bn/start/');
+              assert.ok(await page.evaluate(() => !document.querySelector('.rain').scene.state.paused));
+            }
+            // The search reads the pages of the new language.
+            await page.locator(path === '/' ? '[data-dock-action=search]' : '[data-search-button]').first().click();
+            await page.locator('.press-search input').fill(path === '/' ? 'playground' : 'ছোট অ্যাপ');
+            await page.locator(path === '/' ? '.press-search .spot-hit' : '.press-search .hit[href="/bn/start/"]').first().waitFor();
+            await page.keyboard.press('Escape');
+            await change('en', path);
+            await page.goBack();
+            await page.waitForFunction(() => document.documentElement.lang === 'bn');
+            assert.deepEqual(page.errors, []);
+          }
+        });
+
         test('the examples of the guides do what the text beside them says', async () => {
           let page = await open('/guides/forms/');
           let shown = page.locator('[data-live]').first();
@@ -396,7 +435,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.ok(size > 0 && size <= limit * 1000, `base ${size} bytes`);
           for (const { body } of soft) {
             const softSize = gzipSync(body).length;
-            assert.ok(softSize > 0 && softSize <= 8_192, `soft.js ${softSize} bytes`);
+            assert.ok(softSize > 0 && softSize <= 8_500, `soft.js ${softSize} bytes`);
           }
         });
     });

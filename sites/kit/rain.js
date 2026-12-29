@@ -297,13 +297,13 @@ function start() {
   toggle.hidden = false; say(); toggle.addEventListener('click', () => { raining = !raining; say(); wake(); });
   calm.addEventListener('change', () => { raining = !calm.matches; risen = 9; say(); wake(); });
   document.addEventListener('visibilitychange', wake);
-  const look = () => { if (getComputedStyle(canvas).color !== ink) lay(); };
+  const look = () => { say(); if (getComputedStyle(canvas).color !== ink) lay(); };
   new MutationObserver(look).observe(document.documentElement, { attributes: true }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', look);
   new ResizeObserver(lay).observe(canvas); lay(); tell(); box.classList.add('ready');
   // Several reports can come at once. The last one is true.
   new IntersectionObserver((all) => { const entry = all.at(-1); seen = entry.isIntersecting; if (entry.intersectionRatio > 0.45 && risen < 0) risen = 0; wake(); }, { threshold: [0, 0.2, 0.46, 0.7] }).observe(canvas);
 }
 
-// The home page of the docs has scripts and styles of its own: a dock, a cat. So going there and leaving it is always a new load.
-addEventListener('click', ({ target }) => { if (home()) target.closest?.('a[href]')?.setAttribute('data-no-soft-nav', ''); }, true);
+// The home page of the docs has scripts and styles of its own: a dock, a cat. So going there and leaving it is always a new load, but for another language.
+addEventListener('click', ({ target }) => { if (home()) target.closest?.('a[href]:not([hreflang])')?.setAttribute('data-no-soft-nav', ''); }, true);
 (globalThis.__pressNav ??= []).push({ mount() { if (home()) location.reload(); } });

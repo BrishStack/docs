@@ -225,9 +225,9 @@
   });
 
   // ---------------- Spotlight-Style Centered Search ----------------
-  const searchDlg = document.querySelector('dialog.press-search');
-  const searchInput = searchDlg?.querySelector('input');
-  const searchHits = searchDlg?.querySelector('.hits');
+  let searchDlg;
+  let searchInput;
+  let searchHits;
   let spotIdx = 0;
   let spotMatches = [];
 
@@ -312,7 +312,12 @@
     searchInput?.focus();
     searchInput?.select();
   }
-  if (searchDlg) {
+  function bindSearch() {
+    const dlg = document.querySelector('dialog.press-search');
+    if (!dlg || dlg === searchDlg) return;
+    searchDlg = dlg;
+    searchInput = dlg.querySelector('input');
+    searchHits = dlg.querySelector('.hits');
     searchDlg.dataset.state = 'ready';
     searchDlg.addEventListener('click', (e) => {
       if (e.target === searchDlg) { searchDlg.close(); return; }
@@ -326,13 +331,16 @@
         if (idx !== spotIdx) updateSpotSelection(idx);
       }
     });
+    searchInput?.addEventListener('input', (e) => renderSpotlight(e.target.value));
+    searchInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); updateSpotSelection(spotIdx + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); updateSpotSelection(spotIdx - 1); }
+      else if (e.key === 'Enter' && spotMatches[spotIdx]) { e.preventDefault(); runSpotItem(spotMatches[spotIdx]); }
+    });
   }
-  searchInput?.addEventListener('input', (e) => renderSpotlight(e.target.value));
-  searchInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); updateSpotSelection(spotIdx + 1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); updateSpotSelection(spotIdx - 1); }
-    else if (e.key === 'Enter' && spotMatches[spotIdx]) { e.preventDefault(); runSpotItem(spotMatches[spotIdx]); }
-  });
+  bindSearch();
+  // Another language comes without a reload, and with a box of its own.
+  new MutationObserver(bindSearch).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   document.querySelector('[data-search-button]')?.addEventListener('click', openSearch);
 
   // ---------------- Real rain.js physics drivers ----------------
