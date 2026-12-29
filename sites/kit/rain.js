@@ -293,7 +293,7 @@ function start() {
     link.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && over()); link.addEventListener('pointerleave', off);
     link.addEventListener('focus', () => link.matches(':focus-visible') && over()); link.addEventListener('blur', off);
   }
-  const say = () => { toggle.ariaLabel = toggle.title = raining ? 'Stop the rain' : 'Let it rain'; box.classList.toggle('dryer', !raining); };
+  const say = () => { const bn = document.documentElement.lang === 'bn'; toggle.ariaLabel = toggle.title = raining ? (bn ? 'বৃষ্টি থামান' : 'Stop the rain') : bn ? 'বৃষ্টি নামান' : 'Let it rain'; box.classList.toggle('dryer', !raining); };
   toggle.hidden = false; say(); toggle.addEventListener('click', () => { raining = !raining; say(); wake(); });
   calm.addEventListener('change', () => { raining = !calm.matches; risen = 9; say(); wake(); });
   document.addEventListener('visibilitychange', wake);

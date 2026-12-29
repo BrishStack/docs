@@ -96,7 +96,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           for (const path of pages) {
             // Without movement, so that every page is looked at in its last state.
             const page = await open(path, { colorScheme, reducedMotion: 'reduce', viewport: { width: 320, height: 700 } });
-            const hasFooter = !(name === 'docs' && path === '/playground/');
+            const hasFooter = !(name === 'docs' && path.endsWith('/playground/'));
             await toEnd(page, hasFooter);
             assert.ok(await page.locator('header').isVisible(), `${path} missing header`);
             if (hasFooter) {
@@ -264,6 +264,35 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+        test('in Bangla the whole frame of the page is in Bangla, and the links stay in it', async () => {
+          const page = await open('/bn/start/');
+          const { left, english } = await page.evaluate(() => {
+            const all = [...document.querySelectorAll('header a, footer a, nav.side a, .crumbs a')];
+            const ours = all.filter((a) => a.port === location.port || a.port === '4431');
+            // Every address of the docs, but those of the other languages.
+            const left = ours.filter((a) => !a.hreflang && !a.pathname.startsWith('/bn/')).map((a) => a.getAttribute('href'));
+            const words = [...document.querySelectorAll('.press-notice, .top-nav a, .foot h2, .foot-own p:not(.foot-logo), .foot nav a:not([data-cloud]), .pour p, .family small')];
+            return { left, english: words.map((each) => each.textContent).filter((text) => !/[\u0980-\u09ff]|^CLI$/.test(text)) };
+          });
+          assert.deepEqual(left, []);
+          assert.deepEqual(english, []);
+          await toEnd(page);
+          await page.getByRole('button', { name: 'বৃষ্টি থামান' }).waitFor();
+          await page.locator('header nav a[href="/bn/packages/"]').click();
+          await page.locator('main h1', { hasText: 'কোন প্যাকেজ নেবেন' }).waitFor();
+          await page.keyboard.press('/');
+          await page.locator('.press-search input').fill('ছোট অ্যাপ');
+          await page.locator('.press-search .hit[href="/bn/start/"]').first().waitFor();
+          await page.locator('.press-search input').fill('ui button');
+          await page.locator('.press-search .hit', { hasText: 'Button · ui' }).first().waitFor();
+          await page.keyboard.press('Escape');
+          await page.locator('a.brand').click();
+          await scene(page);
+          assert.equal(await cat(page), 2);
+          assert.equal(await page.locator('[data-action-slot=start] a').getAttribute('href'), '/bn/start/');
+          assert.deepEqual(page.errors, []);
+        });
+
         test('the examples of the guides do what the text beside them says', async () => {
           let page = await open('/guides/forms/');
           let shown = page.locator('[data-live]').first();
@@ -330,6 +359,17 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
               }).length);
             assert.equal(outside, 0, `${viewport.width} wide`);
           }
+          for (const path of ['/', '/bn/'])
+            for (const width of [320, 360, 390, 768, 844, 1000]) {
+              await page.goto(new URL(path, page.url()).href);
+              await page.setViewportSize({ width, height: 700 });
+              await page.locator('.mac-theme-menu').first().waitFor({ state: 'attached' });
+              const over = await page.evaluate(() => {
+                const bar = [...document.querySelectorAll('a.brand, .family > summary, .tools > *, .press-bar summary')].map((each) => each.getBoundingClientRect()).filter(({ width }) => width);
+                return bar.flatMap((a, i) => bar.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map((b) => [a.left, a.right, b.left, b.right].map(Math.round)));
+              });
+              assert.deepEqual(over, [], `${path} ${width} wide: buttons lie on each other`);
+            }
           assert.deepEqual(page.errors, []);
         });
       }

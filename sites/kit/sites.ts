@@ -9,6 +9,17 @@ export const sites = {
   router: ['Links that cannot be wrong', 4437, 145, 0.167],
   press: ['Markdown to a site like this', 4438, 43, 0.146],
 } as const;
+/** The same lines in Bangla. Only the docs have pages in it. */
+export const inBangla: Record<keyof typeof sites, string> = {
+  docs: 'এখান থেকে শুরু, এখানেই সব খুঁজুন',
+  js: 'যা বদলেছে, শুধু সেটুকুই বদলান',
+  css: 'চেনা ক্লাস, শুরু থেকেই নিরাপদ',
+  primitives: 'আপনার ডিজাইনের জন্য তৈরি আচরণ',
+  icons: '৩০৪টি আইকন, প্রতিটি দুইভাবে আঁকা',
+  ui: '৮৪টি তৈরি কম্পোনেন্ট',
+  router: 'এমন লিংক, যা ভুল হতে পারে না',
+  press: 'Markdown থেকে এমন একটি সাইট',
+};
 export type Site = keyof typeof sites;
 export const names = Object.keys(sites) as Site[];
 /** On this Mac each site has a port. Online it has a name. */
