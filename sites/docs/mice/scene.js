@@ -23,11 +23,15 @@ const canvas = (name) => { const made = document.createElement('canvas'); made.c
 const back = canvas('cat-back-canvas'); const front = canvas('mice-canvas');
 // Things behind the word are drawn twice: under the glass of the letters, and here, with the letters cut out, for the free floor around them.
 const behind = canvas('');
-if (rain) start();
+/** Ends this visit of the home page. */
+let leave = null;
+const come = () => { if (rain && document.querySelector('.front-docs-minimal')) start(); };
+(globalThis.__pressNav ??= []).push({ dispose() { leave?.(); leave = null; }, mount: come });
+come();
 
 async function start() {
   // The page itself goes first. When somebody leaves it before that, nothing is loaded.
-  let left = false; const hook = { dispose() { left = true; hook.leave?.(); } }; (globalThis.__pressNav ??= []).push(hook);
+  let left = false; let stop = null; leave = () => { left = true; stop?.(); };
   if (document.readyState !== 'complete') await new Promise((done) => { addEventListener('load', done, { once: true }); });
   if (left) return;
   const { row } = JSON.parse(box.dataset.rain);
@@ -573,7 +577,7 @@ function dive(m) { m.state = 'dive'; m.from = m.side; m.side = 1 - m.side; m.loo
   eyes[1].observe(box); eyes[2].observe(box);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw, { signal });
   // The rain stays when the reader goes to another page, the cat and the mice do not.
-  hook.leave = () => { off.abort(); for (const eye of eyes) eye.disconnect(); cancelAnimationFrame(asked); shown = false; for (const pen of [back, front]) pen.canvas.remove(); };
+  stop = () => { delete box.scene; off.abort(); for (const eye of eyes) eye.disconnect(); cancelAnimationFrame(asked); shown = false; for (const pen of [back, front]) pen.canvas.remove(); };
 
   rain.after(back.canvas, front.canvas);
   layout();

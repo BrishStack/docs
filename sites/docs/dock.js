@@ -104,6 +104,9 @@
   const has = (query, ...texts) => texts.some((text) => text.toLowerCase().includes(query) || (inBangla() && bangla?.say(text)?.toLowerCase().includes(query)));
 
   const desktop = document.getElementById('macDesktop');
+  /** All of the home page. It is kept when the reader goes to another page, and put back later. */
+  const stage = desktop.closest('.front-docs-minimal');
+  const isHome = () => stage.isConnected;
   const dockWrap = document.querySelector('.mac-dock-wrap');
   const dockHotzone = document.getElementById('macDockHotzone');
   const dock = document.getElementById('macDock');
@@ -133,6 +136,7 @@
 
   // ---------------- Theme System (Light / Dark / System) + Header Dropdown ----------------
   const themeBtn = document.querySelector('[data-theme-button]');
+  const pressIcons = themeBtn?.innerHTML;
   let themeMenu = null;
 
   function resolveTheme(pref) {
@@ -194,9 +198,12 @@
     themeMenu.classList.toggle('open', willOpen);
     themeBtn?.setAttribute('aria-expanded', String(willOpen));
   }
-  if (themeBtn) {
+  function showThemeMenu() {
     themeBtn.setAttribute('aria-haspopup', 'menu');
     themeBtn.setAttribute('aria-expanded', 'false');
+    themeBtn.parentElement.appendChild(themeMenu);
+  }
+  if (themeBtn) {
     themeMenu = document.createElement('div');
     themeMenu.className = 'mac-theme-menu';
     themeMenu.setAttribute('role', 'menu');
@@ -213,9 +220,10 @@
         <span class="mac-theme-check">${ICONS.checkSm}</span>
       </button>
     `).join('');
-    themeBtn.parentElement.appendChild(themeMenu);
+    showThemeMenu();
     // Before the listener of press, which goes on to the next theme with each click.
     themeBtn.addEventListener('click', (e) => {
+      if (!isHome()) return;
       e.stopImmediatePropagation();
       toggleThemeMenu();
     }, true);
@@ -235,6 +243,7 @@
     });
   }
   mediaDark.addEventListener('change', () => {
+    if (!isHome()) return;
     if (state.themePref === 'system') applyTheme('system');
     else updateThemeUI();
   });
@@ -316,7 +325,14 @@
     if (!item || !searchDlg) return;
     searchDlg.close();
     if (item.run) item.run();
-    else if (item.href) window.location.href = inBangla() ? item.href.replace(__DOCS + '/', __DOCS + '/bn/') : item.href;
+    else if (item.href) {
+      // As a link, so that press can open it without a reload.
+      const link = document.createElement('a');
+      link.href = inBangla() ? item.href.replace(__DOCS + '/', __DOCS + '/bn/') : item.href;
+      stage.append(link);
+      link.click();
+      link.remove();
+    }
   }
   function openSearch() {
     if (!searchDlg) return;
@@ -356,11 +372,11 @@
   bindSearch();
   // Another language comes without a reload, and with a box of its own.
   new MutationObserver(() => {
-    bindSearch();
+    if (isHome()) bindSearch();
     loadBangla();
     syncIframeTheme();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  document.querySelector('[data-search-button]')?.addEventListener('click', openSearch);
+  document.querySelector('[data-search-button]')?.addEventListener('click', () => isHome() && openSearch());
 
   // ---------------- Real rain.js physics drivers ----------------
   function pourAt(fracX, fracY = 0.24, holdMs = 200) {
@@ -547,6 +563,12 @@
     for (let i = 0; i < slots.length; i++) dockTgt[i] = base;
     ensureDockLoop(sync || state.reduceMotion);
   }
+  function setDockSize(size) {
+    state.dockSize = size;
+    document.documentElement.style.setProperty('--dock-icon-size', size + 'px');
+    // The icons have a size of their own after the first hover.
+    resetDockMag(true);
+  }
   dock.addEventListener('pointermove', (e) => applyDockMag(e.clientX));
   dock.addEventListener('pointerleave', () => resetDockMag());
 
@@ -588,7 +610,7 @@
     state.cornerStyle = 'raindrop';
     state.dockMag = true;
     state.dockScale = 1.4;
-    state.dockSize = 48;
+    setDockSize(48);
     state.dockAutoHide = false;
     state.dockShowDots = true;
     state.winBlur = 30;
@@ -604,7 +626,6 @@
     state.uiScale = 'default';
     state.slashShortcut = true;
     document.documentElement.style.setProperty('--os-accent', state.accent);
-    document.documentElement.style.setProperty('--dock-icon-size', state.dockSize + 'px');
     document.documentElement.style.setProperty('--win-blur', state.winBlur + 'px');
     document.documentElement.style.setProperty('--bsh-font-size', state.bshFontSize + 'px');
     document.documentElement.dataset.winShadow = state.winShadow;
@@ -1083,9 +1104,8 @@
     };
     const dockSize = main.querySelector('#osDockSize');
     if (dockSize) dockSize.oninput = (e) => {
-      state.dockSize = Number(e.target.value);
+      setDockSize(Number(e.target.value));
       dockSize.style.setProperty('--pct', sliderPct(state.dockSize, 40, 58));
-      document.documentElement.style.setProperty('--dock-icon-size', state.dockSize + 'px');
       main.querySelector('#osDockSizeVal').textContent = state.dockSize + 'px';
       syncMiniPreview();
     };
@@ -2619,6 +2639,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (!isHome()) return;
     const inField = e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable]');
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -2698,9 +2719,68 @@
     }
   });
 
-  let savedTheme = null;
-  try { savedTheme = localStorage.getItem('press-theme'); } catch {}
-  applyTheme(savedTheme);
+  function readTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem('press-theme'); } catch {}
+    applyTheme(saved);
+  }
+  readTheme();
+
+  // ---------------- Going to another page and coming back, without a reload ----------------
+  /** A box for searching without our listeners, or those of press. Both start again with a new one. */
+  function freshSearch() {
+    const old = document.querySelector('dialog.press-search');
+    if (!old) return;
+    if (old.open) old.close();
+    const next = old.cloneNode(true);
+    next.removeAttribute('data-state');
+    next.removeAttribute('data-part');
+    next.querySelector('.hits').replaceChildren();
+    next.querySelector('.hits').hidden = true;
+    next.querySelector('[role=status]').textContent = '';
+    next.querySelector('input').value = '';
+    next.querySelector('input').setAttribute('aria-expanded', 'false');
+    old.replaceWith(next);
+  }
+  function leave() {
+    if (!isHome()) return;
+    setStorm(false);
+    hideCard();
+    closeThemeMenu();
+    themeMenu?.remove();
+    if (themeBtn) {
+      themeBtn.innerHTML = pressIcons;
+      for (const name of ['aria-label', 'aria-haspopup', 'aria-expanded']) themeBtn.removeAttribute(name);
+    }
+    // The button of press goes on from here.
+    const { classList, dataset } = document.documentElement;
+    const theme = state.themePref === 'system' ? 'device' : state.themePref;
+    classList.remove('light', 'dark', 'device');
+    classList.add(theme);
+    dataset.theme = theme;
+    freshSearch();
+    searchDlg = undefined;
+    stage.remove();
+  }
+  function comeBack() {
+    const fresh = document.querySelector('.front-docs-minimal');
+    if (!fresh || fresh === stage) return;
+    // The language may be another one now.
+    stage.querySelector(':scope > .sr-only').replaceWith(fresh.querySelector(':scope > .sr-only'));
+    const parts = '#macDesktop, .mac-dock-wrap, .mac-dock-wrap .mac-app, .mac-dock-wrap .mac-tip';
+    const mine = stage.querySelectorAll(parts);
+    fresh.querySelectorAll(parts).forEach((from, i) => {
+      for (const name of ['aria-label', 'href']) if (from.hasAttribute(name)) mine[i].setAttribute(name, from.getAttribute(name));
+      if (from.matches('.mac-tip')) mine[i].textContent = from.textContent;
+    });
+    fresh.replaceWith(stage);
+    if (themeBtn) showThemeMenu();
+    readTheme();
+    freshSearch();
+    bindSearch();
+    bangla?.everything();
+  }
+  (globalThis.__pressNav ??= []).push({ dispose: leave, mount: comeBack });
 
   window.__macos = {
     openWindow, closeWindow, minimizeWindow, restoreWindow, toggleZoom, focusWindow,

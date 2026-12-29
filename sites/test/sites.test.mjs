@@ -71,7 +71,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         const page = await context.newPage();
         page.setDefaultTimeout(8000);
         page.errors = [];
-        page.on('pageerror', ({ message }) => page.errors.push(message));
+        // Chromium at times leaves out the fade between two pages, and says so. The page itself is right.
+        page.on('pageerror', ({ message }) => /^Transition was aborted.*ViewTransition opt-in disabled$/.test(message) || page.errors.push(message));
         page.on('console', (message) => {
           // Safari does not load links ahead without HTTPS, and this server has none.
           // Firefox tells when a page moves on in a tab that is not in front.
@@ -97,11 +98,12 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             // Without movement, so that every page is looked at in its last state.
             const page = await open(path, { colorScheme, reducedMotion: 'reduce', viewport: { width: 320, height: 700 } });
             const hasFooter = !(name === 'docs' && path.endsWith('/playground/'));
-            await toEnd(page, hasFooter);
+            const isFront = /^\/(bn\/)?$/.test(path);
+            await toEnd(page, isFront);
             assert.ok(await page.locator('header').isVisible(), `${path} missing header`);
             if (hasFooter) {
               assert.ok(await page.locator('footer.foot').isVisible(), `${path} missing footer`);
-              assert.ok(await page.locator('.rain canvas').first().isVisible(), `${path} missing raindrop canvas`);
+              assert.equal(await page.locator('.rain').isVisible(), isFront, `${path}: the rain is for front pages only`);
             }
             const wide = await page.evaluate(() => document.documentElement.scrollWidth);
             assert.ok(wide <= 320, `${path} is ${wide} wide in a window of 320`);
@@ -126,9 +128,28 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           }
         });
 
-      test('the letters of the footer rise, and the rain stops when asked', async () => {
-        // The home page of the docs has this button in its settings.
-        const page = await open(name === 'docs' ? '/start/' : '/');
+      test('the way to a front page and out of it needs no reload, and only the front page has the rain', async () => {
+        const page = await open('/');
+        await page.evaluate(() => (window.stays = true));
+        const rain = async (is) => {
+          await page.waitForFunction((is) => document.querySelector('.rain.ready').checkVisibility() === is && Boolean(document.querySelector('main .guide:not(.front)')) !== is, is);
+          assert.ok(await page.evaluate(() => window.stays), 'the page was loaded again');
+          assert.deepEqual(page.errors, []);
+        };
+        await rain(true);
+        await page.locator('.top-nav a').first().click();
+        await rain(false);
+        await page.locator('a.brand').click();
+        await rain(true);
+        await page.goBack();
+        await rain(false);
+        await page.goForward();
+        await rain(true);
+      });
+
+      // The home page of the docs has the button of the rain in its settings.
+      if (name !== 'docs') test('the letters of the footer rise, and the rain stops when asked', async () => {
+        const page = await open('/');
         const picture = () =>
           page.evaluate(() => {
             const canvas = document.querySelector('.rain canvas');
@@ -209,17 +230,55 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
-        test('the cat stays on the home page, and the dock works after coming back', async () => {
-          const page = await open('/start/');
+        test('the cat stays on the home page, and the dock works after coming back, all without a reload', async () => {
+          const page = await open('/start/', { colorScheme: 'light' });
+          await page.evaluate(() => (window.stays = true));
+          const away = () => page.waitForFunction(() => !document.querySelector('.front-docs-minimal') && !document.querySelector('.mice-canvas') && !document.querySelector('.rain').checkVisibility());
+          const button = page.locator('[data-theme-button]');
+          const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
           assert.equal(await cat(page), 0);
+          // The first time from another page, and then one more time.
+          for (const time of [1, 2]) {
+            await page.locator('a.brand').click();
+            await scene(page);
+            assert.equal(await cat(page), 2);
+            await page.locator('[data-dock-app=settings]').click();
+            await page.locator('.mac-win.is-open').waitFor();
+            assert.equal(await page.locator('.mac-theme-menu').count(), 1);
+            await button.click();
+            await page.locator(`[data-theme-pick=${time === 1 ? 'dark' : 'system'}]`).click();
+            await page.keyboard.press('/');
+            await page.locator('.press-search input').fill('doctor');
+            await page.locator('.spot-hit').first().waitFor();
+            await page.keyboard.press('Escape');
+            if (time === 1) await page.locator('.top-nav a').first().click();
+            else await page.goBack();
+            await away();
+            // The header is that of a guide again: the button goes round, and the search finds guides.
+            assert.equal(await page.locator('.mac-theme-menu').count(), 0);
+            assert.equal(await theme(), time === 1 ? 'dark' : 'device');
+            await button.click();
+            assert.equal(await theme(), time === 1 ? 'device' : 'light');
+            await page.keyboard.press('/');
+            await page.locator('.press-search input').fill('ui button');
+            await page.locator('.press-search .hit').first().waitFor();
+            assert.equal(await page.locator('.spot-hit').count(), 0);
+            await page.keyboard.press('Escape');
+          }
+          // The kept page takes the language of the reader.
+          await page.goto(new URL('/', page.url()).href);
+          await scene(page);
+          await page.evaluate(() => (window.stays = true));
+          await page.locator('.top-nav a').first().click();
+          await away();
+          await page.locator('header .tools details.menu > summary').click();
+          await page.locator('header a[hreflang=bn]').click();
+          await page.waitForFunction(() => document.documentElement.lang === 'bn');
           await page.locator('a.brand').click();
           await scene(page);
-          assert.equal(await cat(page), 2);
-          await page.locator('[data-dock-app=settings]').click();
-          await page.locator('.mac-win.is-open').waitFor();
-          await page.goBack();
-          await page.waitForURL('**/start/');
-          await page.waitForFunction(() => !document.querySelector('.front-docs-minimal') && !document.querySelector('.mice-canvas'));
+          assert.equal(await page.locator('[data-action-slot=start] a').getAttribute('href'), '/bn/start/');
+          assert.equal(await page.locator('[data-action-slot=start] .mac-tip').textContent(), 'শুরু করুন →');
+          assert.ok(await page.evaluate(() => window.stays));
           assert.deepEqual(page.errors, []);
         });
 
@@ -275,16 +334,14 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             // Every address of the docs, but those of the other languages.
             const left = ours.filter((a) => !a.hreflang && !a.pathname.startsWith('/bn/')).map((a) => a.getAttribute('href'));
             const words = [...document.querySelectorAll('.press-notice, .top-nav a, .foot h2, .foot-own p:not(.foot-logo), .foot nav a:not([data-cloud]), .pour p, .family small')];
-            return { left, english: words.map((each) => each.textContent).filter((text) => !/[\u0980-\u09ff]|^CLI$/.test(text)) };
+            return { left, english: words.map((each) => each.textContent).filter((text) => !/[\u0980-\u09ff]/.test(text) && text.trim().split(/\s+/).length > 2) };
           });
           assert.deepEqual(left, []);
           assert.deepEqual(english, []);
-          await toEnd(page);
-          await page.getByRole('button', { name: 'বৃষ্টি থামান' }).waitFor();
           await page.locator('header nav a[href="/bn/packages/"]').click();
-          await page.locator('main h1', { hasText: 'কোন প্যাকেজটা নেবেন' }).waitFor();
+          await page.locator('main h1', { hasText: 'কোন package-টা নেবেন' }).waitFor();
           await page.keyboard.press('/');
-          await page.locator('.press-search input').fill('ছোট অ্যাপ');
+          await page.locator('.press-search input').fill('ছোট app');
           await page.locator('.press-search .hit[href="/bn/start/"]').first().waitFor();
           await page.locator('.press-search input').fill('ui button');
           await page.locator('.press-search .hit', { hasText: 'Button · ui' }).first().waitFor();
@@ -319,6 +376,24 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+        test('the icons of the dock follow the size in the settings, also after a hover', async () => {
+          const page = await open('/');
+          await scene(page);
+          const sizes = () => page.evaluate(() => [...new Set([...document.querySelectorAll('.mac-app')].map((icon) => icon.offsetWidth))]);
+          await page.locator('.mac-app').first().hover();
+          await page.waitForFunction(() => document.querySelector('.mac-app').offsetWidth > 55);
+          await page.mouse.move(5, 300);
+          await page.waitForFunction(() => document.querySelector('.mac-app').offsetWidth === 48);
+          await page.evaluate(() => {
+            window.__macos.openWindow('settings', { instant: true });
+            document.querySelector('[data-os-tab=desktop]').click();
+          });
+          await page.locator('#osDockSize').fill('58');
+          assert.deepEqual(await sizes(), [58]);
+          await page.locator('#osResetBtn').click();
+          assert.deepEqual(await sizes(), [48]);
+        });
+
         test('every guide is written in Bangla too', () => {
           const home = join(here, 'docs/home');
           const guides = globSync('**/*.md', { cwd: home, exclude: ['bn/**'] }).sort();
@@ -326,16 +401,19 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           // The texts in the live examples too, not only those around them.
           const live = (file) => readFileSync(join(home, file), 'utf8').match(/^```tsx[^\n]* live[\s\S]*?^```$/gm) ?? [];
           for (const guide of guides) for (const code of live(`bn/${guide}`)) assert.match(code, /[\u0980-\u09ff]|from=final/, guide);
+          // Terms stay as developers write them: server, not সার্ভার.
+          const terms = /সার্ভার|ব্রাউজার|পেজ|বাটন|প্যাকেজ|কম্পোনেন্ট|ডিজাইন|থিম|এরর|লিংক|ফাইল|ক্লাস|আইকন|সেটিং|ফোল্ডার|ভার্সন|টেস্ট|আটকানো page/;
+          for (const file of [...guides.map((guide) => `home/bn/${guide}`), 'dock-bn.js', 'press.config.ts']) assert.doesNotMatch(readFileSync(join(here, 'docs', file), 'utf8'), terms, file);
         });
 
         test('the windows of the dock are in Bangla, and in English again after a change', async () => {
           const page = await open('/bn/');
           await scene(page);
-          /** Texts without a word of Bangla in them, but for names, code and the terminal. */
+          /** Sentences without a word of Bangla in them. Terms stay in English, and a term is not longer than four words. */
           const english = () =>
             page.evaluate(() => {
               const found = [];
-              const see = (text) => /[A-Za-z]{3,} +[A-Za-z&]/.test(text) && !/[\u0980-\u09ff]/.test(text) && found.push(text.trim());
+              const see = (text) => text.trim().split(/[^A-Za-z]+/).filter((word) => word.length > 1).length > 4 && !/[\u0980-\u09ff]/.test(text) && found.push(text.trim());
               for (const root of document.querySelectorAll('.mac-win.is-open, .mac-dock, .mac-theme-menu, [data-theme-button], .press-search .hits')) {
                 for (const each of [root, ...root.querySelectorAll('*')]) {
                   if (each.closest('#bshScreen, pre, .os-kbd')) continue;
@@ -345,32 +423,32 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
               }
               return found;
             });
-          const NAMES = ['CLI Studio', 'Theme Builder'];
-          const inBangla = async (where) => assert.deepEqual((await english()).filter((text) => !NAMES.includes(text)), [], where);
+          const NAMES = ['Show Git Branch in Prompt', 'Open · Add · Theme · Icons · Doctor · Clear · Restart · Quit'];
+          const inBangla = async (where) => assert.deepEqual((await english()).filter((text) => !NAMES.includes(text) && !/^bsh — |^\S+ \(.+\)$/.test(text)), [], where);
           const openApp = (id) => page.evaluate((id) => window.__macos.openWindow(id, { instant: true }), id);
           await openApp('settings');
-          await page.locator('.mac-title', { hasText: 'সেটিংস' }).waitFor();
+          await page.locator('.mac-title', { hasText: 'System Settings' }).waitFor();
           for (const tab of ['appearance', 'desktop', 'rain', 'shell', 'accessibility', 'keyboard', 'about']) {
             await page.evaluate((tab) => document.querySelector(`[data-os-tab=${tab}]`).click(), tab);
             await page.waitForTimeout(50);
             await inBangla(tab);
           }
           assert.match(await page.locator('.os-main a', { hasText: 'শুরু' }).getAttribute('href'), /\/bn\/start\/$/);
-          await page.locator('#osSearch').fill('ডক');
+          await page.locator('#osSearch').fill('dock');
           await page.locator('.os-search-hit').first().waitFor();
           await openApp('icons');
           await page.locator('.if-tile').first().waitFor();
           await openApp('packages');
           await openApp('playground');
           const playground = page.frameLocator('#pgFrame');
-          await playground.getByRole('button', { name: 'লিংক কপি করুন' }).waitFor();
-          await playground.getByRole('radio', { name: 'ফল' }).click();
+          await playground.getByRole('button', { name: 'Link copy করুন' }).waitFor();
+          await playground.getByRole('radio', { name: 'Result' }).click();
           await playground.frameLocator('iframe').getByRole('button', { name: 'এক কাপ ঢালুন' }).waitFor();
           await openApp('cli');
           await page.waitForTimeout(50);
           await inBangla('windows');
           await page.evaluate(() => window.__macos.openSearch());
-          await page.locator('.press-search input').fill('সাইন');
+          await page.locator('.press-search input').fill('auth');
           await page.locator('.spot-hit').first().waitFor();
           await page.locator('.press-search input').fill('doctor');
           await page.locator('.spot-hit').first().waitFor();
@@ -392,20 +470,20 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
               await page.locator('[data-dock-app=settings]').click();
               await page.locator('.mac-win.is-open').waitFor();
             }
-            await page.evaluate(() => (window.stays = document.querySelector('.rain').scene ?? true));
+            await page.evaluate(() => (window.stays = document.querySelector('.rain')?.scene ?? true));
             const change = async (language, to) => {
               await page.locator('header .tools details.menu > summary').click();
               await page.locator(`header a[hreflang=${language}]`).click();
               await page.waitForFunction((lang) => document.documentElement.lang === lang, language);
               assert.equal(new URL(page.url()).pathname, to);
-              assert.ok(await page.evaluate(() => window.stays === (document.querySelector('.rain').scene ?? true)), `${path} was loaded again`);
+              assert.ok(await page.evaluate(() => window.stays === (document.querySelector('.rain')?.scene ?? true)), `${path} was loaded again`);
               assert.deepEqual(page.errors, []);
             };
             await change('bn', there);
             assert.equal(await page.locator('.top-nav a').first().textContent(), 'শুরু');
             assert.equal(await page.locator('.foot h2').first().textContent(), 'শিখুন');
-            assert.equal(await page.locator('[data-rain-toggle]').getAttribute('title'), 'বৃষ্টি থামান');
             if (path === '/') {
+              assert.equal(await page.locator('[data-rain-toggle]').getAttribute('title'), 'বৃষ্টি থামান');
               assert.equal(await cat(page), 2);
               assert.ok(await page.locator('.mac-win.is-open').isVisible());
               assert.equal(await page.locator('[data-action-slot=start] a').getAttribute('href'), '/bn/start/');
@@ -413,7 +491,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             }
             // The search reads the pages of the new language.
             await page.locator(path === '/' ? '[data-dock-action=search]' : '[data-search-button]').first().click();
-            await page.locator('.press-search input').fill(path === '/' ? 'playground' : 'ছোট অ্যাপ');
+            await page.locator('.press-search input').fill(path === '/' ? 'playground' : 'ছোট app');
             await page.locator(path === '/' ? '.press-search .spot-hit' : '.press-search .hit[href="/bn/start/"]').first().waitFor();
             await page.keyboard.press('Escape');
             await change('en', path);
@@ -510,6 +588,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         assert.ok(await page.locator('h1').isVisible());
         assert.ok(await page.locator('footer.foot').isVisible());
         assert.ok(await page.locator('.rain .dry svg').isVisible());
+        if (name === 'docs') assert.ok(await page.locator('.mac-dock-wrap').isHidden());
       });
 
       // The home page of the docs is a showpiece: a dock with windows, a cat and mice. Every other page stays small.

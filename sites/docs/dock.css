@@ -66,6 +66,8 @@
   header.contents .top { position: relative; z-index: 160; }
 
   /* ---------------- Pure macOS Liquid Glass Dock ---------------- */
+  /* Not by <noscript>: press reads a next page without scripts, and would bring its content along. */
+  html:not([data-js]) :is(.mac-dock-wrap, #macDesktop, .mac-card) { display: none !important; }
   .mac-dock-wrap {
     position: fixed;
     left: 50%;

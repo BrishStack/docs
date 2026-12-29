@@ -1,4 +1,5 @@
-// The rain at the end of each page. The name stands on a wet floor, its letters are glasses, and the logos are the clouds.
+// The rain at the end of each front page. The others have it too, but hidden: the footer stays when the page changes without a reload.
+// The name stands on a wet floor, its letters are glasses, and the logos are the clouds.
 // From back to front: a wash of colour, far rain, the reflection, soft shadows, rain that fills the letters, the letters, near rain out of focus.
 const box = document.querySelector('.rain');
 const canvas = box?.querySelector('canvas');
@@ -304,6 +305,14 @@ function start() {
   new IntersectionObserver((all) => { const entry = all.at(-1); seen = entry.isIntersecting; if (entry.intersectionRatio > 0.45 && risen < 0) risen = 0; wake(); }, { threshold: [0, 0.2, 0.46, 0.7] }).observe(canvas);
 }
 
-// The home page of the docs has scripts and styles of its own: a dock, a cat. So going there and leaving it is always a new load, but for another language.
-addEventListener('click', ({ target }) => { if (home()) target.closest?.('a[href]:not([hreflang])')?.setAttribute('data-no-soft-nav', ''); }, true);
-(globalThis.__pressNav ??= []).push({ mount() { if (home()) location.reload(); } });
+// The home page of the docs has a dock and a cat. When a reader comes to it from another page, without a reload, their scripts come here.
+(globalThis.__pressNav ??= []).push({
+  mount() {
+    const main = home()?.closest('main'); if (!main) return;
+    // Its styles come along with it, so nothing shows before they are there.
+    main.style.opacity = '0';
+    const styles = [...main.querySelectorAll('link[rel=stylesheet]')].map((link) => link.sheet || new Promise((done) => { link.onload = link.onerror = done; }));
+    Promise.all(styles).then(() => { main.style.opacity = ''; });
+    for (const file of ['dock.js', 'mice/scene.js']) import(`/assets/${file}`);
+  },
+});
