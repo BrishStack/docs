@@ -407,7 +407,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
               const see = (text) => text.trim().split(/[^A-Za-z]+/).filter((word) => word.length > 1).length > 4 && !/[\u0980-\u09ff]/.test(text) && found.push(text.trim());
               for (const root of document.querySelectorAll('.mac-win.is-open, .mac-dock, .press-search .hits')) {
                 for (const each of [root, ...root.querySelectorAll('*')]) {
-                  if (each.closest('#bshScreen, pre, .os-kbd')) continue;
+                  if (each.closest('#bshScreen, pre, .os-kbd, .spot-hit [lang=en]')) continue;
                   for (const name of ['aria-label', 'title', 'placeholder']) see(each.getAttribute(name) ?? '');
                   for (const node of each.childNodes) if (node.nodeType === 3) see(node.data);
                 }
@@ -463,6 +463,54 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             assert.equal(await page.locator('.spot-hit:visible').count(), 7);
             await page.keyboard.press('Escape');
           }
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('the dock installs a package as its guide does, and its search finds the guides of all sites', async () => {
+          const page = await open('/');
+          await scene(page);
+          const app = (id) => page.evaluate((id) => window.__macos.openWindow(id, { instant: true }), id);
+          const guide = (id) => readFileSync(join(here, { js: '../../js/docs/start.md', press: '../../press/docs/getting-started.md', cli: 'docs/home/cli.md' }[id] ?? `${id}/pages/start.md`), 'utf8');
+          for (const [at, manager] of ['npm', 'pnpm', 'yarn', 'bun'].entries()) {
+            await app('settings');
+            await page.evaluate(() => window.__macos.setSettingsTab('shell'));
+            await page.locator(`[data-os-pm="${at}"]`).click();
+            await app('packages');
+            const rows = await page.locator('#pkgMain .os-row').evaluateAll((all) => all.map((row) => [row.querySelector('.pkg-row-name').textContent.split('/')[1], row.querySelector('[data-copy-pkg]').dataset.copyPkg]));
+            assert.equal(rows.length, 8);
+            for (const [id, command] of rows) {
+              const lines = command.split('\n');
+              assert.ok(lines.length > 0 && lines.every((line) => line.startsWith(`${manager} `)), command);
+              for (const line of lines) assert.ok(guide(id).includes(`\n${line}\n`), `${id}: ${line}`);
+            }
+          }
+          const row = (id) => page.locator('#pkgMain .os-row', { has: page.getByText(`@brishstack/${id}`, { exact: true }) });
+          await row('ui').getByText('Comes with css, icons, js, primitives, signals, web').waitFor();
+          await row('router').getByText('Needs no other package · Optional: js, signals, web').waitFor();
+          assert.match(await row('press').getByRole('link', { name: 'Start' }).getAttribute('href'), /\/docs\/getting-started\/$/);
+
+          // What the terminal says about a package is the same, and the sample project uses what there is.
+          await app('cli');
+          for (const command of ['bstack add ui', 'cat vite.config.ts', 'cat src/app.css']) await page.evaluate((command) => window.__macos.execBsh(command), command);
+          const said = await page.locator('#bshScroll').textContent();
+          assert.match(said, /Comes along: css · icons · js · primitives · signals · web/);
+          assert.match(said, /from '@brishstack\/compiler\/vite'/);
+          assert.match(said, /@brishstack\/ui\/theme\.css/);
+
+          await page.evaluate(() => window.__macos.openSearch());
+          for (const [words, title, to] of [
+            ['tutorial', 'Tutorial · js', '/tutorial/'],
+            ['start router', 'Start · router', '/docs/start/'],
+            ['not change', 'When the page does not change · js', '/docs/not-updating/'],
+            ['words we use', 'Words we use', '/words/'],
+          ]) {
+            await page.locator('.press-search input').fill(words);
+            const hit = page.locator('.spot-hit', { has: page.getByText(title, { exact: true }) });
+            await hit.waitFor();
+            assert.ok((await hit.getAttribute('data-href')).endsWith(to), title);
+          }
+          await page.locator('.spot-hit', { hasText: 'Words we use' }).click();
+          await page.waitForURL('**/words/');
           assert.deepEqual(page.errors, []);
         });
 
@@ -737,6 +785,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             await page.keyboard.press('ArrowLeft');
             assert.ok((await at(name)) < most, `${name} does not follow the keys`);
             await page.keyboard.press('Home'); // room for the next one
+            // The other parts take their new sizes a frame later.
+            await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
           }
           const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
           assert.equal(await wide(), 0);

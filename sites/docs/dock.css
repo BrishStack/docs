@@ -1415,6 +1415,10 @@
     box-shadow: var(--mg-dock-shadow);
     font: 600 .72rem ui-monospace, Menlo, monospace;
     color: var(--color-ink);
+    max-width: calc(100vw - 2rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     pointer-events: none;
     opacity: 0;
     transition: opacity .16s ease, transform .18s ease;

@@ -1,6 +1,6 @@
 // Generates Dock homepage runtime assets into sites/docs/dist:
 //   - assets/dock.css
-//   - assets/dock.js, and assets/dock-bn.js with its words in Bangla
+//   - assets/dock.js with what is known of each package, and assets/dock-bn.js with its words in Bangla
 //   - assets/icons-catalog.json (all 336 real stroke & fill icons from @brishstack/icons)
 //   - assets/mice/ (the cat and the mice, and the layout of the home page for phones and tablets)
 //   - playground-embed.html (iframe wrapper targeting the built /assets/playground/page-*.{css,js})
@@ -19,8 +19,40 @@ fs.mkdirSync(assetsDir, { recursive: true });
 
 // 1. Copy dock.css, dock.js & dock-bn.js
 fs.copyFileSync(path.join(here, 'dock.css'), path.join(assetsDir, 'dock.css'));
-fs.copyFileSync(path.join(here, 'dock.js'), path.join(assetsDir, 'dock.js'));
 fs.copyFileSync(path.join(here, 'dock-bn.js'), path.join(assetsDir, 'dock-bn.js'));
+
+// The dock says about each package what its guide and its package.json say.
+const repos = path.join(here, '../../..');
+const facts = {};
+for (const id of ['js', 'css', 'primitives', 'icons', 'ui', 'router', 'press', 'cli']) {
+  const [guide, start] = {
+    js: ['js/docs/start.md', 'docs/start/'],
+    press: ['press/docs/getting-started.md', 'docs/getting-started/'],
+    cli: ['docs/sites/docs/home/cli.md'],
+  }[id] ?? [`docs/sites/${id}/pages/start.md`, 'docs/start/'];
+  const text = fs.readFileSync(path.join(repos, guide), 'utf8');
+  const install = ['npm', 'pnpm', 'yarn', 'bun'].map((manager) => {
+    const block = text.match(new RegExp(`^\`\`\`sh tab=${manager}\\n(.*?)^\`\`\``, 'ims'))?.[1] ?? '';
+    const lines = block.split('\n').filter((line) => line.includes('brishstack'));
+    if (!lines.length) throw new Error(`${guide} does not say how to install with ${manager}`);
+    return lines.join('\n');
+  });
+  // Who wants js installs web, which brings it.
+  const main = id === 'js' ? 'web' : id;
+  const read = (name) => JSON.parse(fs.readFileSync(path.join(repos, 'docs/node_modules/@brishstack', name, 'package.json'), 'utf8'));
+  const short = (names) => names.map((name) => name.replace('@brishstack/', ''));
+  const comes = new Set([main]);
+  let optional = [];
+  if (id !== 'cli') {
+    for (const name of comes) for (const other of Object.keys(read(name).dependencies ?? {})) if (other.startsWith('@brishstack/')) comes.add(short([other])[0]);
+    optional = short(Object.entries(read(main).peerDependenciesMeta ?? {}).flatMap(([name, { optional }]) => (optional ? [name] : [])));
+  }
+  comes.delete(id);
+  facts[id] = { install, start, comes: [...comes].sort(), optional: optional.sort() };
+}
+const dock = fs.readFileSync(path.join(here, 'dock.js'), 'utf8');
+if (dock.split('const FACTS = {};').length !== 2) throw new Error('dock.js has no place for the facts of the packages');
+fs.writeFileSync(path.join(assetsDir, 'dock.js'), dock.replace('const FACTS = {};', () => `const FACTS = ${JSON.stringify(facts)};`));
 
 // 2. Build icons-catalog.json (336 icons)
 const iconsJson = JSON.parse(fs.readFileSync(path.join(iconsRoot, 'icons.json'), 'utf8'));

@@ -29,7 +29,7 @@ const WORDS = {
   // Packages
   'Packages · 8 in ecosystem': 'Packages · মোট ৮টা', '8 packages · MIT': '৮টা package · MIT',
   'Filter packages…': 'Package filter করুন…', 'Filter packages': 'Package filter করুন', 'All Packages': 'সব package', 'No matching packages': 'এমন কোনো package নেই',
-  '62 classes · safe': '৬২টা class · safe', '45 primitives': '৪৫টা primitive', '84 components': '৮৪টা component', '304 · 32 logos': '৩০৪টা · ৩২টা logo', '211 pages · 2.6 kB': '২১১টা page · 2.6 kB',
+  '62 classes · safe': '৬২টা class · safe', '45 primitives': '৪৫টা primitive', '84 components': '৮৪টা component', '304 · 32 logos': '৩০৪টা · ৩২টা logo', 
   'Fine-grained reactivity, stores, streaming SSR, and hydration.': 'State-এর যেটুকু বদলায়, DOM-এর শুধু সেটুকুই update হয়। সঙ্গে store, streaming SSR আর hydration।',
   'Tailwind-familiar utility classes with hostile-input safety.': 'Tailwind জানলে class-গুলো চেনাই লাগবে। Hostile input দিয়েও ভাঙা যায় না।',
   'Unstyled keyboard, focus, and ARIA behavior for any design.': 'Design আপনার। Keyboard, focus আর ARIA আগে থেকেই handle করা।',
@@ -75,7 +75,7 @@ const WORDS = {
   'MIT Licensed · Zero Cookies & Trackers': 'MIT license · cookie নেই, tracker নেই', 'Verified Ecosystem Specifications': 'এক নজরে',
   '8 (js, css, primitives, icons, ui, router, press, cli)': '৮টা (js, css, primitives, icons, ui, router, press, cli)', '84 components + Theme Builder': '৮৪টা component, সঙ্গে Theme Builder',
   '45 unstyled accessible behaviors': '৪৫টা unstyled, accessible component', '304 UI icons (18 sets) + 32 brand logos': '৩০৪টা icon (১৮টা set), ৩২টা brand logo',
-  '62 classes · safe by default': '৬২টা class · safe by default', '211 pages · 2.6 kB runtime JS': '২১১টা page · browser-এ JS মাত্র 2.6 kB', 'bsh 1.0 (BrishOS in-house shell)': 'bsh 1.0 (নিজেদের বানানো shell)',
+  '62 classes · safe by default': '৬২টা class · safe by default', 'Markdown sites · 2.6 kB runtime JS': 'Markdown থেকে site · browser-এ JS মাত্র 2.6 kB', 'bsh 1.0 (BrishOS in-house shell)': 'bsh 1.0 (নিজেদের বানানো shell)',
   // Messages
   'Filling BRISHSTACK...': 'BRISHSTACK ভরছে…', 'All settings restored to defaults': 'সব setting default-এ ফিরে গেছে', 'Invalid or reserved username': 'এই username চলবে না, অন্য কিছু দিন',
 };
@@ -84,7 +84,9 @@ const PATTERNS = [
   [/^(\d+) icons?$/, (_, n) => `${digits(n)}টা icon`],
   [/^(\d+) icons · (\d+) sets$/, (_, n, sets) => `${digits(n)}টা icon · ${digits(sets)}টা set`],
   [/^Search (\d+) icons…$/, (_, n) => `${digits(n)}টা icon-এ search করুন…`],
-  [/^(\d+) packages? · Single-package install \(auto peers\)$/, (_, n) => `${digits(n)}টা package · একটা install করলেই peer dependency-ও চলে আসে`],
+  [/^(\d+) packages? · Install one, and what it needs comes along$/, (_, n) => `${digits(n)}টা package · একটা install করলে যা যা লাগে সব সঙ্গে আসে`],
+  [/^Comes with ([^·]+?)( · Optional: .+)?$/, (_, names, more = '') => `সঙ্গে আসে ${names}${more}`],
+  [/^Needs no other package( · Optional: .+)?$/, (_, more = '') => `আর কোনো package লাগে না${more}`],
   [/^Copied (\S+) for (.+)$/, (_, kind, name) => `${name}: ${kind} copy হয়েছে`],
   [/^Copied: (.+)$/, (_, text) => `Copy হয়েছে: ${text}`],
   [/^Downloaded (.+)$/, (_, name) => `${name} download হয়েছে`],
