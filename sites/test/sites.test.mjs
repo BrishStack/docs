@@ -296,6 +296,29 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+        test('the theme button of the home page only opens its menu, and the choice there is kept', async () => {
+          const page = await open('/', { colorScheme: 'light' });
+          const theme = () => page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('press-theme')]);
+          const button = page.locator('[data-theme-button]');
+          const menu = page.locator('.mac-theme-menu.open');
+          const before = await theme();
+          await button.click();
+          await menu.waitFor();
+          assert.deepEqual(await theme(), before);
+          await button.click();
+          await menu.waitFor({ state: 'detached' });
+          assert.deepEqual(await theme(), before);
+          await button.click();
+          await page.locator('[data-theme-pick=dark]').click();
+          assert.deepEqual(await theme(), ['dark', 'dark']);
+          await page.reload();
+          await page.waitForFunction(() => window.__macos);
+          assert.deepEqual(await theme(), ['dark', 'dark']);
+          await page.goto(new URL('/start/', page.url()).href);
+          assert.deepEqual(await theme(), ['dark', 'dark']);
+          assert.deepEqual(page.errors, []);
+        });
+
         test('every guide is written in Bangla too', () => {
           const home = join(here, 'docs/home');
           const guides = globSync('**/*.md', { cwd: home, exclude: ['bn/**'] }).sort();

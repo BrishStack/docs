@@ -177,6 +177,8 @@
     d.classList.add(resolved);
     d.dataset.theme = resolved;
     d.dataset.themePref = state.themePref;
+    // Where press keeps it for the other pages.
+    try { localStorage.setItem('press-theme', state.themePref === 'system' ? 'device' : state.themePref); } catch {}
     syncIframeTheme();
     updateThemeUI();
   }
@@ -212,10 +214,11 @@
       </button>
     `).join('');
     themeBtn.parentElement.appendChild(themeMenu);
+    // Before the listener of press, which goes on to the next theme with each click.
     themeBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
+      e.stopImmediatePropagation();
       toggleThemeMenu();
-    });
+    }, true);
     themeMenu.addEventListener('click', (e) => {
       const pick = e.target.closest('[data-theme-pick]');
       if (!pick) return;
@@ -2695,7 +2698,9 @@
     }
   });
 
-  applyTheme('system');
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('press-theme'); } catch {}
+  applyTheme(savedTheme);
 
   window.__macos = {
     openWindow, closeWindow, minimizeWindow, restoreWindow, toggleZoom, focusWindow,
