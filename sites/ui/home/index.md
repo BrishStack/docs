@@ -12,12 +12,12 @@ npx bsui init
 ```
 
 ```sh tab=pnpm
-pnpm add @brishstack/ui
+pnpm add @brishstack/ui @brishstack/css @brishstack/icons @brishstack/js @brishstack/primitives @brishstack/signals @brishstack/web
 pnpm bsui init
 ```
 
 ```sh tab=yarn
-yarn add @brishstack/ui
+yarn add @brishstack/ui @brishstack/css @brishstack/icons @brishstack/js @brishstack/primitives @brishstack/signals @brishstack/web
 yarn bsui init
 ```
 
@@ -26,7 +26,7 @@ bun add @brishstack/ui
 bunx bsui init
 ```
 
-[Get started](/docs) [See all components](/docs/components)
+[Get started](/docs/start) [See all components](/docs/components)
 
 ```tsx live=only height=560 from=shop.tsx
 ```
@@ -121,4 +121,4 @@ ui brings the four together. You can use each one without it.
 
 Or with a whole form. Each of the 84 has a page with an example to try and to copy.
 
-[Get started](/docs) [See all components](/docs/components)
+[Get started](/docs/start) [See all components](/docs/components)

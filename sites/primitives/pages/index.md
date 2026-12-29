@@ -2,28 +2,7 @@
 
 A dialog in your own look, that opens, closes and keeps the focus where it belongs.
 
-## Install
-
-> [!NOTE]
-> The package is not on npm yet. Until its first release, these commands find nothing.
-
-```sh tab=npm
-npm install @brishstack/primitives
-```
-
-```sh tab=pnpm
-pnpm add @brishstack/primitives
-```
-
-```sh tab=yarn
-yarn add @brishstack/primitives
-```
-
-```sh tab=bun
-bun add @brishstack/primitives
-```
-
-Your own JSX needs the compiler of [js](https://js.brishstack.com/docs/compiler), which has a plugin for Vite and others.
+Nothing is installed yet? [Start](start.md) goes from an empty folder to a page that runs.
 
 ## Put the parts together
 

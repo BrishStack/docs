@@ -17,7 +17,7 @@ export default () => (
 );
 ```
 
-They take [the options](look.md#the-options) and every attribute of an `<svg>`. This part of the package needs `@brishstack/js`, `@brishstack/signals` and `@brishstack/web`.
+They take [the options](look.md#the-options) and every attribute of an `<svg>`. This part is for an app made with `@brishstack/js`. The others need nothing but `@brishstack/icons`.
 
 ## A name that comes from data
 

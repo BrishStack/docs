@@ -12,7 +12,7 @@ export default site('ui', {
   ],
   side: {
     '/docs': [
-      { text: 'First steps', pages: ['index', 'theming', 'changing', 'commands', 'components'] },
+      { text: 'First steps', pages: ['start', 'index', 'theming', 'changing', 'commands', 'components'] },
       ...groups().filter(({ pages }) => !pages.includes('theming')),
     ],
   },

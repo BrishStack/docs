@@ -9,7 +9,7 @@ export default site('icons', {
   ],
   side: {
     '/docs': [
-      { text: 'First steps', pages: ['index', 'look', 'names'] },
+      { text: 'First steps', pages: ['start', 'index', 'look', 'names'] },
       { text: 'Ways to use them', pages: ['jsx', 'element', 'server', 'files'] },
       { text: 'Your own', pages: ['own', 'drawing'] },
       { text: 'Look up', pages: ['all', 'brands'] },

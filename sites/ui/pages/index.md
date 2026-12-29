@@ -1,42 +1,8 @@
 # Your first screen
 
-Install, add the theme with one command, and build a small form that works.
+A small form that says what is wrong, also to a screen reader.
 
-## Install
-
-> [!NOTE]
-> The package is not on npm yet. Until its first release, these commands find nothing.
-
-```sh tab=npm
-npm install @brishstack/ui
-```
-
-```sh tab=pnpm
-pnpm add @brishstack/ui
-```
-
-```sh tab=yarn
-yarn add @brishstack/ui
-```
-
-```sh tab=bun
-bun add @brishstack/ui
-```
-
-## Add the theme
-
-```sh
-npx bsui init
-```
-
-It finds your stylesheet, or makes one, and adds what is missing. You can also write the two lines yourself:
-
-```css src/app.css
-@import "@brishstack/css";
-@import "@brishstack/ui/theme.css";
-```
-
-The classes in the components need [css](https://css.brishstack.com/docs) with its Vite plugin or its command, and your JSX needs [the compiler of js](https://js.brishstack.com/docs/compiler).
+Nothing is installed yet? [Start](start.md) goes from an empty folder to a page that runs.
 
 ## Build a form
 

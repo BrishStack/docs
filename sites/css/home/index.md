@@ -22,7 +22,7 @@ yarn add @brishstack/css
 bun add @brishstack/css
 ```
 
-[Get started](/docs) [See all classes](/docs/classes)
+[Get started](/docs/start) [See all classes](/docs/classes)
 
 ```tsx live=only height=548 from=lettering.tsx
 ```

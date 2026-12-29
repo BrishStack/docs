@@ -8,5 +8,5 @@ export default site('primitives', {
     { text: 'Docs', to: '/docs' },
     { text: 'Components', to: '/docs/components' },
   ],
-  side: { '/docs': [{ text: 'First steps', pages: ['index', 'styling', 'functions', 'components'] }, ...groups()] },
+  side: { '/docs': [{ text: 'First steps', pages: ['start', 'index', 'styling', 'functions', 'components'] }, ...groups()] },
 });

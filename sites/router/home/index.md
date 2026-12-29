@@ -22,7 +22,7 @@ yarn add @brishstack/router
 bun add @brishstack/router
 ```
 
-[Get started](/docs) [Use it with your framework](/docs/any-framework)
+[Get started](/docs/start) [Use it with your framework](/docs/any-framework)
 
 ```tsx live=only height=490 from=browser.tsx
 ```
@@ -144,4 +144,4 @@ The core needs none of these.
 
 Write the routes, draw what is open, and put a link on the page. The first guide does it in five minutes.
 
-[Get started](/docs) [See how it loads data](/docs/loading)
+[Get started](/docs/start) [See how it loads data](/docs/loading)

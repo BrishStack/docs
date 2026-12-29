@@ -2,27 +2,7 @@
 
 A route says which address shows what. Write a few, draw what is open, and link them.
 
-## Install
-
-> [!NOTE]
-> The package is not on npm yet. Until its first release, these commands find nothing.
-
-```sh tab=npm
-npm install @brishstack/router
-```
-
-```sh tab=pnpm
-pnpm add @brishstack/router
-```
-
-```sh tab=yarn
-yarn add @brishstack/router
-```
-
-```sh tab=bun
-bun add @brishstack/router
-```
-
+Nothing is installed yet? [Start](start.md) goes from an empty folder to a page that runs.
 There are two ways in. Take the one for your app:
 
 | Import | For |

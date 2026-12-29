@@ -22,7 +22,7 @@ yarn add @brishstack/icons
 bun add @brishstack/icons
 ```
 
-[Get started](/docs) [See all icons](/docs/all)
+[Get started](/docs/start) [See all icons](/docs/all)
 
 ```tsx live=only height=570 from=gallery.tsx
 ```

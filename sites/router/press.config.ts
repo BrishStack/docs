@@ -9,7 +9,7 @@ export default site('router', {
   ],
   side: {
     '/docs': [
-      { text: 'First steps', pages: ['index', 'routes'] },
+      { text: 'First steps', pages: ['start', 'index', 'routes'] },
       { text: 'Moving', pages: ['moving', 'after-a-move'] },
       { text: 'Data', pages: ['loading', 'server'] },
       { text: 'Drawing the pages', pages: ['pages', 'any-framework', 'reference'] },

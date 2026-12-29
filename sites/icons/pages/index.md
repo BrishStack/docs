@@ -1,27 +1,8 @@
 # Your first icon
 
-Install one package, import the icon you need, and draw it. It takes the size and the colour of the text around it.
+Import the icon you need, and draw it. It takes the size and the colour of the text around it.
 
-## Install
-
-> [!NOTE]
-> The package is not on npm yet. Until its first release, these commands find nothing.
-
-```sh tab=npm
-npm install @brishstack/icons
-```
-
-```sh tab=pnpm
-pnpm add @brishstack/icons
-```
-
-```sh tab=yarn
-yarn add @brishstack/icons
-```
-
-```sh tab=bun
-bun add @brishstack/icons
-```
+Nothing is installed yet? [Start](start.md) goes from an empty folder to a page that runs.
 
 ## Draw one
 

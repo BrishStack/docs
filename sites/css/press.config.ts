@@ -10,7 +10,7 @@ export default site('css', {
   ],
   side: {
     '/docs': [
-      { text: 'First steps', pages: ['index', 'from-tailwind', 'differences'] },
+      { text: 'First steps', pages: ['start', 'index', 'from-tailwind', 'differences'] },
       { text: 'Styling', pages: ['themes', 'components', 'variants', 'own-classes'] },
       { text: 'Going further', pages: ['safety', 'in-the-browser', 'editors'] },
       { text: 'Look up', pages: ['classes', 'examples', 'exports'] },

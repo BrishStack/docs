@@ -11,18 +11,18 @@ npm install @brishstack/primitives
 ```
 
 ```sh tab=pnpm
-pnpm add @brishstack/primitives
+pnpm add @brishstack/primitives @brishstack/js @brishstack/signals @brishstack/web
 ```
 
 ```sh tab=yarn
-yarn add @brishstack/primitives
+yarn add @brishstack/primitives @brishstack/js @brishstack/signals @brishstack/web
 ```
 
 ```sh tab=bun
 bun add @brishstack/primitives
 ```
 
-[Get started](/docs) [See all components](/docs/components)
+[Get started](/docs/start) [See all components](/docs/components)
 
 ```tsx live=only height=470 from=looks.tsx
 ```
@@ -116,4 +116,4 @@ primitives needs js. The other two are up to you.
 
 Start with a dialog. The first guide takes you from an empty file to one that works with every key.
 
-[Get started](/docs) [See all components](/docs/components)
+[Get started](/docs/start) [See all components](/docs/components)
