@@ -113,6 +113,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             const wide = await page.evaluate(() => document.documentElement.scrollWidth);
             assert.ok(wide <= 320, `${path} is ${wide} wide in a window of 320`);
             await page.setViewportSize({ width: 1280, height: 800 });
+            // Groups of classes out of sight have no layout, and axe then sees one over the other.
+            await page.addStyleTag({ content: '.group-of-classes { content-visibility: visible !important; }' });
             await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
             // Known WAI-ARIA / live-demo overlaps on two package-owned guide pages:
             // - tree-view: a treeitem's aria-label names the branch, not its nested children (see primitives/test/browser/widgets4.test.tsx).
@@ -124,8 +126,9 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
                   ? { 'landmark-unique': { enabled: false } }
                   : undefined;
             const axeOptions = axeRules ? { rules: axeRules } : {};
+            // The small pictures of the classes show each colour as it is, black on dark too.
             const wrong = await page.evaluate(
-              `${axe}; axe.run({ exclude: ['iframe'] }, ${JSON.stringify(axeOptions)}).then(({ violations }) => violations.map(({ id, nodes }) => id + ' ' + nodes[0].html))`,
+              `${axe}; axe.run({ exclude: ['iframe', '.finder .tile .stage'] }, ${JSON.stringify(axeOptions)}).then(({ violations }) => violations.map(({ id, nodes }) => id + ' ' + nodes[0].html))`,
             );
             assert.deepEqual(wrong, [], path);
             assert.deepEqual(page.errors, [], path);
@@ -382,6 +385,89 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await page.locator('[data-live]').nth(1).scrollIntoViewIfNeeded();
           await page.getByRole('button', { name: 'Show the answer' }).click();
           await page.locator('.alert', { hasText: 'Three minutes.' }).waitFor();
+          assert.deepEqual(page.errors, []);
+        });
+
+      if (name === 'css')
+        test('the large picture is that of the class, whichever was open before, and can be used', async () => {
+          const page = await open('/docs/classes/');
+          await page.locator('.finder .tile').first().waitFor();
+          // Each group after the other in one window: the picture of the last one must not stay.
+          const wrong = await page.evaluate(async () => {
+            const wrong = [];
+            const next = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            for (const group of document.querySelectorAll('.group-of-classes')) {
+              const title = group.querySelector('h2').textContent;
+              const small = group.querySelector('.tile');
+              small.click();
+              await next();
+              const large = document.querySelector('dialog .stage.large');
+              const parts = (stage) => [...stage.querySelectorAll('*')].filter((part) => !part.closest('[data-large]')).map((part) => part.tagName).join();
+              if (!large || parts(large) !== parts(small.querySelector('.stage'))) wrong.push(title);
+              if (large && large.offsetWidth > large.closest('dialog').clientWidth) wrong.push(`${title} is too wide`);
+            }
+            return wrong;
+          });
+          assert.deepEqual(wrong, []);
+          const show = async (name) => {
+            await page.evaluate(() => document.querySelector('dialog').close());
+            await page.getByRole('searchbox', { name: 'Find a class' }).fill(name);
+            await page.locator('.tile', { has: page.getByText(name, { exact: true }) }).first().click();
+          };
+          const stage = page.locator('dialog .stage.large');
+
+          await show('flex');
+          await show('inset-1/2');
+          const [part, all] = await Promise.all([stage.locator('div div').first().boundingBox(), stage.boundingBox()]);
+          assert.ok(Math.abs(part.x - all.x - all.width / 2) < 4 && Math.abs(part.y - all.y - all.height / 2) < 4, 'inset-1/2 does not start in the middle');
+
+          // Every box that asks to be scrolled can be, and its class counts there.
+          const stuck = [];
+          for (const name of ['sticky', 'overflow-auto', 'overscroll-contain', 'bg-local', 'touch-auto', 'scroll-smooth', 'scroll-m-2', 'scroll-p-2', 'snap-center', 'snap-always', 'snap-x', 'snap-mandatory', 'scrollbar-thin']) {
+            await show(name);
+            const moves = await stage.evaluate((stage) =>
+              [...stage.querySelectorAll('[aria-label="A box that scrolls"]')].every((box) => box.scrollHeight > box.clientHeight + 4 || box.scrollWidth > box.clientWidth + 4),
+            );
+            if (!moves) stuck.push(name);
+          }
+          assert.deepEqual(stuck, []);
+          const fromTop = async (name) => {
+            await show(name);
+            return stage.locator('[data-on]').evaluate((part) => {
+              const box = part.closest('[data-scroll]');
+              box.scrollTop = 40;
+              return Math.round((part.getBoundingClientRect().top - box.getBoundingClientRect().top) / 2);
+            });
+          };
+          assert.equal(await fromTop('sticky'), 6);
+          assert.ok((await fromTop('relative')) < 0);
+
+          await show('text-white');
+          assert.equal(await stage.locator('p').evaluate((text) => getComputedStyle(text).color), 'rgb(255, 255, 255)');
+
+          await show('transition-opacity');
+          await page.getByRole('button', { name: 'Move it' }).click();
+          await page.waitForFunction(() => getComputedStyle(document.querySelector('dialog .stage [data-on]')).opacity === '0.45');
+
+          await show('scroll-smooth');
+          await page.getByRole('button', { name: 'Move it' }).click();
+          await page.waitForFunction(() => document.querySelector('dialog .stage [data-on]').scrollTop > 100);
+
+          await show('caret-chili-500');
+          await page.getByRole('textbox', { name: 'A field' }).fill('Assam');
+
+          await show('pointer-events-none');
+          await stage.getByRole('checkbox', { includeHidden: true }).click({ force: true });
+          assert.equal(await stage.getByRole('checkbox').isChecked(), false);
+          await show('pointer-events-auto');
+          await stage.getByRole('checkbox').click();
+          assert.equal(await stage.getByRole('checkbox').isChecked(), true);
+
+          for (const name of ['overflow-auto', 'accent-jade-500', 'transition-all']) {
+            await show(name);
+            const found = await page.evaluate(`${axe}; axe.run('dialog').then(({ violations }) => violations.map(({ id, nodes }) => id + ' ' + nodes[0].html))`);
+            assert.deepEqual(found, [], name);
+          }
           assert.deepEqual(page.errors, []);
         });
 
