@@ -100,7 +100,7 @@ export function say(english) {
   return from && text.replace(from, to);
 }
 
-const ROOTS = '#macDesktop, #macToast, #macCard, .mac-theme-menu, [data-theme-button], .press-search .hits';
+const ROOTS = '#macDesktop, #macToast, #macCard, .press-search .hits';
 const NOT = '#bshScreen, pre';
 const NAMES = ['aria-label', 'title', 'placeholder'];
 const root = document.documentElement;

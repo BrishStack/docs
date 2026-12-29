@@ -134,11 +134,7 @@
     return (((val - min) / (max - min)) * 100).toFixed(1) + '%';
   }
 
-  // ---------------- Theme System (Light / Dark / System) + Header Dropdown ----------------
-  const themeBtn = document.querySelector('[data-theme-button]');
-  const pressIcons = themeBtn?.innerHTML;
-  let themeMenu = null;
-
+  // ---------------- Theme System (Light / Dark / System) ----------------
   function resolveTheme(pref) {
     return pref === 'system' ? (mediaDark.matches ? 'dark' : 'light') : pref;
   }
@@ -151,101 +147,31 @@
     }
   }
   function updateThemeUI() {
-    const resolved = resolveTheme(state.themePref);
-    if (themeBtn) {
-      const ico = state.themePref === 'dark' ? ICONS.moonSm : state.themePref === 'light' ? ICONS.sunSm : ICONS.monitorSm;
-      const lbl = state.themePref === 'system' ? 'Theme: System (' + resolved + ')' : 'Theme: ' + state.themePref;
-      themeBtn.innerHTML = ico + '<span class="mac-theme-chev">' + ICONS.chevDownSm + '</span><span class="sr-only">' + lbl + '</span>';
-      themeBtn.setAttribute('aria-label', lbl);
-    }
-    if (themeMenu) {
-      themeMenu.querySelectorAll('[data-theme-pick]').forEach((el) => {
-        el.setAttribute('aria-checked', String(el.dataset.themePick === state.themePref));
-        const sub = el.querySelector('.mac-theme-opt-sub');
-        if (sub && el.dataset.themePick === 'system') {
-          sub.textContent = 'Auto · ' + (mediaDark.matches ? 'Dark' : 'Light');
-        }
-      });
-    }
     document.querySelectorAll('[data-os-theme]').forEach((btn) => {
       btn.classList.toggle('on', btn.dataset.osTheme === state.themePref);
     });
     const sysSub = document.getElementById('osSysResolved');
     if (sysSub) sysSub.textContent = 'Matches OS (' + (mediaDark.matches ? 'Dark' : 'Light') + ')';
   }
+  /** As press and the menu in the header keep it. The observer below does the rest. */
   function applyTheme(pref) {
-    state.themePref = (pref === 'light' || pref === 'dark' || pref === 'system') ? pref : 'system';
-    const resolved = resolveTheme(state.themePref);
-    const d = document.documentElement;
-    d.classList.remove('light', 'dark', 'device');
-    d.classList.add(resolved);
-    d.dataset.theme = resolved;
-    d.dataset.themePref = state.themePref;
-    // Where press keeps it for the other pages.
-    try { localStorage.setItem('press-theme', state.themePref === 'system' ? 'device' : state.themePref); } catch {}
+    const theme = pref === 'light' || pref === 'dark' ? pref : 'device';
+    const { classList, dataset } = document.documentElement;
+    classList.remove('light', 'dark', 'device');
+    classList.add(theme);
+    dataset.theme = theme;
+    try { localStorage.setItem('press-theme', theme); } catch {}
+    readTheme();
+  }
+  function readTheme() {
+    const { theme } = document.documentElement.dataset;
+    state.themePref = theme === 'light' || theme === 'dark' ? theme : 'system';
     syncIframeTheme();
     updateThemeUI();
   }
-  function closeThemeMenu() {
-    if (!themeMenu) return;
-    themeMenu.classList.remove('open');
-    themeBtn?.setAttribute('aria-expanded', 'false');
-  }
-  function toggleThemeMenu() {
-    if (!themeMenu) return;
-    const willOpen = !themeMenu.classList.contains('open');
-    if (willOpen) updateThemeUI();
-    themeMenu.classList.toggle('open', willOpen);
-    themeBtn?.setAttribute('aria-expanded', String(willOpen));
-  }
-  function showThemeMenu() {
-    themeBtn.setAttribute('aria-haspopup', 'menu');
-    themeBtn.setAttribute('aria-expanded', 'false');
-    themeBtn.parentElement.appendChild(themeMenu);
-  }
-  if (themeBtn) {
-    themeMenu = document.createElement('div');
-    themeMenu.className = 'mac-theme-menu';
-    themeMenu.setAttribute('role', 'menu');
-    themeMenu.setAttribute('aria-label', 'Appearance mode');
-    themeMenu.innerHTML = [
-      ['light', 'Light', ICONS.sunSm, ''],
-      ['dark', 'Dark', ICONS.moonSm, ''],
-      ['system', 'System', ICONS.monitorSm, 'Auto'],
-    ].map(([id, label, ico, sub]) => `
-      <button type="button" class="mac-theme-opt" role="menuitemradio" aria-checked="false" data-theme-pick="${id}">
-        <span class="mac-theme-opt-ico">${ico}</span>
-        <span>${label}</span>
-        ${sub ? '<span class="mac-theme-opt-sub">' + sub + '</span>' : ''}
-        <span class="mac-theme-check">${ICONS.checkSm}</span>
-      </button>
-    `).join('');
-    showThemeMenu();
-    // Before the listener of press, which goes on to the next theme with each click.
-    themeBtn.addEventListener('click', (e) => {
-      if (!isHome()) return;
-      e.stopImmediatePropagation();
-      toggleThemeMenu();
-    }, true);
-    themeMenu.addEventListener('click', (e) => {
-      const pick = e.target.closest('[data-theme-pick]');
-      if (!pick) return;
-      applyTheme(pick.dataset.themePick);
-      closeThemeMenu();
-    });
-    document.addEventListener('click', (e) => {
-      if (!themeMenu.contains(e.target) && e.target !== themeBtn && !themeBtn.contains(e.target)) {
-        closeThemeMenu();
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && themeMenu.classList.contains('open')) closeThemeMenu();
-    });
-  }
+  new MutationObserver(readTheme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
   mediaDark.addEventListener('change', () => {
-    if (!isHome()) return;
-    if (state.themePref === 'system') applyTheme('system');
-    else updateThemeUI();
+    if (isHome()) readTheme();
   });
 
   // ---------------- Spotlight-Style Centered Search ----------------
@@ -262,7 +188,7 @@
     { id: 'win-settings', title: 'System Settings', sub: 'Appearance, Desktop & Dock, Rain, Shell, Accessibility & Shortcuts', badge: 'Window', mark: 'settings', run: () => openWindow('settings') },
     { id: 'win-packages', title: 'Packages Directory', sub: 'Compare all 8 BrishStack packages & verified stats', badge: 'Window', mark: 'packages', run: () => openWindow('packages') },
     { id: 'act-wave', title: 'Rain Wave', sub: 'Sweep a wave of rain across BRISHSTACK', badge: 'Action', mark: 'wave', run: () => waveAcross(820, 15) },
-    { id: 'act-theme', title: 'Toggle Light / Dark', sub: 'Switch desktop appearance mode', badge: 'Action', icon: 'sun', bg: 'linear-gradient(145deg,#64748b,#0f172a)', run: () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark') },
+    { id: 'act-theme', title: 'Toggle Light / Dark', sub: 'Switch desktop appearance mode', badge: 'Action', icon: 'sun', bg: 'linear-gradient(145deg,#64748b,#0f172a)', run: () => applyTheme(resolveTheme(state.themePref) === 'dark' ? 'light' : 'dark') },
     { id: 'doc-start', title: 'Start Guide', sub: 'Start with a small app using BrishStack', badge: 'Guide', mark: 'start', href: __DOCS + '/start/' },
     { id: 'doc-cli', title: 'One CLI for the ecosystem', sub: 'brishstack & bstack interactive wizard, dev hub, doctor', badge: 'Guide', mark: 'cli', href: __DOCS + '/cli/' },
     { id: 'doc-learn', title: 'Learn · Build an order desk', sub: '7-step course across classes, signals, components, icons', badge: 'Guide', mark: 'brish', href: __DOCS + '/learn/' },
@@ -376,7 +302,14 @@
     loadBangla();
     syncIframeTheme();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  document.querySelector('[data-search-button]')?.addEventListener('click', () => isHome() && openSearch());
+  // Here and not at the window, where press listens: its search would load, find nothing typed and empty our list.
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest?.('[data-search-button]');
+    if (!button || !isHome()) return;
+    e.stopPropagation();
+    button.focus(); // not every browser does, and the focus comes back to it
+    openSearch();
+  });
 
   // ---------------- Real rain.js physics drivers ----------------
   function pourAt(fracX, fracY = 0.24, holdMs = 200) {
@@ -512,12 +445,16 @@
       slot.dataset.tip = String(i === dockHoveredIdx);
     }
   }
-  function stepDockSpring() {
+  let dockAt = 0;
+  function stepDockSpring(now) {
+    // By time, not by frame: a slow computer shows fewer steps and is not later. 0.24 of the way in 1/60 s.
+    const step = 1 - 0.76 ** (dockAt ? (now - dockAt) * 0.06 : 1);
+    dockAt = now;
     let moving = false;
     for (let i = 0; i < slots.length; i++) {
       const diff = dockTgt[i] - dockCur[i];
       if (Math.abs(diff) > 0.06) {
-        dockCur[i] += diff * 0.24;
+        dockCur[i] += diff * step;
         moving = true;
       } else {
         dockCur[i] = dockTgt[i];
@@ -525,11 +462,11 @@
     }
     paintDockSizes();
     if (moving) dockRaf = requestAnimationFrame(stepDockSpring);
-    else dockRaf = 0;
+    else dockRaf = dockAt = 0;
   }
   function ensureDockLoop(sync = false) {
     if (sync) {
-      if (dockRaf) { cancelAnimationFrame(dockRaf); dockRaf = 0; }
+      if (dockRaf) { cancelAnimationFrame(dockRaf); dockRaf = dockAt = 0; }
       for (let i = 0; i < slots.length; i++) dockCur[i] = dockTgt[i];
       paintDockSizes();
       return;
@@ -2174,7 +2111,7 @@
 
   function renderWinContent(id, body) {
     if (id === 'playground') {
-      const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      const theme = resolveTheme(state.themePref);
       const mods = [
         ['@brishstack/js', 'Signals & JSX'],
         ['@brishstack/ui', '84 components'],
@@ -2719,11 +2656,6 @@
     }
   });
 
-  function readTheme() {
-    let saved = null;
-    try { saved = localStorage.getItem('press-theme'); } catch {}
-    applyTheme(saved);
-  }
   readTheme();
 
   // ---------------- Going to another page and coming back, without a reload ----------------
@@ -2746,18 +2678,6 @@
     if (!isHome()) return;
     setStorm(false);
     hideCard();
-    closeThemeMenu();
-    themeMenu?.remove();
-    if (themeBtn) {
-      themeBtn.innerHTML = pressIcons;
-      for (const name of ['aria-label', 'aria-haspopup', 'aria-expanded']) themeBtn.removeAttribute(name);
-    }
-    // The button of press goes on from here.
-    const { classList, dataset } = document.documentElement;
-    const theme = state.themePref === 'system' ? 'device' : state.themePref;
-    classList.remove('light', 'dark', 'device');
-    classList.add(theme);
-    dataset.theme = theme;
     freshSearch();
     searchDlg = undefined;
     stage.remove();
@@ -2774,8 +2694,6 @@
       if (from.matches('.mac-tip')) mine[i].textContent = from.textContent;
     });
     fresh.replaceWith(stage);
-    if (themeBtn) showThemeMenu();
-    readTheme();
     freshSearch();
     bindSearch();
     bangla?.everything();
@@ -2797,7 +2715,7 @@
       w.el.classList.remove('sb-open');
       applyRect(w, { x: nx, y: ny, w: nw, h: nh });
     },
-    openSearch, applyTheme, toggleThemeMenu, closeThemeMenu, applyDockMag, resetDockMag, setStorm, waveAcross, fillSweep,
+    openSearch, applyTheme, applyDockMag, resetDockMag, setStorm, waveAcross, fillSweep,
     ensureCatalog, setVisitorUser,
     execBsh: (cmd) => { ensureWindowRendered('cli'); return bshExecFn?.(cmd); },
     setGenieFrame: (id, p) => {

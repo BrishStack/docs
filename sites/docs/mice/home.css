@@ -25,7 +25,7 @@
 }
 /* Light and dark are in the settings of the dock too. */
 @media (width < 25rem) {
-  body:has(.front-docs-minimal) .tools [data-theme-button] { display: none !important; }
+  body:has(.front-docs-minimal) .tools .theme { display: none !important; }
   body:has(.front-docs-minimal) .press-bar > .side summary { inset-inline-end: 5.65rem; padding: 0 .5rem; }
 }
 /* High and narrow: the packages get rows with names that can be read and tapped. */
