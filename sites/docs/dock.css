@@ -1617,3 +1617,10 @@
     border-top: 1px solid light-dark(rgb(15 23 42 / .08), rgb(255 255 255 / .1));
     background: light-dark(rgb(255 255 255 / .3), rgb(255 255 255 / .03));
   }
+
+/* Letters of one width pull Bangla apart, and it has no capitals. Code and names keep them. */
+:is(.mac-theme-opt-sub, .mac-tip, .mac-title, .mac-tb-link, .w-btn, .os-profile-sub, .os-search-hit span, .os-kbd, .os-about-sub, .os-val-text, .os-label, .os-seg button, .if-count, .if-row-opts, .if-meta-sub, .pkg-row-stat, .mac-toast, .mac-card-stat, dialog.press-search .spot-badge):lang(bn) {
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}

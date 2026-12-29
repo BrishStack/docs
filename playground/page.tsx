@@ -6,7 +6,7 @@ import { Select } from '@brishstack/ui/select';
 import { Splitter } from '@brishstack/ui/splitter';
 import { createToaster, Toaster } from '@brishstack/ui/toast';
 import { render } from '@brishstack/web';
-import { examples } from './examples.js';
+import { examples, toBangla } from './examples.js';
 import { CodeField } from './field.js';
 import { keep, read } from './kept.js';
 import { fromHash, hasCode, toHash } from './link.js';
@@ -14,6 +14,12 @@ import { createRunner, type Problem, wasStuck } from './run.js';
 import './app.css';
 
 const FIRST = 'counter';
+const root = document.documentElement;
+const [language, setLanguage] = signal(root.lang);
+const t = (english: string, bangla: string) => (language() === 'bn' ? bangla : english);
+/** An example in the language of the page. */
+const nameOf = (key: string) => examples[key] && t(examples[key].name, toBangla(examples[key].name));
+const codeOf = (key: string) => examples[key] && t(examples[key].code, toBangla(examples[key].code));
 const toaster = createToaster();
 const linked = hasCode(location.hash);
 /** Code from a link is somebody else's, unless a guide of this site led here. A page that is loaded again keeps its referrer. */
@@ -30,7 +36,7 @@ let ownCode: string | null = null;
 /** The visitor's own code, among the examples. Without a name, the code came with a link. */
 const OWN = 'own';
 
-const [code, setCode] = signal(linked ? '' : examples[FIRST]!.code);
+const [code, setCode] = signal(linked ? '' : codeOf(FIRST)!);
 const [example, setExample] = signal(linked ? '' : FIRST);
 const [problem, setProblem] = signal<Problem | undefined>(undefined);
 const [busy, setBusy] = signal(true);
@@ -42,11 +48,27 @@ const [side, setSide] = signal('code');
 const [hasOwn, setHasOwn] = signal(false);
 
 const reasons = {
-  link: { status: 'This code came with a link. It has not run yet.', text: 'Somebody shared this code with you. Have a look at it, then run it.' },
-  stuck: { status: 'It has not run yet.', text: 'This code did not come to an end the last time, perhaps because of a loop. Have a look at it, then run it.' },
+  link: {
+    status: () => t('This code came with a link. It has not run yet.', 'কোডটা একটা লিংক থেকে এসেছে। এখনো চালানো হয়নি।'),
+    text: () => t('Somebody shared this code with you. Have a look at it, then run it.', 'কেউ আপনাকে এই কোডটা পাঠিয়েছে। আগে একবার দেখে নিন, তারপর চালান।'),
+  },
+  stuck: {
+    status: () => t('It has not run yet.', 'এখনো চালানো হয়নি।'),
+    text: () =>
+      t(
+        'This code did not come to an end the last time, perhaps because of a loop. Have a look at it, then run it.',
+        'গতবার এই কোড আর থামছিল না, হয়তো কোনো লুপে আটকে গিয়েছিল। একবার দেখে নিন, তারপর চালান।',
+      ),
+  },
+};
+/** What the playground itself says. The words of the compiler and of the code stay as they are. */
+const told = (text: string) => {
+  if (text.startsWith('The playground could not be loaded.')) return t(text, 'প্লেগ্রাউন্ড আনা গেল না। ইন্টারনেট আছে তো? কোডে কিছু একটা বদলালেই আবার চেষ্টা করবে।');
+  if (text.startsWith('Export what to show:')) return t(text, text.replace('Export what to show:', 'কী দেখাবে সেটা export করুন:').replace('Hello', 'হ্যালো'));
+  if (text === 'Something was thrown without a message') return t(text, 'কোড একটা এরর দিয়েছে, কিন্তু সঙ্গে কোনো মেসেজ নেই');
+  return text;
 };
 
-const root = document.documentElement;
 const dark = matchMedia('(prefers-color-scheme: dark)');
 /** The button at the top of the site sets it. */
 const mode = () => (root.dataset.theme === 'device' ? (dark.matches ? 'dark' : 'light') : (root.dataset.theme ?? 'light'));
@@ -82,6 +104,14 @@ function change(next: string): void {
   clearTimeout(timer);
   timer = setTimeout(run, 300);
 }
+/** Another language of the site: an example that nobody changed comes in that one. */
+function follow(): boolean {
+  if (root.lang === language()) return false;
+  const isExample = example() in examples && code() === codeOf(example());
+  setLanguage(root.lang);
+  if (isExample) put(codeOf(example())!);
+  return isExample;
+}
 function start(): void {
   setWaits('');
   if (example() === OWN) keep('unread');
@@ -90,7 +120,7 @@ function start(): void {
 function choose(key: string): void {
   clearTimeout(timer);
   setExample(key);
-  put(examples[key]?.code ?? ownCode ?? '');
+  put(codeOf(key) ?? ownCode ?? '');
   if (key === OWN && read('unread')) setWaits('link');
   else start();
 }
@@ -102,9 +132,9 @@ async function openLink(): Promise<void> {
     if (waits() === 'link' && found === read('ran')) setWaits(wasStuck ? 'stuck' : '');
     if (!waits()) run();
   } catch {
-    toaster.add({ title: 'This link has no code in it', variant: 'danger' });
+    toaster.add({ title: t('This link has no code in it', 'এই লিংকে কোনো কোড নেই'), variant: 'danger' });
     setExample(hasOwn() ? OWN : FIRST);
-    put(ownCode ?? examples[FIRST]!.code);
+    put(ownCode ?? codeOf(FIRST)!);
     setWaits(hasOwn() && read('unread') ? 'link' : wasStuck ? 'stuck' : '');
     if (!waits()) run();
   }
@@ -113,9 +143,9 @@ async function share(): Promise<void> {
   history.replaceState(null, '', await toHash(code()));
   try {
     await navigator.clipboard.writeText(location.href);
-    toaster.add({ title: 'Link copied', description: 'The code is in the link itself. Nothing is sent to us.', variant: 'success' });
+    toaster.add({ title: t('Link copied', 'লিংক কপি হয়েছে'), description: t('The code is in the link itself. Nothing is sent to us.', 'কোডটা লিংকের ভেতরেই আছে, আমাদের কাছে কিছুই আসে না।'), variant: 'success' });
   } catch {
-    toaster.add({ title: 'The link is in the address bar', description: 'This browser does not let us copy it for you.', variant: 'info' });
+    toaster.add({ title: t('The link is in the address bar', 'লিংকটা address bar-এ আছে'), description: t('This browser does not let us copy it for you.', 'এই ব্রাউজার কপি করতে দেয় না, ওখান থেকে নিয়ে নিন।'), variant: 'info' });
   }
 }
 function goTo(line: number): void {
@@ -126,7 +156,7 @@ function goTo(line: number): void {
 }
 
 function Tools(): Renderable {
-  const isChanged = () => example() in examples && examples[example()]!.code !== code();
+  const isChanged = () => example() in examples && codeOf(example()) !== code();
   let tools!: HTMLElement;
   return (
     <div
@@ -135,16 +165,16 @@ function Tools(): Renderable {
       }}
       class="flex flex-wrap items-center gap-2 border-b border-line px-4.5 py-2.5 lg:px-7"
     >
-      <h1 class="sr-only">Playground</h1>
+      <h1 class="sr-only">{t('Playground', 'প্লেগ্রাউন্ড')}</h1>
       <Select.Root value={example()} onValueChange={choose}>
-        <Select.Trigger aria-label="Example" class="w-44 max-md:flex-1">
-          <span class="flex-1 truncate">{examples[example()]?.name ?? (example() ? 'Your own code' : 'Code from a link')}</span>
+        <Select.Trigger aria-label={t('Example', 'উদাহরণ')} class="w-44 max-md:flex-1">
+          <span class="flex-1 truncate">{nameOf(example()) ?? (example() ? t('Your own code', 'আপনার নিজের কোড') : t('Code from a link', 'লিংক থেকে আসা কোড'))}</span>
         </Select.Trigger>
         <Select.Content>
           <Show when={hasOwn()}>
-            <Select.Item value={OWN}>Your own code</Select.Item>
+            <Select.Item value={OWN}>{t('Your own code', 'আপনার নিজের কোড')}</Select.Item>
           </Show>
-          <For each={Object.entries(examples)}>{([key, { name }]) => <Select.Item value={key}>{name}</Select.Item>}</For>
+          <For each={Object.keys(examples)}>{(key) => <Select.Item value={key}>{nameOf(key)}</Select.Item>}</For>
         </Select.Content>
       </Select.Root>
       <Show when={isChanged()}>
@@ -156,15 +186,15 @@ function Tools(): Renderable {
             tools.querySelector<HTMLElement>('[role=combobox]')?.focus();
           }}
         >
-          <UndoIcon /> <span class="max-sm:sr-only">Start over</span>
+          <UndoIcon /> <span class="max-sm:sr-only">{t('Start over', 'আগের মতো করুন')}</span>
         </Button>
       </Show>
-      <SegmentedControl.Root aria-label="Show" value={side()} onValueChange={setSide} class="order-last w-full md:hidden">
-        <SegmentedControl.Item value="code" class="flex-1">Code</SegmentedControl.Item>
-        <SegmentedControl.Item value="result" class="flex-1">Result</SegmentedControl.Item>
+      <SegmentedControl.Root aria-label={t('Show', 'কী দেখবেন')} value={side()} onValueChange={setSide} class="order-last w-full md:hidden">
+        <SegmentedControl.Item value="code" class="flex-1">{t('Code', 'কোড')}</SegmentedControl.Item>
+        <SegmentedControl.Item value="result" class="flex-1">{t('Result', 'ফল')}</SegmentedControl.Item>
       </SegmentedControl.Root>
       <Button onClick={share} class="md:ms-auto">
-        <ShareIcon /> <span class="max-sm:sr-only">Copy link</span>
+        <ShareIcon /> <span class="max-sm:sr-only">{t('Copy link', 'লিংক কপি করুন')}</span>
       </Button>
     </div>
   );
@@ -176,7 +206,7 @@ const HINT = 'playground-hint';
 function Status(): Renderable {
   const quiet = () => {
     const why = waits();
-    return why ? reasons[why].status : busy() ? 'Starting' : 'Runs as you type';
+    return why ? reasons[why].status() : busy() ? t('Starting', 'চালু হচ্ছে') : t('Runs as you type', 'লিখলেই চলে');
   };
   return (
     <div class="flex min-h-12.5 items-center gap-2.5 border-t border-line px-4 py-2 text-sm">
@@ -193,18 +223,18 @@ function Status(): Renderable {
           {(now) => (
             <>
               <AlertTriangleIcon class="size-4.5 shrink-0 text-danger-text" />
-              <span class="min-w-0 wrap-anywhere">{now().text}</span>
+              <span class="min-w-0 wrap-anywhere">{told(now().text)}</span>
             </>
           )}
         </Show>
       </div>
       <span id={HINT} class={`text-quiet max-sm:sr-only ${problem()?.line ? 'sr-only' : ''}`}>
-        Esc, then Tab leaves the code
+        {t('Esc, then Tab leaves the code', 'কোড থেকে বের হতে Esc, তারপর Tab')}
       </span>
       <Show when={problem()?.line}>
         {(line) => (
           <Button size="sm" onClick={() => goTo(line())}>
-            Line {line()}
+            {t('Line', 'লাইন')} {line()}
           </Button>
         )}
       </Show>
@@ -263,7 +293,7 @@ function Page(): Renderable {
           </div>
           <Status />
         </Splitter.Panel>
-        <Splitter.Handle aria-label="Width of the code" class="max-md:hidden" />
+        <Splitter.Handle aria-label={t('Width of the code', 'কোডের জায়গা কতটা চওড়া')} class="max-md:hidden" />
         <Splitter.Panel class="relative overflow-hidden max-md:group-data-[side=code]:hidden max-md:group-data-[side=result]:basis-full!">
           <div
             ref={(el: HTMLElement) => {
@@ -271,13 +301,13 @@ function Page(): Renderable {
             }}
             tabindex={-1}
             role="group"
-            aria-label="Result"
+            aria-label={t('Result', 'ফল')}
             class="absolute inset-0 outline-none"
           />
           <Show when={waits() || undefined}>
             {(why) => (
               <div class="absolute inset-0 grid place-content-center justify-items-center gap-4 bg-soft p-6 text-center">
-                <p class="max-w-xs text-sm text-quiet">{reasons[why()].text}</p>
+                <p class="max-w-xs text-sm text-quiet">{reasons[why()].text()}</p>
                 <Button
                   variant="primary"
                   onClick={() => {
@@ -286,7 +316,7 @@ function Page(): Renderable {
                     place.focus();
                   }}
                 >
-                  <PlayIcon /> Run
+                  <PlayIcon /> {t('Run', 'চালান')}
                 </Button>
               </div>
             )}
@@ -304,6 +334,7 @@ function mountPlayground(): void {
   const target = document.getElementById('playground');
   if (!target) return;
   disposePage?.();
+  follow();
   target.textContent = '';
   disposePage = render(() => <Page />, target);
 }
@@ -317,3 +348,7 @@ function disposePlayground(): void {
 const navHooks = ((globalThis as { __pressNav?: { mount?: () => void; dispose?: () => void }[] }).__pressNav ??= []);
 navHooks.push({ mount: mountPlayground, dispose: disposePlayground });
 mountPlayground();
+// In a window of the home page the language changes while this page stays.
+new MutationObserver(() => {
+  if (follow() && disposePage && !waits()) run();
+}).observe(root, { attributeFilter: ['lang'] });

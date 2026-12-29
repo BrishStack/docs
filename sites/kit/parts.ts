@@ -26,8 +26,8 @@ const say = ({ language }: View) => (en: string, bn: string) => (language === 'b
 const inDocs = ({ language }: View) => (language === 'bn' ? '/bn' : '');
 const about = (view: View, id: Site) => say(view)(sites[id][0], inBangla[id]);
 const footer = [
-  ['Learn', 'শিখুন', [['Start', 'শুরু', '/start'], ['CLI', 'CLI', '/cli'], ['The course', 'ধাপে ধাপে', '/learn'], ['Playground', 'প্লেগ্রাউন্ড', '/playground'], ['Examples', 'উদাহরণ', '/examples'], ['Which package', 'কোন প্যাকেজ', '/packages']]],
-  ['Project', 'প্রজেক্ট', [['Status', 'এখন কোথায়', '/project#status'], ['Versions', 'সংস্করণ', '/project#versions'], ['Browsers', 'ব্রাউজার', '/project#browsers'], ['Benchmarks', 'গতির মাপ', '/project#benchmarks'], ['Security', 'নিরাপত্তা', '/project#security']]],
+  ['Learn', 'শিখুন', [['Start', 'শুরু', '/start'], ['CLI', 'CLI', '/cli'], ['The course', 'ধাপে ধাপে', '/learn'], ['Playground', 'প্লেগ্রাউন্ড', '/playground'], ['Examples', 'উদাহরণ', '/examples'], ['Which package', 'কোন প্যাকেজটা নেবেন', '/packages']]],
+  ['Project', 'প্রজেক্ট', [['Status', 'এখন কী অবস্থা', '/project#status', '#এখন-কী-অবস্থা'], ['Versions', 'ভার্সন', '/project#versions', '#ভার্সন'], ['Browsers', 'ব্রাউজার', '/project#browsers', '#ব্রাউজার'], ['Benchmarks', 'বেঞ্চমার্ক', '/project#benchmarks', '#বেঞ্চমার্ক'], ['Security', 'সিকিউরিটি', '/project#security', '#সিকিউরিটি']]],
 ] as const;
 
 /** Links to the other sites, also where a guide names a file on GitHub that is a page of ours. */
@@ -63,12 +63,12 @@ export const parts = (own: Site) => {
     const t = say(view);
     return html`<header class="contents"><p class="press-notice">${view.notice}</p><div class="top">
       <div class="top-in">
-        <nav class="flex items-center gap-1" aria-label=${t('BrishStack sites', 'BrishStack-এর সাইট')}><a class="brand" href=${view.home} aria-label=${`BrishStack ${own}, ${t('home', 'প্রথম পেজ')}`}>${raw(mark(own, 32))}${raw(word(own, 15))}</a>
+        <nav class="flex items-center gap-1" aria-label=${t('BrishStack sites', 'BrishStack-এর সাইট')}><a class="brand" href=${view.home} aria-label=${`BrishStack ${own}, ${t('home', 'হোম')}`}>${raw(mark(own, 32))}${raw(word(own, 15))}</a>
         <details class="menu family">
           <summary><span class="sr-only">${t('All BrishStack sites', 'BrishStack-এর সব সাইট')}</span>${icon(chevronDown)}</summary>
           <ul>${names.map(
             (id) => html`<li><a href=${id === 'docs' ? `${hub}${inDocs(view)}/` : address(id)} aria-current=${id === own ? 'true' : undefined}>${raw(mark(id, 36))}<span><b>${id}</b><small>${about(view, id)}</small></span></a></li>`,
-          )}<li class="family-cli"><a href=${`${hub}${inDocs(view)}/cli/`}>${raw(mark('cli', 36))}<span><b>cli</b><small>${t('Create, run & check everything (brishstack · bstack)', 'সব শুরু করুন, চালান ও যাচাই করুন (brishstack · bstack)')}</small></span></a></li></ul>
+          )}<li class="family-cli"><a href=${`${hub}${inDocs(view)}/cli/`}>${raw(mark('cli', 36))}<span><b>cli</b><small>${t('Create, run & check everything (brishstack · bstack)', 'খুলুন, চালান, যাচাই করুন (brishstack · bstack)')}</small></span></a></li></ul>
         </details></nav>
         <nav aria-label=${view.texts.main} class="top-nav">${view.nav.map((link) => html`<a class="nav" href=${link.href} aria-current=${link.current}>${link.text}</a>`)}</nav>
         <div class="tools">${SearchButton(view)}${Languages(view)}${ThemeButton(view)}<a class="github" href=${`https://github.com/BrishStack/${own}`} aria-label="GitHub">${icon(brandGithub, 'fill')}</a></div>
@@ -79,15 +79,15 @@ export const parts = (own: Site) => {
     const t = say(view);
     return html`<footer class="foot">
     <div class="foot-in">
-      <div class="foot-own"><p class="foot-logo">${raw(brish(56))}${raw(word('brishstack', 21))}</p><p>${t('MIT licensed. Made with ', 'MIT লাইসেন্স। বানানো হয়েছে ')}<a href=${address('press')}>press</a>${t('.', ' দিয়ে।')}</p><p>${t('No cookies, no trackers. Your choice of light or dark stays in this browser.', 'কোনো কুকি নেই, কোনো ট্র্যাকার নেই। আলো বা অন্ধকার, যা বেছে নেন তা এই ব্রাউজারেই থাকে।')}</p></div>
-      ${footer.map(([name, bangla, links]) => html`<nav aria-label=${t(name, bangla)}><h2>${t(name, bangla)}</h2><ul>${links.map(([text, bangla, to]) => html`<li><a href=${hub + inDocs(view) + to}>${t(text, bangla)}</a></li>`)}</ul></nav>`)}
+      <div class="foot-own"><p class="foot-logo">${raw(brish(56))}${raw(word('brishstack', 21))}</p><p>${t('MIT licensed. Made with ', 'MIT লাইসেন্স। সাইটটা বানানো ')}<a href=${address('press')}>press</a>${t('.', ' দিয়ে।')}</p><p>${t('No cookies, no trackers. Your choice of light or dark stays in this browser.', 'কুকি নেই, ট্র্যাকারও নেই। লাইট না ডার্ক বেছেছেন, সেটাও শুধু আপনার ব্রাউজারেই থাকে।')}</p></div>
+      ${footer.map(([name, bangla, links]) => html`<nav aria-label=${t(name, bangla)}><h2>${t(name, bangla)}</h2><ul>${links.map(([text, bangla, to, section]) => html`<li><a href=${hub + inDocs(view) + (section ? to.replace(/#.*/, (own) => t(own, section)) : to)}>${t(text, bangla)}</a></li>`)}</ul></nav>`)}
     </div>
     <div class="rain" data-rain=${rain}>
       <canvas aria-hidden="true"></canvas>
       <div class="dry" aria-hidden="true">${raw(word('brishstack', 190, 'var(--color-line)'))}</div>
       <nav aria-label=${t('Packages', 'প্যাকেজ')}><ul class="clouds">${clouds.map((id, i) => html`<li style=${`--at:${i};--glow:${colours[id][1]}`}><a href=${id === 'cli' ? `${hub}${inDocs(view)}/cli/` : address(id)} data-cloud=${id}>${raw(mark(id, 64))}<span>${id}</span></a></li>`)}</ul></nav>
       <div class="rain-end"><div class="pour">
-        <p>${t('Hold to pour', 'ঢালতে চেপে ধরুন')}</p>
+        <p>${t('Hold to pour', 'বৃষ্টি চাইলে চেপে ধরুন')}</p>
         <ul class="drops" aria-hidden="true">${[...'brishstack'].map((_, i) => html`<li style=${`--hue:${hue(i / 9)}`}></li>`)}</ul>
         <button type="button" data-rain-toggle="" hidden>${icon(pause)}${icon(play)}</button>
       </div></div>
@@ -123,23 +123,23 @@ export const parts = (own: Site) => {
       <noscript><style>.mac-dock-wrap, #macDesktop, .mac-card { display: none !important; }</style></noscript>
       <div class="front-docs-minimal mac-stage" data-soft-keep="">
         <div class="sr-only">
-          <h1>${t('BrishStack — Eight packages made for each other', 'BrishStack — একে অন্যের সঙ্গে মিলিয়ে বানানো আটটি প্যাকেজ')}</h1>
-          <p>${t('Eight MIT-licensed TypeScript packages built to work together or standalone:', 'MIT লাইসেন্সের আটটি TypeScript প্যাকেজ, একসঙ্গে বা আলাদাভাবে ব্যবহারের জন্য:')} @brishstack/js, @brishstack/css, @brishstack/primitives, @brishstack/icons, @brishstack/ui, @brishstack/router, @brishstack/press, ${t('and ', '')}@brishstack/cli.</p>
+          <h1>${t('BrishStack — Eight packages made for each other', 'BrishStack — আটটা প্যাকেজ, একটার সঙ্গে আরেকটা মিলিয়ে বানানো')}</h1>
+          <p>${t('Eight MIT-licensed TypeScript packages built to work together or standalone:', 'আটটা TypeScript প্যাকেজ, লাইসেন্স MIT। সব একসঙ্গে নিন, বা যেটা লাগে সেটা:')} @brishstack/js, @brishstack/css, @brishstack/primitives, @brishstack/icons, @brishstack/ui, @brishstack/router, @brishstack/press, ${t('and ', '')}@brishstack/cli.</p>
           <nav aria-label=${t('Ecosystem summary', 'এক নজরে')}>
             <ul>
-              <li><a href=${`${to}/start/`}>${t('Start with a small app', 'একটি ছোট অ্যাপ দিয়ে শুরু করুন')}</a></li>
+              <li><a href=${`${to}/start/`}>${t('Start with a small app', 'ছোট একটা অ্যাপ দিয়ে শুরু করুন')}</a></li>
               <li><a href=${`${to}/learn/`}>${t('Learn BrishStack', 'BrishStack শিখুন')}</a></li>
               <li><a href=${`${to}/playground/`}>${t('Playground', 'প্লেগ্রাউন্ড')}</a></li>
               <li><a href=${`${to}/examples/`}>${t('Examples', 'উদাহরণ')}</a></li>
-              <li><a href=${`${to}/cli/`}>${t('One CLI for the ecosystem', 'সবকিছুর জন্য একটি CLI')}</a></li>
+              <li><a href=${`${to}/cli/`}>${t('One CLI for the ecosystem', 'এক CLI-তেই সব')}</a></li>
               ${names.filter((n) => n !== 'docs').map((n) => html`<li><a href=${address(n)}>@brishstack/${n} — ${about(view, n)}</a></li>`)}
-              <li><a href=${`${to}/cli/`}>@brishstack/cli — ${t('Interactive wizard, live dev hub, doctor, and lockstep upgrades.', 'প্রশ্ন করে প্রজেক্ট সাজায়, চালায়, যাচাই করে আর একসঙ্গে হালনাগাদ করে।')}</a></li>
+              <li><a href=${`${to}/cli/`}>@brishstack/cli — ${t('Interactive wizard, live dev hub, doctor, and lockstep upgrades.', 'প্রজেক্ট খোলা, চালানো, যাচাই আর আপডেট, সব এক কমান্ডে।')}</a></li>
             </ul>
           </nav>
         </div>
-        <div id="macDesktop" lang="en" role="region" aria-label="BrishStack desktop windows" data-dock-config=${dockConfig}></div>
+        <div id="macDesktop" lang=${view.language} role="region" aria-label=${t('BrishStack desktop windows', 'BrishStack-এর উইন্ডো')} data-dock-config=${dockConfig}></div>
         <div class="mac-dock-hotzone" id="macDockHotzone" aria-hidden="true"></div>
-        <nav class="mac-dock-wrap" aria-label="BrishStack Dock">
+        <nav class="mac-dock-wrap" aria-label=${t('BrishStack Dock', 'BrishStack-এর ডক')}>
           <div class="mac-dock" id="macDock">
             ${dockApps.map(([id, label, tip, cls]) => html`<div class="mac-dock-slot" data-app=${id}>
               <button type="button" class=${`mac-app ${cls}`} data-dock-app=${id} aria-label=${label}>${raw(appMark(id))}</button>
@@ -161,7 +161,7 @@ export const parts = (own: Site) => {
             </div>
           </div>
         </nav>
-        <div class="mac-card" id="macCard" lang="en" role="tooltip" aria-hidden="true">
+        <div class="mac-card" id="macCard" lang=${view.language} role="tooltip" aria-hidden="true">
           <div class="mac-card-head">
             <span class="mac-card-dot" id="mcDot"></span>
             <span class="mac-card-name" id="mcName"></span>
@@ -169,7 +169,7 @@ export const parts = (own: Site) => {
           </div>
           <p class="mac-card-desc" id="mcDesc"></p>
         </div>
-        <div class="mac-toast" id="macToast" lang="en" role="status"></div>
+        <div class="mac-toast" id="macToast" lang=${view.language} role="status"></div>
       </div>
       <script type="module" src="/assets/dock.js"></script>
       <script type="module" src="/assets/mice/scene.js"></script>`;

@@ -93,6 +93,16 @@
   let stormTimer = null;
   let toastTimer = null;
 
+  // The words in Bangla come only for those who read them, now or after a change of the language.
+  let bangla = null;
+  const inBangla = () => document.documentElement.lang === 'bn';
+  async function loadBangla() {
+    if (inBangla() && !bangla) bangla = await import('/assets/dock-bn.js').catch(() => null);
+  }
+  loadBangla();
+  /** A search finds the English words, and in Bangla those of Bangla too. */
+  const has = (query, ...texts) => texts.some((text) => text.toLowerCase().includes(query) || (inBangla() && bangla?.say(text)?.toLowerCase().includes(query)));
+
   const desktop = document.getElementById('macDesktop');
   const dockWrap = document.querySelector('.mac-dock-wrap');
   const dockHotzone = document.getElementById('macDockHotzone');
@@ -132,6 +142,8 @@
     const frame = document.getElementById('pgFrame');
     if (frame?.contentWindow) {
       frame.contentWindow.postMessage({ type: 'theme', theme: resolveTheme(state.themePref) }, '*');
+      // It is a page of our own, and changes its words by itself.
+      if (frame.contentDocument?.documentElement) frame.contentDocument.documentElement.lang = document.documentElement.lang;
     }
   }
   function updateThemeUI() {
@@ -269,7 +281,7 @@
     const q = query.trim().toLowerCase();
     spotMatches = q
       ? SPOTLIGHT_ITEMS.filter((it) =>
-          it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.badge.toLowerCase().includes(q)
+          has(q, it.title, it.sub, it.badge)
         )
       : SPOTLIGHT_ITEMS.slice(0, 7);
     spotIdx = 0;
@@ -301,7 +313,7 @@
     if (!item || !searchDlg) return;
     searchDlg.close();
     if (item.run) item.run();
-    else if (item.href) window.location.href = item.href;
+    else if (item.href) window.location.href = inBangla() ? item.href.replace(__DOCS + '/', __DOCS + '/bn/') : item.href;
   }
   function openSearch() {
     if (!searchDlg) return;
@@ -340,7 +352,11 @@
   }
   bindSearch();
   // Another language comes without a reload, and with a box of its own.
-  new MutationObserver(bindSearch).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  new MutationObserver(() => {
+    bindSearch();
+    loadBangla();
+    syncIframeTheme();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   document.querySelector('[data-search-button]')?.addEventListener('click', openSearch);
 
   // ---------------- Real rain.js physics drivers ----------------
@@ -676,7 +692,7 @@
     const q = state.settingsQuery.trim().toLowerCase();
     if (q) {
       const hits = SETTINGS_SEARCH_INDEX.filter((it) =>
-        it.title.toLowerCase().includes(q) || it.kw.includes(q) || it.tab.includes(q)
+        has(q, it.title, it.kw, it.tab)
       );
       if (!hits.length) {
         navList.innerHTML = '<div style="padding:.6rem .5rem;font-size:.73rem;color:var(--color-quiet)">No matching settings</div>';
@@ -1304,7 +1320,7 @@
         const filtered = cat.icons.filter((it) => {
           if (state.ifCat !== 'All' && it.cat !== state.ifCat) return false;
           if (!q) return true;
-          return it.name.includes(q) || it.cat.toLowerCase().includes(q) || toPascal(it.name).toLowerCase().includes(q);
+          return has(q, it.name, it.cat, toPascal(it.name));
         });
         body.querySelector('#ifCount').textContent = `${filtered.length} icon${filtered.length === 1 ? '' : 's'}`;
         const grid = body.querySelector('#ifGrid');
@@ -1402,7 +1418,7 @@
   }
 
   function renderTerminal(body) {
-    body.innerHTML = '<div class="bsh-screen" id="bshScreen" tabindex="0"><div id="bshScroll"></div><div class="bsh-prompt-row" id="bshPromptRow"><span class="bsh-ps1" id="bshPs1"></span><input type="text" class="bsh-input" id="bshInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="bsh command input"></div></div>';
+    body.innerHTML = '<div class="bsh-screen" id="bshScreen" lang="en" tabindex="0"><div id="bshScroll"></div><div class="bsh-prompt-row" id="bshPromptRow"><span class="bsh-ps1" id="bshPs1"></span><input type="text" class="bsh-input" id="bshInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="bsh command input"></div></div>';
     const screen = body.querySelector('#bshScreen');
     const scroll = body.querySelector('#bshScroll');
     const ps1El = body.querySelector('#bshPs1');
@@ -2106,7 +2122,7 @@
     const list = PACKAGES_LIST.filter((p) => {
       if (state.pkgCat !== 'all' && PKG_GROUP[p.id] !== state.pkgCat) return false;
       if (!q) return true;
-      return p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.stat.toLowerCase().includes(q);
+      return has(q, p.name, p.desc, p.stat);
     });
     const pm = PMS[state.pm];
     const installCmd = (p) => pm === 'npm' ? 'npm i ' + p.name : pm + ' add ' + p.name;

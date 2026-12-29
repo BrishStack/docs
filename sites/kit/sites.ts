@@ -11,14 +11,14 @@ export const sites = {
 } as const;
 /** The same lines in Bangla. Only the docs have pages in it. */
 export const inBangla: Record<keyof typeof sites, string> = {
-  docs: 'এখান থেকে শুরু, এখানেই সব খুঁজুন',
-  js: 'যা বদলেছে, শুধু সেটুকুই বদলান',
-  css: 'চেনা ক্লাস, শুরু থেকেই নিরাপদ',
-  primitives: 'আপনার ডিজাইনের জন্য তৈরি আচরণ',
-  icons: '৩০৪টি আইকন, প্রতিটি দুইভাবে আঁকা',
-  ui: '৮৪টি তৈরি কম্পোনেন্ট',
-  router: 'এমন লিংক, যা ভুল হতে পারে না',
-  press: 'Markdown থেকে এমন একটি সাইট',
+  docs: 'শুরু এখানে, খোঁজও এখানেই',
+  js: 'যেটুকু বদলায়, শুধু সেটুকুই আঁকে',
+  css: 'চেনা ক্লাস, ভাঙার ভয় কম',
+  primitives: 'ডিজাইন আপনার, behaviour রেডি',
+  icons: '৩০৪টা আইকন, দাগে আর ভরাটে',
+  ui: '৮৪টা রেডিমেড component',
+  router: 'ভুল লিংক দেওয়াই যায় না',
+  press: 'Markdown থেকে এরকম সাইট',
 };
 export type Site = keyof typeof sites;
 export const names = Object.keys(sites) as Site[];

@@ -93,3 +93,25 @@ export default () => (
 `,
   },
 };
+
+/** The names and the texts of the examples in Bangla. What is a word of the code stays. */
+const BANGLA: [english: string, bangla: string][] = [
+  ['Counter', 'কাউন্টার'],
+  ['Pour a cup', 'এক কাপ ঢালুন'],
+  ['To-do list', 'কাজের লিস্ট'],
+  ['Warm the pot', 'কেতলি গরম করা'],
+  ['Weigh the leaves', 'চা পাতা মাপা'],
+  ['New task', 'নতুন কাজ'],
+  ['>Add<', '>যোগ করুন<'],
+  ['Messages', 'মেসেজ'],
+  ['Order sent', 'অর্ডার পাঠানো হয়েছে'],
+  ['It arrives on Tuesday.', 'মঙ্গলবার পৌঁছে যাবে।'],
+  ['Send the order', 'অর্ডার পাঠান'],
+  ['Only css', 'শুধু css'],
+  ['First flush', 'বছরের প্রথম পাতা'],
+  [
+    'Picked in March, light and a little flowery. Two minutes in water that no longer boils.',
+    'মার্চে তোলা, হালকা স্বাদ, একটু ফুলের গন্ধ। পানি ফুটে ওঠার পর একটু জুড়োতে দিন, তারপর দুই মিনিট।',
+  ],
+];
+export const toBangla = (text: string) => BANGLA.reduce((all, [english, bangla]) => all.replaceAll(english, bangla), text);

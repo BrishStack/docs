@@ -1,6 +1,6 @@
-# একটি ছোট অ্যাপ দিয়ে শুরু করুন
+# ছোট একটা অ্যাপ দিয়ে শুরু করুন
 
-চায়ের একটি তালিকা, যাতে নতুন নাম যোগ করা যায়। বানানো হয়েছে `@brishstack/js` আর `@brishstack/css` দিয়ে। সময় লাগবে মিনিট পাঁচেক। শেষে যা পাবেন, তা এই সাইটের রঙে এমন দেখায়:
+চলুন একটা চায়ের লিস্ট বানাই, যেখানে নতুন চা যোগ করা যায়। লাগবে `@brishstack/js` আর `@brishstack/css`, সময় মিনিট পাঁচেক। শেষে জিনিসটা এমন দাঁড়াবে (রংগুলো এই সাইটের):
 
 ```tsx src/app.tsx live height=300
 import { For, signal } from '@brishstack/js';
@@ -18,7 +18,7 @@ export default function App() {
 
   return (
     <section class="card w-full max-w-sm p-5">
-      <h2 class="text-lg font-semibold">{teas().length.toLocaleString('bn')}টি চা</h2>
+      <h2 class="text-lg font-semibold">{teas().length}টা চা</h2>
       <ul class="my-3">
         <For each={teas()}>{(tea) => <li>{tea}</li>}</For>
       </ul>
@@ -33,12 +33,12 @@ export default function App() {
 }
 ```
 
-## প্যাকেজগুলো নিন
+## প্যাকেজগুলো আনুন
 
-প্রকাশের পর শুরু করার সবচেয়ে সহজ পথ হবে [BrishStack CLI](cli.md)। `npm create brishstack` লিখলে সেটি আপনাকে কয়েকটি প্রশ্ন করবে, আর উত্তর অনুযায়ী প্রজেক্ট সাজিয়ে দেবে।
+রিলিজের পর কাজটা একদম সহজ: `npm create brishstack` চালাবেন, [CLI](cli.md) জিজ্ঞেস করবে কোন template, কোন থিম আর কোন প্যাকেজ চান, তারপর প্রজেক্ট রেডি করে সরাসরি `brishstack dev`-এ নিয়ে যাবে।
 
 > [!NOTE]
-> প্যাকেজগুলো এখনো npm-এ নেই। তাই যে দুটি দরকার, সেগুলো নিজে বিল্ড করতে হবে। Node 22.12 বা তার পরের সংস্করণ লাগবে। প্রথম প্রকাশের পর এই অংশের বদলে একটি `npm install` লিখলেই চলবে।
+> প্যাকেজগুলো এখনো npm-এ আসেনি। তাই আপাতত যে দুটো লাগবে, নিজে build করে নিতে হবে। Node 22.12 বা তার নতুন ভার্সন লাগবে। প্রথম রিলিজের পর এই পুরো অংশের বদলে একটা `npm install`-ই যথেষ্ট।
 
 ```sh
 git clone https://github.com/BrishStack/js.git
@@ -47,7 +47,7 @@ git clone https://github.com/BrishStack/css.git
 (cd css && npm ci && npm run build)
 ```
 
-এবার এগুলোর পাশে অ্যাপের জন্য একটি ফোল্ডার বানান:
+এবার পাশে অ্যাপের জন্য একটা ফোল্ডার খুলুন:
 
 ```sh
 mkdir tea && cd tea
@@ -56,9 +56,9 @@ npm install ../js/packages/signals ../js/packages/core ../js/packages/web ../css
 npm install --save-dev ../js/packages/compiler vite
 ```
 
-## অ্যাপটি লিখুন
+## অ্যাপটা লিখুন
 
-ওপরের কোডটিই অ্যাপ। সেটি `src/app.tsx` ফাইলে রাখুন। অ্যাপ চালু করতে আরও তিনটি ছোট ফাইল লাগবে:
+ওপরের কোডটাই পুরো অ্যাপ। ওটা `src/app.tsx`-এ রাখুন। চালু করার জন্য আরও তিনটা ছোট ফাইল লাগবে:
 
 ```ts vite.config.ts
 import brishstack from '@brishstack/compiler/vite';
@@ -80,7 +80,7 @@ render(() => <App />, document.querySelector('main')!);
 @import "@brishstack/css";
 ```
 
-আর পেজটি, `index.html`:
+আর পেজটা, মানে `index.html`:
 
 ```html index.html
 <!doctype html>
@@ -97,20 +97,18 @@ render(() => <App />, document.querySelector('main')!);
 </html>
 ```
 
-## চালিয়ে দেখুন
+## এবার চালান
 
 ```sh
 npx vite
 ```
 
-যে ঠিকানাটি দেখাবে, সেটি ব্রাউজারে খুলুন। `npx vite build` লিখলে তৈরি অ্যাপটি `dist` ফোল্ডারে জমা হবে।
+টার্মিনালে যে ঠিকানাটা আসবে, সেটা ব্রাউজারে খুলুন। কাজ শেষ হলে `npx vite build` দিন, পুরো অ্যাপ `dist` ফোল্ডারে চলে আসবে।
 
-## এরপর কী
+## তারপর?
 
-নিচের পেজগুলো আপাতত ইংরেজিতে।
-
-- [ধাপে ধাপে শেখা](learn/index.md): এমন একটি পেজ থেকে পুরো একটি অ্যাপ, একবারে একটি করে প্যাকেজ।
-- [React বা Vue থেকে এলে](from-react.md): যা আপনি আগে থেকেই জানেন, আর যে একটি জায়গায় পার্থক্য।
-- [সিগন্যাল ও কম্পোনেন্ট](https://js.brishstack.com/docs): `signal`, `For` আর ব্র্যাকেটগুলো কী করে।
-- [ক্লাস দিয়ে সাজানো](https://css.brishstack.com/docs): রং, নিজের মান আর আরও ক্লাস।
-- [কোন প্যাকেজ](packages.md) কী করে, যখন জানেন আপনার কী দরকার।
+- [ধাপে ধাপে শিখুন](learn/index.md): এরকম একটা পেজ থেকেই পুরো অ্যাপ বানাবেন, একেক ধাপে একেকটা প্যাকেজ।
+- [React বা Vue জানেন?](from-react.md) তাহলে বেশির ভাগই চেনা লাগবে। আলাদা শুধু একটা জায়গায়।
+- [Signal আর component](https://js.brishstack.com/docs): `signal`, `For` আর `{}`-এর ভেতরে আসলে কী হয়।
+- [ক্লাস দিয়ে সাজানো](https://css.brishstack.com/docs): রং, নিজের মাপ, আর বাকি সব ক্লাস।
+- [কোন প্যাকেজ কী কাজের](packages.md), যখন জানেন ঠিক কী দরকার।

@@ -1,6 +1,6 @@
 // Generates Dock homepage runtime assets into sites/docs/dist:
 //   - assets/dock.css
-//   - assets/dock.js
+//   - assets/dock.js, and assets/dock-bn.js with its words in Bangla
 //   - assets/icons-catalog.json (all 336 real stroke & fill icons from @brishstack/icons)
 //   - assets/mice/ (the cat and the mice, and the layout of the home page for phones and tablets)
 //   - playground-embed.html (iframe wrapper targeting the built /assets/playground/page-*.{css,js})
@@ -17,9 +17,10 @@ const svgFillDir = path.join(iconsRoot, 'dist/svg/fill');
 
 fs.mkdirSync(assetsDir, { recursive: true });
 
-// 1. Copy dock.css & dock.js
+// 1. Copy dock.css, dock.js & dock-bn.js
 fs.copyFileSync(path.join(here, 'dock.css'), path.join(assetsDir, 'dock.css'));
 fs.copyFileSync(path.join(here, 'dock.js'), path.join(assetsDir, 'dock.js'));
+fs.copyFileSync(path.join(here, 'dock-bn.js'), path.join(assetsDir, 'dock-bn.js'));
 
 // 2. Build icons-catalog.json (336 icons)
 const iconsJson = JSON.parse(fs.readFileSync(path.join(iconsRoot, 'icons.json'), 'utf8'));
@@ -71,7 +72,7 @@ if (fs.existsSync(playgroundDistDir)) {
 </style>
 </head>
 <body>
-<div id="playground" lang="en" dir="ltr"></div>
+<div id="playground" dir="ltr"></div>
 <script>
   window.addEventListener('message', (e) => {
     const data = e.data;

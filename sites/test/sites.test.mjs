@@ -282,7 +282,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await toEnd(page);
           await page.getByRole('button', { name: 'বৃষ্টি থামান' }).waitFor();
           await page.locator('header nav a[href="/bn/packages/"]').click();
-          await page.locator('main h1', { hasText: 'কোন প্যাকেজ নেবেন' }).waitFor();
+          await page.locator('main h1', { hasText: 'কোন প্যাকেজটা নেবেন' }).waitFor();
           await page.keyboard.press('/');
           await page.locator('.press-search input').fill('ছোট অ্যাপ');
           await page.locator('.press-search .hit[href="/bn/start/"]').first().waitFor();
@@ -293,6 +293,71 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await scene(page);
           assert.equal(await cat(page), 2);
           assert.equal(await page.locator('[data-action-slot=start] a').getAttribute('href'), '/bn/start/');
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('every guide is written in Bangla too', () => {
+          const home = join(here, 'docs/home');
+          const guides = globSync('**/*.md', { cwd: home, exclude: ['bn/**'] }).sort();
+          assert.deepEqual(globSync('**/*.md', { cwd: join(home, 'bn') }).sort(), guides);
+          // The texts in the live examples too, not only those around them.
+          const live = (file) => readFileSync(join(home, file), 'utf8').match(/^```tsx[^\n]* live[\s\S]*?^```$/gm) ?? [];
+          for (const guide of guides) for (const code of live(`bn/${guide}`)) assert.match(code, /[\u0980-\u09ff]|from=final/, guide);
+        });
+
+        test('the windows of the dock are in Bangla, and in English again after a change', async () => {
+          const page = await open('/bn/');
+          await scene(page);
+          /** Texts without a word of Bangla in them, but for names, code and the terminal. */
+          const english = () =>
+            page.evaluate(() => {
+              const found = [];
+              const see = (text) => /[A-Za-z]{3,} +[A-Za-z&]/.test(text) && !/[\u0980-\u09ff]/.test(text) && found.push(text.trim());
+              for (const root of document.querySelectorAll('.mac-win.is-open, .mac-dock, .mac-theme-menu, [data-theme-button], .press-search .hits')) {
+                for (const each of [root, ...root.querySelectorAll('*')]) {
+                  if (each.closest('#bshScreen, pre, .os-kbd')) continue;
+                  for (const name of ['aria-label', 'title', 'placeholder']) see(each.getAttribute(name) ?? '');
+                  for (const node of each.childNodes) if (node.nodeType === 3) see(node.data);
+                }
+              }
+              return found;
+            });
+          const NAMES = ['CLI Studio', 'Theme Builder'];
+          const inBangla = async (where) => assert.deepEqual((await english()).filter((text) => !NAMES.includes(text)), [], where);
+          const openApp = (id) => page.evaluate((id) => window.__macos.openWindow(id, { instant: true }), id);
+          await openApp('settings');
+          await page.locator('.mac-title', { hasText: 'সেটিংস' }).waitFor();
+          for (const tab of ['appearance', 'desktop', 'rain', 'shell', 'accessibility', 'keyboard', 'about']) {
+            await page.evaluate((tab) => document.querySelector(`[data-os-tab=${tab}]`).click(), tab);
+            await page.waitForTimeout(50);
+            await inBangla(tab);
+          }
+          assert.match(await page.locator('.os-main a', { hasText: 'শুরু' }).getAttribute('href'), /\/bn\/start\/$/);
+          await page.locator('#osSearch').fill('ডক');
+          await page.locator('.os-search-hit').first().waitFor();
+          await openApp('icons');
+          await page.locator('.if-tile').first().waitFor();
+          await openApp('packages');
+          await openApp('playground');
+          const playground = page.frameLocator('#pgFrame');
+          await playground.getByRole('button', { name: 'লিংক কপি করুন' }).waitFor();
+          await playground.getByRole('radio', { name: 'ফল' }).click();
+          await playground.frameLocator('iframe').getByRole('button', { name: 'এক কাপ ঢালুন' }).waitFor();
+          await openApp('cli');
+          await page.waitForTimeout(50);
+          await inBangla('windows');
+          await page.evaluate(() => window.__macos.openSearch());
+          await page.locator('.press-search input').fill('সাইন');
+          await page.locator('.spot-hit').first().waitFor();
+          await page.locator('.press-search input').fill('doctor');
+          await page.locator('.spot-hit').first().waitFor();
+          await inBangla('search');
+          await page.keyboard.press('Escape');
+          await page.evaluate(() => document.querySelector('header a[hreflang=en]').click());
+          await page.waitForFunction(() => document.documentElement.lang === 'en');
+          await page.locator('[data-win=settings] .mac-title', { hasText: 'System Settings' }).waitFor({ state: 'attached' });
+          await playground.getByRole('button', { name: 'Copy link' }).waitFor();
+          assert.equal(await page.evaluate(() => /[\u0980-\u09ff]/.test(document.querySelector('#macDesktop').textContent)), false);
           assert.deepEqual(page.errors, []);
         });
 

@@ -52,7 +52,7 @@ export function CodeField(props: { value: string; wrong?: number | undefined; on
     if (event.key !== 'Escape') leaving = false;
   };
   return (
-    <div class="h-full overflow-auto bg-surface font-mono text-[.8125rem]/6 max-sm:text-base/7">
+    <div lang="en" class="h-full overflow-auto bg-surface font-mono text-[.8125rem]/6 max-sm:text-base/7">
       <div class="grid min-h-full w-max min-w-full grid-cols-[auto_1fr]">
         <div aria-hidden="true" class="sticky start-0 z-1 select-none bg-surface py-4 ps-4 pe-4 text-end text-quiet tabular-nums">
           <For each={lines()}>{(line) => <div class={props.wrong === line ? 'font-bold text-danger-text' : ''}>{line}</div>}</For>
