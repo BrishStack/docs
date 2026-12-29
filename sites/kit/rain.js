@@ -72,7 +72,7 @@ function start() {
     const front = home(); const two = front && tall > wide * 0.85 && wide < 1200; const flat = front && tall < 400; const dock = flat ? 58 : 84;
     const lines = two ? [[0, 5], [5, 10]] : [[0, 10]]; const widths = lines.map(([a, b]) => letters[b - 1].x + letters[b - 1].w - letters[a].x);
     const room = wide - 2 * (!front ? clamp(wide * 0.035, 16, 64) : two ? clamp(wide * 0.15, 42, 190) : clamp(wide * 0.125, 60, 230));
-    k = Math.min(room / Math.max(...widths), front ? ((tall - dock) * (two ? 0.21 : flat ? 0.4 : 0.32)) / HIGH : Infinity); high = HIGH * k; floor = Math.round(tall - high * (flat ? 0.22 : 0.5) - dock);
+    k = Math.min(room / Math.max(...widths), front ? ((tall - dock) * (two ? 0.21 : flat ? 0.4 : 0.32)) / HIGH : Infinity); high = HIGH * k; floor = Math.round(tall - high * (flat ? 0.22 : 0.5) - dock - (front ? clamp((tall - 560) * 0.14, 0, 96) : 0)); // On a high window the word comes up a little, and home.css brings the clouds down.
     const line = two ? high * 1.2 : 0; top = Math.floor(floor - high * 1.75 - line);
     // Where each letter stands. `base` is above the floor for the upper line. The cat needs this too.
     const place = letters.map((letter, i) => { const at = lines.findIndex(([, b]) => i < b); return { x: (wide - widths[at] * k) / 2 + (letter.x - letters[lines[at][0]].x) * k, w: letter.w * k, base: at < lines.length - 1 ? -line : 0 }; });

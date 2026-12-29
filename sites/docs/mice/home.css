@@ -1,5 +1,8 @@
 /* The canvases of the cat and the mice. */
-.rain .dry { inset: auto 12.5% 5.5rem; }
+/* A high window has much empty sky. The clouds come down a little, as rain.js brings the word up. */
+.rain { --near: clamp(0rem, (100svh - 40rem) * .14, 6rem); }
+.rain .dry { inset: auto 12.5% calc(5.5rem + var(--near)); }
+.rain .clouds { margin-top: var(--near); }
 .rain canvas:is(.cat-back-canvas, .mice-canvas) { pointer-events: none; }
 .rain canvas.cat-back-canvas { z-index: -2; }
 .rain canvas.mice-canvas { z-index: 0; }
@@ -27,7 +30,7 @@
 }
 /* High and narrow: the packages get rows with names that can be read and tapped. */
 @media (width < 40rem) and (orientation: portrait) {
-  .rain .clouds { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem 0; width: 100%; margin: 0 auto; padding: .75rem .75rem 0; }
+  .rain .clouds { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem 0; width: 100%; margin: var(--near) auto 0; padding: .75rem .75rem 0; }
   .rain .clouds li { min-width: 0; translate: none; }
   .rain .clouds a { gap: .375rem; padding: .375rem 0; font-size: .8125rem; }
   .rain .clouds svg { width: clamp(2.1rem, 10vw, 2.75rem); }
