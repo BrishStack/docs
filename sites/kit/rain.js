@@ -7,6 +7,23 @@ const pen = canvas?.getContext('2d');
 /** The home page of the docs. */
 const home = () => document.querySelector('.front-docs-minimal');
 if (pen) start();
+themes();
+
+/** The menu for light, dark or device in the header. press reads the choice on the next page, and keeps it there too. */
+function themes() {
+  const menu = document.querySelector('header .theme');
+  const { classList, dataset } = document.documentElement;
+  const picks = [...menu?.querySelectorAll('[data-theme-pick]') ?? []];
+  const mark = () => picks.forEach((pick) => pick.setAttribute('aria-pressed', String(pick.dataset.themePick === dataset.theme)));
+  for (const pick of picks) pick.addEventListener('click', () => {
+    const theme = pick.dataset.themePick;
+    classList.remove('light', 'dark', 'device'); classList.add(theme); dataset.theme = theme;
+    try { localStorage.setItem('press-theme', theme); } catch {}
+    menu.open = false; menu.querySelector('summary').focus();
+  });
+  new MutationObserver(mark).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  mark();
+}
 
 function start() {
   const { row, colours } = JSON.parse(box.dataset.rain);

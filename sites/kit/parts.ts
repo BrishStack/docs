@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { scanText } from '@brishstack/css';
 import { renderIcon } from '@brishstack/icons';
-import { brandGithub, chevronDown, pause, play } from '@brishstack/icons/set';
+import { brandGithub, check, chevronDown, monitor, moon, pause, play, sun } from '@brishstack/icons/set';
 import { Layout as BaseLayout, type View } from '@brishstack/press/theme';
 import { html } from '@brishstack/web/html';
 import { ssrRaw as raw } from '@brishstack/web/server';
@@ -57,9 +59,36 @@ const withBars = (text: string) =>
       .replace(/<th[^>]*align-right[^>]*>/g, '<th>');
   });
 
+/** The editor of the tutorial is not a part of the pages, so press does not see its classes. One page names them. */
+const editorClasses = () => {
+  const found = new Set<string>();
+  for (const file of [new URL('../js/try/lesson.tsx', import.meta.url), new URL('../../playground/field.tsx', import.meta.url), new URL(import.meta.resolve('@brishstack/ui/splitter'))])
+    scanText(readFileSync(file, 'utf8'), found);
+  return [...found].filter((name) => /^(?!tut)[a-z][\w:()[\]./#%,=-]*$/.test(name)).join(' ');
+};
+
+/** A page of the tutorial stands alone, as the playground does: the way through its steps above, the text beside the code. */
+const asTutorial = (text: string, links: { href: string; text: string; current?: unknown }[]) => {
+  const steps = links.slice(1);
+  const at = steps.findIndex(({ current }) => current) + 1;
+  const editor = text.lastIndexOf('<div class="run alone"');
+  const bar = `<nav class="tut-bar" aria-label="Steps"><p><b>${at ? `Step ${at} of ${steps.length}` : `${steps.length} steps`}</b><span data-done></span></p><ol>${steps
+    .map(({ href, text }, i) => `<li><a href="${href}" title="${text}" data-step="${i + 1}"${i + 1 === at ? ' aria-current="step"' : ''}><span aria-hidden="true">${i + 1}</span><span class="sr-only">${text}</span></a></li>`)
+    .join('')}</ol></nav>`;
+  if (!at) return `<template class="${editorClasses()}"></template><div class="tut tut-start">${bar}</div>${text}`;
+  return `<div class="tut">${bar}</div><div class="tut-text" id="tut-text" role="region" aria-label="What to do" tabindex="0">${text.slice(0, editor)}</div>${text.slice(editor)}`;
+};
+
+const themes = [['light', 'Light', sun], ['dark', 'Dark', moon], ['device', 'System', monitor]] as const;
+/** Light, dark, or as the device. The script of all sites, rain.js, does what is chosen. */
+const ThemeMenu = (view: View) => html`<details class="menu theme needs-script">
+  <summary>${themes.map(([id, , of]) => html`<span class=${`theme-${id}`}>${icon(of)}<span class="sr-only">${view.texts[id]}</span></span>`)}${icon(chevronDown)}</summary>
+  <ul>${themes.map(([id, name, of]) => html`<li><button type="button" data-theme-pick=${id} aria-pressed="false">${icon(of)}<span>${name}</span>${icon(check)}</button></li>`)}</ul>
+</details>`;
+
 export const parts = (own: Site) => {
   const Header = (view: View) => {
-    const { SearchButton, Languages, ThemeButton } = view.parts;
+    const { SearchButton, Languages } = view.parts;
     const t = say(view);
     return html`<header class="contents"><p class="press-notice">${view.notice}</p><div class="top">
       <div class="top-in">
@@ -71,7 +100,7 @@ export const parts = (own: Site) => {
           )}<li class="family-cli"><a href=${`${hub}${inDocs(view)}/cli/`}>${raw(mark('cli', 36))}<span><b>cli</b><small>${t('Create, run & check everything (brishstack · bstack)', 'Create, run আর check, সব এখানে (brishstack · bstack)')}</small></span></a></li></ul>
         </details></nav>
         <nav aria-label=${view.texts.main} class="top-nav">${view.nav.map((link) => html`<a class="nav" href=${link.href} aria-current=${link.current}>${link.text}</a>`)}</nav>
-        <div class="tools">${SearchButton(view)}${Languages(view)}${ThemeButton(view)}<a class="github" href=${`https://github.com/BrishStack/${own}`} aria-label="GitHub">${icon(brandGithub, 'fill')}</a></div>
+        <div class="tools">${SearchButton(view)}${Languages(view)}${ThemeMenu(view)}<a class="github" href=${`https://github.com/BrishStack/${own}`} aria-label="GitHub">${icon(brandGithub, 'fill')}</a></div>
       </div>
     </div></header>`;
   };
@@ -100,9 +129,10 @@ export const parts = (own: Site) => {
       view.kind === 'guide'
         ? `<p class="crumbs"><a href="${view.home}">${own}</a>${group?.text ? `<span aria-hidden="true">/</span>${group.text}` : ''}</p>`
         : '';
+    const text = own === 'js' && group?.links[0]?.href === '/tutorial/' ? asTutorial(view.html, group.links) : crumbs + view.html;
     // The first page is a front, not a guide: the name at the top leads to it.
     const groups = view.groups.map((each) => ({ ...each, links: each.links.filter(({ href }) => href !== view.home) })).filter(({ links }) => links.length);
-    return BaseLayout({ ...view, groups, html: crumbs + toSites(view.html) });
+    return BaseLayout({ ...view, groups, html: toSites(text) });
   };
   // press makes a section of every `##`. What stands above the first one is the opening, and the last one is the last call.
   const Home = (view: View) => {

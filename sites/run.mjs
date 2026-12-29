@@ -50,6 +50,10 @@ for (const name of chosen.length ? chosen : ready) {
       console.warn(`Warning: ${builderDist} not found; skipping /builder copy for ui.`);
     }
   }
+  if (name === 'js') {
+    const { buildTry } = await import('./js/try/build.mjs');
+    await buildTry(join(siteDir, 'dist'));
+  }
   // The small site in the frame on the first page of press.
   if (name === 'press') {
     const sampleDist = join(siteDir, 'sample/dist');
@@ -57,6 +61,8 @@ for (const name of chosen.length ? chosen : ready) {
       const dest = join(siteDir, 'dist/sample');
       rmSync(dest, { recursive: true, force: true });
       cpSync(sampleDist, dest, { recursive: true });
+      const { buildTry } = await import('./press/try/build.mjs');
+      await buildTry(dest);
     } else {
       console.warn(`Warning: ${sampleDist} not found; skipping /sample copy for press.`);
     }

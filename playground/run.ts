@@ -10,6 +10,8 @@ interface Told {
   /** The new result shows. */
   shown(): void;
   failed(problem: Problem): void;
+  /** Any other message of the frame that shows. */
+  said?(data: { [name: string]: unknown }): void;
 }
 
 const RUNS = 'runs';
@@ -95,6 +97,7 @@ export function createRunner(place: HTMLElement, mode: () => string, told: Told)
   let next: { frame: HTMLIFrameElement; code: string; source: string } | undefined;
 
   let calm: ReturnType<typeof setTimeout> | undefined;
+  const ended = new AbortController();
 
   const drop = () => {
     clearTimeout(calm);
@@ -104,7 +107,10 @@ export function createRunner(place: HTMLElement, mode: () => string, told: Told)
   };
   addEventListener('message', ({ data, source }) => {
     if (!data?.playground || !source) return;
-    if (source === current?.contentWindow && 'error' in data) told.failed({ text: data.error });
+    if (source === current?.contentWindow) {
+      if ('error' in data) told.failed({ text: data.error });
+      else told.said?.(data);
+    }
     if (source === current?.contentWindow && data.cssPatched) {
       keep(RUNS);
       told.shown();
@@ -132,12 +138,21 @@ export function createRunner(place: HTMLElement, mode: () => string, told: Told)
       drop();
       told.failed({ text: data.error });
     }
-  });
+  }, ended);
   // Whoever leaves can leave: it was not stuck.
-  addEventListener('pagehide', () => keep(RUNS));
+  addEventListener('pagehide', () => keep(RUNS), ended);
 
   const api = {
     mode: () => current?.contentWindow?.postMessage({ mode: mode() }, '*'),
+    ask: (message: object) => current?.contentWindow?.postMessage(message, '*'),
+    /** Takes the result away. */
+    stop() {
+      turn++;
+      ended.abort();
+      drop();
+      current?.remove();
+      current = undefined;
+    },
     async run(code: string): Promise<void> {
       const mine = ++turn;
       if (current?.contentWindow && currentSource !== undefined) {

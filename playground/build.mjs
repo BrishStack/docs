@@ -1,39 +1,13 @@
 // Puts the playground into the pages that press made for it in `dist`, and a link to it at the live examples.
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
-import brishstack from '@brishstack/compiler/vite';
-import { brishstackCss as css } from '@brishstack/css/vite';
-import { build } from 'vite';
+import { bundle, bundleFrame, names } from './bundle.mjs';
 
 const root = import.meta.dirname;
 /** The site is in `dist`, or in the folder that is named. A site with a theme of its own names its stylesheet too. */
 const out = resolve(process.argv[2] ?? join(root, '../dist'));
 const style = resolve(process.argv[3] ?? join(root, 'app.css'));
-const require = createRequire(import.meta.url);
-const modules = join(root, '../node_modules/@brishstack');
-
-/** The parts of a package that work in a browser. */
-const parts = (name) =>
-  Object.keys(JSON.parse(readFileSync(join(modules, name, 'package.json'), 'utf8')).exports)
-    .filter((part) => !/css|package\.json|internal|server|vite|cli|react/.test(part))
-    .map((part) => `@brishstack/${name}${part.slice(1)}`);
-const names = [...['js', 'signals', 'store', 'web', 'ui', 'primitives', 'router'].flatMap(parts), '@brishstack/icons/jsx'];
-
-const virtual = {
-  names: () => `export const names = ${JSON.stringify(names)};`,
-  theme: () => `export default ${JSON.stringify(readFileSync(require.resolve('@brishstack/ui/theme.css'), 'utf8'))};`,
-  libs: () =>
-    `${names.map((name, at) => `import * as part${at} from '${name}';`).join('\n')}\nexport const libs = { ${names.map((name, at) => `'${name}': part${at}`).join(', ')} };`,
-};
-const own = {
-  name: 'playground',
-  enforce: 'pre',
-  resolveId: (id) => (id.startsWith('virtual:') ? `\0${id}` : undefined),
-  load: (id) => (id.startsWith('\0virtual:') ? virtual[id.slice(9)]() : undefined),
-};
-
 const read = (file) => readFileSync(join(out, file), 'utf8');
 /** The pages, and the words of the links to them. */
 const pages = Object.fromEntries(
@@ -46,45 +20,9 @@ const [, base] = /href="([^"]*)assets\/press\.css"/.exec(shell);
 /** The classes of the header, which no file here has. */
 const candidates = new Set([...shell.matchAll(/ class="([^"]*)"/g)].flatMap(([, names]) => names.replaceAll('&amp;', '&').split(/\s+/)));
 
-/** Bundles one script, and gives its files by the names they have in the site. */
-async function bundle(input, options = {}) {
-  const { output } = await build({
-    root,
-    base,
-    configFile: false,
-    publicDir: false,
-    logLevel: 'warn',
-    plugins: [own, brishstack(), css({ candidates })],
-    define: { 'process.env.NODE_ENV': '"production"', ...options.define },
-    // One copy of each package, also of those that are linked.
-    resolve: {
-      dedupe: names,
-      alias: [
-        { find: './app.css', replacement: style },
-        { find: /^(?:node:)?(path|assert)$/, replacement: `${root}/node-parts/$1.js` },
-      ],
-    },
-    build: {
-      write: false,
-      target: 'es2022',
-      modulePreload: false,
-      chunkSizeWarningLimit: 2000,
-      rolldownOptions: {
-        input: join(root, input),
-        output: {
-          ...options.output,
-          entryFileNames: 'assets/playground/[name]-[hash].js',
-          chunkFileNames: 'assets/playground/[name]-[hash].js',
-          assetFileNames: 'assets/playground/[name]-[hash][extname]',
-        },
-      },
-    },
-  });
-  return output;
-}
-
-const frame = await bundle('frame.ts', { output: { codeSplitting: false, format: 'iife' } });
-const page = await bundle('page.tsx', { define: { 'import.meta.env.FRAME': JSON.stringify(`./${basename(frame[0].fileName)}`) } });
+const options = { base, style, candidates };
+const frame = await bundleFrame(options);
+const page = await bundle('page.tsx', { ...options, define: { 'import.meta.env.FRAME': JSON.stringify(`./${basename(frame[0].fileName)}`) } });
 
 const assets = join(out, 'assets/playground');
 rmSync(assets, { recursive: true, force: true });

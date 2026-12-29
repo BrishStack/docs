@@ -7,24 +7,24 @@ home: true
 Signals and components for the browser and the server. When a value changes, that one place on the page is written again, and nothing around it.
 
 ```sh tab=npm
-npm install @brishstack/js
+npm install @brishstack/web
 ```
 
 ```sh tab=pnpm
-pnpm add @brishstack/js
+pnpm add @brishstack/js @brishstack/signals @brishstack/web
 ```
 
 ```sh tab=yarn
-yarn add @brishstack/js
+yarn add @brishstack/js @brishstack/signals @brishstack/web
 ```
 
 ```sh tab=bun
-bun add @brishstack/js
+bun add @brishstack/web
 ```
 
-For browser apps using `render()`, install `@brishstack/web` — it pulls in `@brishstack/js` and `@brishstack/signals` automatically.
+`@brishstack/web` brings `js` and `signals` along. You can also [install only one part](/docs/start#only-one-part).
 
-[Get started](/docs) [See examples](/docs/examples)
+[Get started](/docs/start) [Try the tutorial](/tutorial)
 
 ```tsx live=only height=500 from=board.tsx
 ```
@@ -151,4 +151,4 @@ js needs none of these. Each of them is ready for it.
 
 That is all of js and the browser part together, compressed. You load only what you use of it.
 
-[Get started](/docs) [Try it in the playground](https://docs.brishstack.com/playground)
+[Get started](/docs/start) [Try it in the playground](https://docs.brishstack.com/playground)

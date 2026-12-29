@@ -3,7 +3,7 @@ import { parts } from './parts.ts';
 import { address, type Site } from './sites.ts';
 
 /** The settings that all eight sites share. */
-export const site = (own: Site, { without = [], sources = [], ...rest }: Config & { without?: string[] }) =>
+export const site = (own: Site, { without = [], sources = [], nav = [], ...rest }: Config & { without?: string[] }) =>
   defineConfig({
     title: own === 'docs' ? 'BrishStack' : own,
     ...(process.env.ONLINE ? { site: address(own) } : {}),
@@ -31,6 +31,8 @@ export const site = (own: Site, { without = [], sources = [], ...rest }: Config 
           ]),
       ...sources,
     ],
+    // The playground is one for all sites.
+    nav: own === 'docs' ? nav : [...nav, { text: 'Playground', to: `${address('docs')}/playground/` }],
     parts: parts(own),
     ...rest,
   });

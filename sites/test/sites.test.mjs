@@ -97,7 +97,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           for (const path of pages) {
             // Without movement, so that every page is looked at in its last state.
             const page = await open(path, { colorScheme, reducedMotion: 'reduce', viewport: { width: 320, height: 700 } });
-            const hasFooter = !(name === 'docs' && path.endsWith('/playground/'));
+            // These two stand alone.
+            const hasFooter = !(name === 'docs' && path.endsWith('/playground/')) && !/^\/tutorial\/\d/.test(path);
             const isFront = /^\/(bn\/)?$/.test(path);
             await toEnd(page, isFront);
             assert.ok(await page.locator('header').isVisible(), `${path} missing header`);
@@ -234,7 +235,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           const page = await open('/start/', { colorScheme: 'light' });
           await page.evaluate(() => (window.stays = true));
           const away = () => page.waitForFunction(() => !document.querySelector('.front-docs-minimal') && !document.querySelector('.mice-canvas') && !document.querySelector('.rain').checkVisibility());
-          const button = page.locator('[data-theme-button]');
+          const button = page.locator('.theme > summary');
           const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
           assert.equal(await cat(page), 0);
           // The first time from another page, and then one more time.
@@ -244,9 +245,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             assert.equal(await cat(page), 2);
             await page.locator('[data-dock-app=settings]').click();
             await page.locator('.mac-win.is-open').waitFor();
-            assert.equal(await page.locator('.mac-theme-menu').count(), 1);
             await button.click();
-            await page.locator(`[data-theme-pick=${time === 1 ? 'dark' : 'system'}]`).click();
+            await page.locator(`[data-theme-pick=${time === 1 ? 'dark' : 'device'}]`).click();
             await page.keyboard.press('/');
             await page.locator('.press-search input').fill('doctor');
             await page.locator('.spot-hit').first().waitFor();
@@ -254,11 +254,11 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             if (time === 1) await page.locator('.top-nav a').first().click();
             else await page.goBack();
             await away();
-            // The header is that of a guide again: the button goes round, and the search finds guides.
-            assert.equal(await page.locator('.mac-theme-menu').count(), 0);
+            // The header stays as it is, and the search finds guides.
             assert.equal(await theme(), time === 1 ? 'dark' : 'device');
             await button.click();
-            assert.equal(await theme(), time === 1 ? 'device' : 'light');
+            await page.locator('[data-theme-pick=light]').click();
+            assert.equal(await theme(), 'light');
             await page.keyboard.press('/');
             await page.locator('.press-search input').fill('ui button');
             await page.locator('.press-search .hit').first().waitFor();
@@ -271,7 +271,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await page.evaluate(() => (window.stays = true));
           await page.locator('.top-nav a').first().click();
           await away();
-          await page.locator('header .tools details.menu > summary').click();
+          await page.locator('header .tools details.menu:not(.theme) > summary').click();
           await page.locator('header a[hreflang=bn]').click();
           await page.waitForFunction(() => document.documentElement.lang === 'bn');
           await page.locator('a.brand').click();
@@ -289,8 +289,9 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await page.locator('[data-live] > *').first().waitFor();
           const looks = () => page.evaluate(() => document.documentElement.dataset.theme);
           const seen = [];
-          for (let i = 0; i < 3; i++) {
-            await page.locator('header button').last().click();
+          for (const pick of ['light', 'dark', 'device']) {
+            await page.locator('.theme > summary').click();
+            await page.locator(`[data-theme-pick=${pick}]`).click();
             seen.push(await looks());
           }
           assert.deepEqual(seen, ['light', 'dark', 'device']);
@@ -353,26 +354,16 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
-        test('the theme button of the home page only opens its menu, and the choice there is kept', async () => {
+        test('the settings of the dock and the menu in the header show the same theme', async () => {
           const page = await open('/', { colorScheme: 'light' });
-          const theme = () => page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('press-theme')]);
-          const button = page.locator('[data-theme-button]');
-          const menu = page.locator('.mac-theme-menu.open');
-          const before = await theme();
-          await button.click();
-          await menu.waitFor();
-          assert.deepEqual(await theme(), before);
-          await button.click();
-          await menu.waitFor({ state: 'detached' });
-          assert.deepEqual(await theme(), before);
-          await button.click();
-          await page.locator('[data-theme-pick=dark]').click();
-          assert.deepEqual(await theme(), ['dark', 'dark']);
-          await page.reload();
           await page.waitForFunction(() => window.__macos);
-          assert.deepEqual(await theme(), ['dark', 'dark']);
-          await page.goto(new URL('/start/', page.url()).href);
-          assert.deepEqual(await theme(), ['dark', 'dark']);
+          await page.evaluate(() => window.__macos.openWindow('settings', { instant: true }));
+          await page.locator('[data-os-tab=appearance]').click();
+          await page.locator('[data-os-theme=dark]').click();
+          assert.equal(await page.locator('[data-theme-pick=dark]').getAttribute('aria-pressed'), 'true');
+          await page.locator('.theme > summary').click();
+          await page.locator('[data-theme-pick=light]').click();
+          await page.locator('[data-os-theme=light].on').waitFor();
           assert.deepEqual(page.errors, []);
         });
 
@@ -414,7 +405,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             page.evaluate(() => {
               const found = [];
               const see = (text) => text.trim().split(/[^A-Za-z]+/).filter((word) => word.length > 1).length > 4 && !/[\u0980-\u09ff]/.test(text) && found.push(text.trim());
-              for (const root of document.querySelectorAll('.mac-win.is-open, .mac-dock, .mac-theme-menu, [data-theme-button], .press-search .hits')) {
+              for (const root of document.querySelectorAll('.mac-win.is-open, .mac-dock, .press-search .hits')) {
                 for (const each of [root, ...root.querySelectorAll('*')]) {
                   if (each.closest('#bshScreen, pre, .os-kbd')) continue;
                   for (const name of ['aria-label', 'title', 'placeholder']) see(each.getAttribute(name) ?? '');
@@ -462,6 +453,19 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+        test('the button of the header opens the search of the home page with its suggestions, the first time too', async () => {
+          const page = await open('/');
+          await page.waitForFunction(() => window.__macos);
+          for (const _ of [1, 2]) {
+            await page.locator('header [data-search-button]').click();
+            await page.waitForLoadState('networkidle'); // the search of the other pages could come, and empty the list
+            await page.waitForTimeout(300);
+            assert.equal(await page.locator('.spot-hit:visible').count(), 7);
+            await page.keyboard.press('Escape');
+          }
+          assert.deepEqual(page.errors, []);
+        });
+
         test('another language comes without a reload, and the rain, the cat and the dock go on', async () => {
           for (const [path, there] of [['/start/', '/bn/start/'], ['/', '/bn/']]) {
             const page = await open(path);
@@ -472,7 +476,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             }
             await page.evaluate(() => (window.stays = document.querySelector('.rain')?.scene ?? true));
             const change = async (language, to) => {
-              await page.locator('header .tools details.menu > summary').click();
+              await page.locator('header .tools details.menu:not(.theme) > summary').click();
               await page.locator(`header a[hreflang=${language}]`).click();
               await page.waitForFunction((lang) => document.documentElement.lang === lang, language);
               assert.equal(new URL(page.url()).pathname, to);
@@ -571,7 +575,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             for (const width of [320, 360, 390, 768, 844, 1000]) {
               await page.goto(new URL(path, page.url()).href);
               await page.setViewportSize({ width, height: 700 });
-              await page.locator('.mac-theme-menu').first().waitFor({ state: 'attached' });
+              await page.waitForFunction(() => window.__macos);
               const over = await page.evaluate(() => {
                 const bar = [...document.querySelectorAll('a.brand, .family > summary, .tools > *, .press-bar summary')].map((each) => each.getBoundingClientRect()).filter(({ width }) => width);
                 return bar.flatMap((a, i) => bar.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map((b) => [a.left, a.right, b.left, b.right].map(Math.round)));
@@ -640,6 +644,383 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await page.keyboard.press('End');
           await page.keyboard.type(' Lovelace');
           await says(3, 'Tea for Ada Lovelace and Grace');
+          assert.deepEqual(page.errors, []);
+        });
+
+      if (name === 'js')
+        test('each step of the tutorial works with its answer, and keeps what a reader wrote', { timeout: 180_000 }, async () => {
+          const page = await open('/tutorial/');
+          await page.locator('main').getByRole('link', { name: 'Begin with step 1' }).click();
+          const lesson = page.locator('.lesson');
+          const code = lesson.getByLabel('Code', { exact: true });
+          const frame = page.frameLocator('.lesson iframe:not(.opacity-0)');
+          const says = (text) => frame.getByText(text, { exact: true }).first().waitFor();
+          const press = (name) => frame.getByRole('button', { name, exact: true }).click();
+          const showMe = () => lesson.getByRole('button', { name: 'Show me' }).click();
+          /** What to do with the answer of each step, and what it then says. */
+          const steps = [
+            () => says('What may it be today?'),
+            async () => (await press('Add a cup'), await says('1 cups')),
+            async () => (await press('Add a cup'), await says('1 cups for 3 euros')),
+            async () => (await press('Assam, 3 euros: 0'), await says('Assam, 3 euros: 1'), await says('Sencha, 4 euros: 0')),
+            async () => (await press('Assam, 3 euros: 0'), await press('Sencha, 4 euros: 0'), await says('Together: 7 euros')),
+            async () => (await press('Oolong, 5 euros: 0'), await says('Together: 5 euros')),
+            async () => {
+              await press('Assam, 3 euros: 0');
+              await frame.getByLabel('New tea').fill('Yunnan');
+              await frame.getByLabel('New tea').press('Enter');
+              await says('Yunnan, 3 euros: 0');
+              await says('Assam, 3 euros: 1');
+            },
+            async () => (await press('Take out Assam'), await press('Take out Sencha'), await says('All sold. Add a new tea.')),
+            async () => (await says('Open for 1 s'), await press('Close the shop'), await says('Closed'), await press('Open the shop'), await says('Open for 0 s')),
+            async () => (await press('Assam, 3 euros: 0'), await says('Together: 3 euros'), await press('Take out Assam'), await says('Together: 0 euros')),
+            async () => (await says('Asking for the tea of today …'), await says('Today: Darjeeling')),
+            async () => (await press('Nobody answered. Ask again'), await says('Today: Darjeeling')),
+          ];
+          for (const [i, use] of steps.entries()) {
+            await page.locator('h1', { hasText: `${i + 1}. ` }).waitFor();
+            await lesson.scrollIntoViewIfNeeded();
+            await frame.locator('h1').waitFor(); // where the step begins works too
+            await showMe();
+            await lesson.getByRole('button', { name: 'Back to my code' }).waitFor();
+            await use();
+            assert.equal(await lesson.locator('[data-problem]').textContent(), '', `step ${i + 1}`);
+            if (i < steps.length - 1) await page.locator('main a[rel=next]').click();
+          }
+
+          // A mistake, with its line. Then away and back: the text is still there, and can be put back.
+          await page.locator('main a[rel=prev]').click();
+          await page.locator('h1', { hasText: '11. ' }).waitFor();
+          await code.fill('const a = 1;\nexport default () => <p>Hello</b>;');
+          await lesson.getByText(/^Line 2: /).waitFor();
+          await code.fill('export default () => <p>My own</p>;');
+          await says('My own');
+          await showMe();
+          await frame.locator('h1').waitFor();
+          await lesson.getByRole('button', { name: 'Back to my code' }).click();
+          await says('My own');
+          await page.locator('main a[rel=prev]').click();
+          await page.locator('h1', { hasText: '10. ' }).waitFor();
+          await page.locator('main a[rel=next]').click();
+          await says('My own');
+          await lesson.getByRole('button', { name: 'Reset' }).click();
+          await frame.locator('h1').waitFor();
+          assert.deepEqual(page.errors, []);
+        });
+
+      if (name === 'js' || name === 'docs')
+        test('the parts of the tutorial and of the playground can be made larger, but none gets lost', async () => {
+          const inTutorial = name === 'js';
+          const page = await open(inTutorial ? '/tutorial/05-tell-the-parent/' : '/playground/', { viewport: { width: 1440, height: 900 } });
+          const names = inTutorial ? ['Width of the text', 'Size of the code'] : ['Width of the code'];
+          const bar = (name) => page.getByRole('separator', { name });
+          const at = async (name) => (await bar(name).boundingBox()).x;
+          const drag = async (name, to) => {
+            const { x, y, width, height } = await bar(name).boundingBox();
+            await page.mouse.move(x + width / 2, y + height / 2);
+            await page.mouse.down();
+            await page.mouse.move(to, y + height / 2, { steps: 8 });
+            await page.mouse.up();
+          };
+          await page.locator('iframe[title=Result]:not(.opacity-0)').first().waitFor();
+          for (const name of names) {
+            const before = await at(name);
+            await drag(name, before + 120);
+            assert.ok(Math.abs((await at(name)) - before - 120) < 12, `${name} did not follow`);
+            await drag(name, 0);
+            const least = await at(name);
+            await drag(name, 1440);
+            const most = await at(name);
+            assert.ok(least >= 250 && most <= 1440 - 280 && most > least, `${name} goes from ${least} to ${most}`);
+            await bar(name).focus();
+            await page.keyboard.press('ArrowLeft');
+            assert.ok((await at(name)) < most, `${name} does not follow the keys`);
+            await page.keyboard.press('Home'); // room for the next one
+          }
+          const wide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          assert.equal(await wide(), 0);
+          if (inTutorial) {
+            // It stays for the next step. In a smaller window all parts still fit.
+            const kept = await at('Width of the text');
+            await page.locator('main a[rel=next]').click();
+            await page.locator('h1', { hasText: '6. ' }).waitFor();
+            await bar('Width of the text').waitFor();
+            assert.ok(Math.abs((await at('Width of the text')) - kept) < 2);
+            await page.setViewportSize({ width: 1024, height: 700 });
+            await page.waitForFunction(() => document.querySelector('.lesson').clientWidth >= 400);
+            await page.waitForFunction(() => document.querySelector('.tut-text').clientWidth >= 270);
+            assert.equal(await wide(), 0);
+            await page.setViewportSize({ width: 390, height: 800 });
+            await bar('Width of the text').waitFor({ state: 'detached' });
+            assert.equal(await wide(), 0);
+          }
+          assert.deepEqual(page.errors, []);
+        });
+
+      if (name === 'js')
+        test('the tutorial tells whether a step is right, and what is missing if not', { timeout: 300_000 }, async () => {
+          const dir = join(here, 'js/tutorial/steps');
+          const files = Array.from({ length: 13 }, (_, i) => readFileSync(join(dir, `${String(i).padStart(2, '0')}.tsx`), 'utf8'));
+          const page = await open('/tutorial/');
+          const lesson = page.locator('.lesson');
+          const code = lesson.getByLabel('Code', { exact: true });
+          const answer = lesson.locator('[data-answer]');
+          const dot = (step) => page.locator(`.tut-bar [data-step="${step}"]`);
+          const check = async (starts) => {
+            await lesson.getByRole('button', { name: 'Check my work' }).click();
+            await answer.getByText(/^(Not yet|✓ Correct)/).waitFor({ timeout: 25_000 });
+            const text = await answer.textContent();
+            assert.ok(text.startsWith(starts), `${page.url()} says: ${text}`);
+            return text;
+          };
+          /** Changes something in the answer of a step. */
+          const but = (step, ...changes) =>
+            changes.reduce((text, [from, to]) => {
+              assert.ok(text.includes(from), `step ${step} has no ${from}`);
+              return text.replaceAll(from, to);
+            }, files[step]);
+          /** Mistakes that many make, and what the page says about each. */
+          const mistakes = {
+            1: [[but(1, ['<p>What may it be today?</p>', '']), 'The line below it is missing.']],
+            2: [[but(2, ['setCups(cups() + 1)', 'cups() + 1']), 'does not say 1.']],
+            3: [[but(3, ['() => cups() * 3', 'cups() * 3'], ['price()', 'price']), 'does not say 3 euros.']],
+            4: [[but(4, ['  const [cups, setCups] = signal(0);\n', ''], ['function Tea', 'const [cups, setCups] = signal(0);\nfunction Tea']), 'Sencha counted too.']],
+            5: [[but(5, ['name="Sencha" price={4} onOrder={add}', 'name="Sencha" price={4} onOrder={() => {}}']), 'the total is not 7.']],
+            7: [
+              [but(7, ['    event.preventDefault();\n', '']), 'load the whole page again.'],
+              [but(7, ["    setName('');\n", '']), 'the field still has its name.'],
+            ],
+            8: [[but(8, ['fallback={<p>All sold. Add a new tea.</p>}', '']), 'the page says nothing about it.']],
+            9: [[but(9, ['    onCleanup(() => clearInterval(timer));\n', '']), 'its timer runs on, unseen.']],
+            11: [[but(11, ['fallback={<p>Asking for the tea of today …</p>}', '']), 'nothing says that it is on its way.']],
+            12: [[but(12, ['onClick={reset}', '']), 'the tea of the day does not come.']],
+          };
+          await page.locator('main').getByRole('link', { name: 'Begin with step 1' }).click();
+          for (let step = 1; step <= 12; step++) {
+            await page.locator('h1', { hasText: `${step}. ` }).waitFor();
+            await lesson.waitFor();
+            assert.match(await check('Not yet: '), /Hint: /, `the start of step ${step}`);
+            for (const [text, says] of mistakes[step] ?? []) {
+              await code.fill(text);
+              assert.ok((await check('Not yet: ')).includes(says), `step ${step} should say “${says}”: ${await answer.textContent()}`);
+            }
+            assert.notEqual(await dot(step).getAttribute('data-state'), 'done');
+            await code.fill(files[step]);
+            await check('✓ Correct! ');
+            assert.equal(await dot(step).getAttribute('data-state'), 'done');
+            assert.equal(await page.locator('[data-done]').textContent(), `${step} done`);
+            if (step < 12) await lesson.getByRole('link', { name: 'Next step' }).click();
+          }
+          assert.match(await answer.textContent(), /All 12 steps done/);
+          assert.equal(await lesson.getByRole('link', { name: 'Start your own project' }).getAttribute('href'), '/docs/start/');
+
+          // All of it is still there after a reload, until the reader begins again.
+          await page.reload();
+          assert.equal(await code.inputValue(), files[12]);
+          assert.equal(await dot(1).getAttribute('data-state'), 'done');
+          await page.locator('.top-nav').getByRole('link', { name: 'Tutorial' }).click();
+          await page.getByText('All 12 steps done').waitFor();
+          await page.getByRole('button', { name: 'Start from the beginning' }).click();
+          await page.locator('main').getByRole('link', { name: 'Begin with step 1' }).click();
+          await page.locator('h1', { hasText: '1. ' }).waitFor();
+          assert.equal(await code.inputValue(), files[0]);
+
+          // The answer of the page counts as seen. The reader's own way of writing it counts as done.
+          await lesson.getByRole('button', { name: 'Show me' }).click();
+          await check('✓ Correct! ');
+          assert.equal(await dot(1).getAttribute('data-state'), 'seen');
+          assert.equal(await page.locator('[data-done]').textContent(), '0 done');
+          await code.fill('export default () => <div><h2>Tea Orders</h2><div>What may it be today</div></div>;');
+          await check('✓ Correct! ');
+          assert.equal(await dot(1).getAttribute('data-state'), 'done');
+          await code.fill('export default () => <p>Hello</b>;');
+          assert.ok((await check('Not yet: ')).includes('mistake in line 1'));
+          assert.deepEqual(page.errors, []);
+        });
+
+      if (name === 'js')
+        test('the examples of the guides on building pages do what the text beside them says', async () => {
+          let page;
+          const live = (at) => page.locator('[data-live]').nth(at);
+          const press = (at, name) => live(at).getByRole('button', { name, exact: true }).click();
+          const says = (at, text) => live(at).getByText(text, { exact: true }).first().waitFor();
+
+          page = await open('/docs/forms/');
+          await live(0).scrollIntoViewIfNeeded();
+          await live(0).getByLabel('Note for the shop').fill('No sugar');
+          await says(0, '32 letters left');
+          await press(0, 'Clear');
+          await says(0, '40 letters left');
+          assert.equal(await live(0).getByLabel('Note for the shop').inputValue(), '');
+          await live(1).scrollIntoViewIfNeeded();
+          await says(1, 'A small Darjeeling with milk.');
+          await live(1).getByLabel('Tea').selectOption('Sencha');
+          await live(1).getByLabel('large').check();
+          await live(1).getByLabel('With milk').uncheck();
+          await says(1, 'A large Sencha.');
+          await live(2).scrollIntoViewIfNeeded();
+          await press(2, 'Order');
+          await says(2, 'Write your name.');
+          await live(2).getByLabel('Name').fill('Ada');
+          await live(2).getByLabel('Name').press('Enter');
+          await says(2, 'Ordered: 1 bags for Ada');
+          assert.equal(await live(2).getByLabel('Name').inputValue(), '');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/async/');
+          await live(0).scrollIntoViewIfNeeded();
+          await says(0, 'Tea number 1');
+          await press(0, 'Next tea');
+          await says(0, 'Tea number 2');
+          await press(0, 'Next tea');
+          await says(0, 'This tea is sold out.');
+          await press(0, 'Back to the first');
+          await says(0, 'Tea number 1');
+          await press(0, 'Next tea');
+          await says(0, 'Tea number 2');
+
+          page = await open('/docs/sharing/');
+          await live(0).scrollIntoViewIfNeeded();
+          await press(0, 'Window: 0 cups');
+          await says(0, 'Window: 1 cups');
+          await says(0, 'Garden: 0 cups');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/store/');
+          await live(0).scrollIntoViewIfNeeded();
+          await press(0, 'Sencha: 1');
+          await says(0, 'Sencha: 2');
+          await says(0, 'Assam: 2');
+          await says(0, 'Together: 4 bags');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/recipes/');
+          await live(0).scrollIntoViewIfNeeded();
+          await live(0).getByLabel('Search').pressSequentially('Assam');
+          await says(0, 'Searching for: Assam');
+          await live(1).scrollIntoViewIfNeeded();
+          await says(1, `This window is ${await page.evaluate(() => innerWidth)} pixels wide.`);
+          await live(2).scrollIntoViewIfNeeded();
+          await says(2, '3 bags in the basket');
+          assert.equal(await live(2).getByText('Take out all teas?').isVisible(), false);
+          await press(2, 'Empty the basket');
+          await says(2, 'Take out all teas?');
+          await page.keyboard.press('Escape');
+          await live(2).getByRole('dialog').waitFor({ state: 'hidden' });
+          await says(2, '3 bags in the basket');
+          await press(2, 'Empty the basket');
+          const sizes = await live(2).locator('dialog form').evaluate((box) => [getComputedStyle(box).padding, getComputedStyle(box).width]);
+          assert.deepEqual(sizes, ['20px', '288px']);
+          await press(2, 'Take out');
+          await live(2).getByRole('dialog').waitFor({ state: 'hidden' });
+          await says(2, '0 bags in the basket');
+          await live(3).scrollIntoViewIfNeeded();
+          await press(3, 'Strong tea');
+          assert.match(await live(3).getByRole('button').getAttribute('class'), /\bbtn\b.*\bunderline\b/);
+          await live(4).scrollIntoViewIfNeeded();
+          await says(4, 'Assam');
+          await press(4, 'Next tea');
+          await says(4, 'Sencha');
+          assert.deepEqual(page.errors, []);
+        });
+
+      test('the header is the same on every site: its menu changes the theme, and the playground is near', async () => {
+        const page = await open('/', { colorScheme: 'light' });
+        const theme = () => page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('press-theme')]);
+        const menu = page.locator('header .theme');
+        const before = await theme();
+        assert.equal(await menu.locator('[aria-pressed=true]').getAttribute('data-theme-pick'), 'device');
+        await menu.locator('summary').click();
+        await menu.locator('ul').waitFor();
+        assert.deepEqual(await theme(), before);
+        await page.keyboard.press('Escape');
+        await menu.locator('ul').waitFor({ state: 'hidden' });
+        await menu.locator('summary').click();
+        await menu.locator('[data-theme-pick=dark]').click();
+        assert.deepEqual(await theme(), ['dark', 'dark']);
+        await menu.locator('ul').waitFor({ state: 'hidden' });
+        await page.reload();
+        assert.deepEqual(await theme(), ['dark', 'dark']);
+        assert.equal(await menu.locator('[aria-pressed=true]').getAttribute('data-theme-pick'), 'dark');
+        await page.locator('.top-nav a').first().click();
+        await page.locator('main .guide:not(.front)').waitFor();
+        assert.deepEqual(await theme(), ['dark', 'dark']);
+        assert.equal(await page.locator('.top-nav a', { hasText: 'Playground' }).count(), 1);
+        assert.deepEqual(page.errors, []);
+      });
+
+      if (name === 'press')
+        test('the example of the home page keeps the text and its page together, and Back leaves the site', async () => {
+          const page = await open('/docs/getting-started/');
+          await page.locator('a.brand').click();
+          const example = page.locator('[data-live]').first();
+          await example.scrollIntoViewIfNeeded();
+          const frame = page.frameLocator('[data-live] iframe');
+          const both = async (title) => {
+            await page.waitForFunction((title) => document.querySelector('[data-live] textarea').value.startsWith(`# ${title}`), title);
+            await frame.getByRole('heading', { level: 1, name: title }).waitFor();
+          };
+          const press = (label) => example.getByRole('button', { name: label, exact: true }).click();
+          await both('Your first cup');
+          await press('Tables');
+          await both('Water');
+          await press('Live example');
+          await both('A button that counts');
+          await frame.getByRole('button', { name: '2 cups' }).click();
+          await frame.getByRole('button', { name: '3 cups' }).waitFor();
+          await page.goBack();
+          await page.waitForURL('**/docs/getting-started/');
+          await page.locator('a.brand').click();
+          await example.scrollIntoViewIfNeeded();
+          await both('Your first cup');
+          // A link in the page brings its text along, and the button of the first guide leads back.
+          await frame.getByRole('link', { name: 'water', exact: true }).click();
+          await both('Water');
+          assert.equal(await example.locator('[aria-pressed=true]').textContent(), 'Tables');
+          await press('Text and lists');
+          await both('Your first cup');
+          assert.deepEqual(page.errors, []);
+        });
+
+      if (name === 'press')
+        test('a reader can write in the example of the home page, and sees the page and what is wrong with it', async () => {
+          const page = await open('/');
+          const example = page.locator('[data-live]').first();
+          await example.scrollIntoViewIfNeeded();
+          const field = example.locator('textarea');
+          const frame = page.frameLocator('[data-live] iframe');
+          const title = (name) => frame.getByRole('heading', { level: 1, name }).waitFor();
+          const change = async (from, to) => field.fill((await field.inputValue()).replace(from, to));
+          await title('Your first cup');
+          await field.fill('# Mint\n\n[No](nope.md), <b>bold</b> and [bad](javascript:alert(1)).\n\n```sh tab=npm\nnpm i tea\n```\n\n```sh tab=pnpm\npnpm add tea\n```\n');
+          await title('Mint');
+          await example.getByText('docs/index.md:3 there is no "nope.md"').waitFor();
+          assert.equal(await frame.locator('.guide b, .guide a[href^=javascript]').count(), 0);
+          await frame.getByRole('tab', { name: 'pnpm' }).click();
+          await frame.getByText('pnpm add tea').waitFor();
+
+          // The words change, and the example goes on. Its code changes, and it starts again.
+          await example.getByRole('button', { name: 'Live example', exact: true }).click();
+          await frame.getByRole('button', { name: '2 cups' }).click();
+          await change('A button that counts', 'My button');
+          await title('My button');
+          await frame.getByRole('button', { name: '3 cups' }).waitFor();
+          await change('signal(2)', 'signal(40)');
+          const run = frame.frameLocator('.run iframe');
+          await run.getByRole('button', { name: '40 cups' }).click();
+          await run.getByRole('button', { name: '41 cups' }).waitFor();
+          assert.equal(await frame.locator('.run iframe').getAttribute('sandbox'), 'allow-scripts allow-forms allow-modals allow-popups');
+          await change('return (', 'return <(');
+          await frame.locator('.failed').waitFor();
+          await example.getByRole('button', { name: 'Reset' }).click();
+          await title('A button that counts');
+          await frame.getByRole('button', { name: '2 cups' }).waitFor();
+          assert.equal(await example.getByRole('button', { name: 'Reset' }).count(), 0);
+
+          // What was written stays while the page is open.
+          await example.getByRole('button', { name: 'Text and lists' }).click();
+          await title('Mint');
           assert.deepEqual(page.errors, []);
         });
 

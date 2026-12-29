@@ -1,4 +1,52 @@
 @import "../kit/kit.css";
+@import "../../theme/code.css";
 @theme { --brand: oklch(53% 0.189 257); --brand-deep: oklch(40% 0.151 257); --brand-text: oklch(50% 0.189 257); --brand-soft: oklch(96% 0.022 257); --brand-line: oklch(86% 0.06 257); --site-1: #7dd3fc; --site-2: #2f7bff; --site-3: #1a3fd6; --site-btn: #1a4fd6; --site-btn-fg: #ffffff; }
 @theme dark { --brand-text: oklch(72% 0.147 257); --brand-soft: oklch(25% 0.04 257); --brand-line: oklch(38% 0.06 257); --site-1: #a5dcff; --site-2: #54a4ff; --site-3: #4a7dff; --site-btn: #7dd3fc; --site-btn-fg: #091326; }
 @theme (prefers-color-scheme: dark) { --brand-text: oklch(72% 0.147 257); --brand-soft: oklch(25% 0.04 257); --brand-line: oklch(38% 0.06 257); --site-1: #a5dcff; --site-2: #54a4ff; --site-3: #4a7dff; --site-btn: #7dd3fc; --site-btn-fg: #091326; }
+
+/* The tutorial stands alone, as the playground does: no other pages at its sides, and no footer below a step. */
+.tut-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem 1.5rem; }
+.guide .tut-bar p { display: flex; flex: 1; justify-content: space-between; gap: 1rem; margin: 0; font-size: .9375rem; white-space: nowrap; }
+.tut-bar p span { color: var(--color-quiet); }
+.guide .tut-bar ol { display: flex; flex: 1 1 100%; max-width: none; margin: 0; padding: 0; list-style: none; }
+.guide .tut-bar li { position: relative; flex: 1; margin: 0; }
+.tut-bar li + li::before { content: ""; position: absolute; inset-inline: -50% 50%; top: calc(50% - 1px); height: 2px; background: var(--color-line); }
+.tut-bar a { position: relative; z-index: 1; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; margin: auto; border: 1px solid var(--color-edge); border-radius: 50%; background: var(--color-canvas); color: var(--color-ink); font-size: .8125rem; font-weight: 600; line-height: 1; text-decoration: none; }
+.tut-bar a:hover { border-color: var(--color-ink); }
+.tut-bar a[data-state=seen] { border-style: dashed; border-color: var(--color-ink); }
+.tut-bar a[data-state=done] { border-color: var(--color-success); background: var(--color-success); color: var(--color-on-success); }
+.tut-bar a[aria-current] { outline: 2px solid var(--brand); outline-offset: 2px; }
+.tut-start { margin-bottom: 2rem; }
+@media (width < 22rem) { .guide .tut-bar ol { flex-wrap: wrap; row-gap: .5rem; } .guide .tut-bar li { flex: 0 0 16.66%; } .tut-bar li:nth-child(7)::before { display: none; } }
+.tut-start ~ .run.alone { display: block; min-height: 2.25rem; margin: 1.5rem 0 0; padding: 0; border: 0; box-shadow: none; background: none; backdrop-filter: none; }
+main:has(.tut) + aside { display: none; }
+@media (width >= 64rem) {
+  div:has(> main .tut) { display: block; }
+  .press-bar:has(+ main .tut) { display: none; }
+  main:has(.tut-start) { max-width: 46rem; margin-inline: auto; }
+  .tut-bar { flex-wrap: nowrap; }
+  .guide .tut-bar p { flex: none; justify-content: start; }
+  .guide .tut-bar ol { flex: 1; }
+}
+/* A step. The height is what it asks for, so the place of the editor is there before its script. */
+body:has(.tut-text) :is(.foot, .contents-menu) { display: none; }
+main:has(.tut-text) { padding: 0; }
+.tut:has(+ .tut-text) { padding: .625rem 1.125rem; border-bottom: 1px solid var(--color-line); }
+.tut-text { padding: 1.5rem 1.125rem .5rem; }
+.tut-text > h1 { font-size: 1.75rem; letter-spacing: -.02em; }
+.tut-text > :last-child { margin-bottom: 0; }
+main:has(.tut-text) > nav { margin: 0; padding: 1rem 1.125rem; }
+.guide .run[data-height="760"] { display: block; height: 52rem; margin: 1.5rem 0 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; backdrop-filter: none; }
+@media (width >= 64rem) {
+  body:has(.tut-text) { display: flex; flex-direction: column; height: 100dvh; }
+  div:has(> main .tut-text) { flex: 1; width: 100%; max-width: none; min-height: 34rem; padding: 0; }
+  main:has(.tut-text) { display: grid; grid-template: auto minmax(0, 1fr) auto / var(--tut-text, 28%) .875rem minmax(0, 1fr); height: 100%; }
+  .guide:has(.tut-text) { display: contents; }
+  .tut:has(+ .tut-text) { grid-column: 1 / -1; padding-inline: 1.75rem; }
+  .tut-text { grid-area: 2 / 1; overflow-y: auto; padding: 1.75rem 1.75rem 1.5rem; }
+  main > :has(> .tut-split) { display: contents; }
+  .tut-split { grid-area: 2 / 1 / 4 / -1; z-index: 1; }
+  .tut-text:focus-visible { outline-offset: -2px; }
+  main:has(.tut-text) > nav { grid-area: 3 / 1; padding-inline: 1.75rem; }
+  .guide .run[data-height="760"] { grid-area: 2 / 3 / 4 / 4; height: auto; min-height: 0; margin: 0; }
+}
