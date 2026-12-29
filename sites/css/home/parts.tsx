@@ -13,7 +13,7 @@ export default () => {
       </div>
       <div class="flex flex-wrap items-center gap-x-8 gap-y-3 text-base">
         <div class="flex gap-1" role="group" aria-label="Main colour"><For each={colours}>{([name, value], i) => <button type="button" aria-label={name} aria-pressed={String(colour() === i())} onClick={() => setColour(i())} class="size-8 rounded-full border-4 border-canvas aria-pressed:outline-2 aria-pressed:outline-ink cursor-pointer" style={`background:${value}`} />}</For></div>
-        <label class="flex items-center gap-3">Corners<input type="range" min="0" max="20" value={round()} onInput={(e) => setRound(Number((e.currentTarget as HTMLInputElement).value))} class="w-36 accent-ink" /></label>
+        <label class="flex items-center gap-3">Corners<input type="range" min="0" max="20" value={round()} onInput={(e) => setRound(Number((e.currentTarget as HTMLInputElement).value))} class="range w-36" /></label>
       </div>
     </div>
   );

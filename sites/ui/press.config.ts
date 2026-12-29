@@ -8,11 +8,12 @@ export default site('ui', {
   nav: [
     { text: 'Docs', to: '/docs' },
     { text: 'Components', to: '/docs/components' },
+    { text: 'Blocks', to: '/docs/blocks' },
     { text: 'Theme builder', to: builder },
   ],
   side: {
     '/docs': [
-      { text: 'First steps', pages: ['start', 'index', 'theming', 'changing', 'commands', 'components'] },
+      { text: 'First steps', pages: ['start', 'index', 'theming', 'changing', 'commands', 'components', 'blocks'] },
       ...groups().filter(({ pages }) => !pages.includes('theming')),
     ],
   },

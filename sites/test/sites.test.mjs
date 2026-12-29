@@ -24,6 +24,10 @@ const TYPES = {
   '.md': 'text/plain; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
 };
+async function chooseDevice(page, example, name) {
+  await example.getByRole('combobox', { name: 'Device' }).click();
+  await page.getByRole('option', { name }).click();
+}
 const ready = names.filter((name) => existsSync(join(here, name, 'dist')));
 const servers = new Map();
 
@@ -183,6 +187,169 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         assert.fail('it still moves');
       });
 
+      if (name === 'ui')
+        test('the blocks work from start to end, and each field has one name', async () => {
+          const page = await open('/docs/blocks/');
+          const block = (at) => page.locator('[data-live]').nth(at);
+          const inside = (at) => block(at).frameLocator('iframe');
+          const near = (at) => block(at).scrollIntoViewIfNeeded();
+
+          await near(0);
+          const signIn = block(0).getByRole('button', { name: 'Sign in' });
+          const email = block(0).getByRole('textbox', { name: 'Email', exact: true });
+          const password = block(0).getByRole('textbox', { name: 'Password', exact: true });
+          await signIn.click();
+          await block(0).getByText('Write the whole address, with an @.').waitFor();
+          assert.equal(await page.evaluate(() => document.activeElement.name), 'email');
+          await email.fill('nadia@example.com');
+          await password.fill('assam');
+          await signIn.click();
+          await block(0).getByText('Email and password do not fit').waitFor();
+          await password.fill('darjeeling');
+          await signIn.click();
+          await block(0).getByText('You are in.').waitFor();
+          assert.equal(await block(0).getByRole('alert').count(), 0);
+
+          await near(1);
+          const rows = inside(1).locator('tbody tr');
+          const total = inside(1).getByRole('columnheader', { name: /Total/ });
+          await total.getByRole('button').click();
+          assert.equal(await total.getAttribute('aria-sort'), 'descending');
+          assert.match(await rows.first().innerText(), /Amara Okafor/);
+          await inside(1).getByRole('button', { name: /3/ }).click();
+          assert.equal(await rows.count(), 1);
+          const search = inside(1).getByRole('searchbox', { name: 'Search orders' });
+          await search.fill('ow');
+          assert.equal(await rows.count(), 2);
+          await search.fill('zzz');
+          await inside(1).getByRole('button', { name: 'Show all orders' }).click();
+          await inside(1).getByText('11 orders').waitFor();
+          assert.equal(await search.inputValue(), '');
+          assert.ok(await search.evaluate((field) => field === document.activeElement));
+          await inside(1).getByRole('combobox', { name: 'State' }).click();
+          await inside(1).getByRole('option', { name: 'Late' }).click();
+          await inside(1).getByText('2 orders').waitFor();
+
+          await near(2);
+          await inside(2).getByRole('textbox', { name: 'Name', exact: true }).waitFor();
+          await inside(2).getByRole('button', { name: 'Save' }).click();
+          await inside(2).getByText('Your profile is saved').first().waitFor();
+          await inside(2).getByRole('switch', { name: 'Send a text when a parcel leaves' }).click();
+          await inside(2).getByRole('button', { name: 'Delete the account' }).click();
+          await inside(2).getByRole('alertdialog', { name: 'Delete your account?' }).waitFor();
+          assert.deepEqual(page.errors, []);
+        });
+
+      if (name === 'ui')
+        test('the other blocks work too, and the focus is never lost', async () => {
+          const page = await open('/docs/blocks/');
+          const block = (at) => page.locator('[data-live]').nth(at);
+          const inside = (at) => block(at).frameLocator('iframe');
+          const near = (at) => block(at).scrollIntoViewIfNeeded();
+          const hasFocus = (locator) => locator.evaluate((element) => element.contains(document.activeElement) && document.activeElement !== document.body);
+
+          // Make an account
+          await near(3);
+          const account = block(3);
+          await account.getByRole('textbox', { name: 'Email', exact: true }).fill('nadia@example.com');
+          await account.getByRole('textbox', { name: 'Password', exact: true }).fill('short');
+          await account.getByRole('button', { name: 'Go on' }).click();
+          await account.getByText('Use at least 8 letters for the password.').waitFor();
+          await account.getByRole('textbox', { name: 'Password', exact: true }).fill('long enough');
+          await account.getByRole('button', { name: 'Go on' }).click();
+          await account.getByText('We sent six digits to nadia@example.com.').waitFor();
+          await account.getByRole('textbox').first().click();
+          await page.keyboard.type('111111');
+          await account.getByText('This is not the code.').waitFor();
+          await account.getByRole('button', { name: 'Another address' }).click();
+          assert.equal(await account.getByText('This is not the code.').count(), 0);
+          await account.getByRole('textbox', { name: 'Password', exact: true }).fill('long enough');
+          await account.getByRole('button', { name: 'Go on' }).click();
+          await account.getByText('We sent six digits').waitFor();
+          await account.getByRole('textbox').first().click();
+          await page.keyboard.type('123456');
+          await account.getByText('Your account is ready.').waitFor();
+          assert.ok(await hasFocus(account.getByRole('heading', { name: 'Welcome' })));
+
+          // The first page of an office
+          await near(4);
+          await chooseDevice(page, block(4), 'Phone, 390 px');
+          await inside(4).getByRole('button', { name: 'Pages' }).click();
+          await inside(4).getByRole('dialog').getByRole('link', { name: 'Customers' }).waitFor();
+          await page.keyboard.press('Escape');
+          await inside(4).getByRole('dialog').waitFor({ state: 'hidden' });
+          assert.ok(await hasFocus(inside(4).getByRole('button', { name: 'Pages' })));
+
+          // An order
+          await near(5);
+          await inside(5).getByRole('button', { name: 'Call off' }).click();
+          await inside(5).getByRole('button', { name: 'Call it off' }).click();
+          await inside(5).getByText('We will not send this order.').waitFor();
+          await inside(5).getByRole('alertdialog').waitFor({ state: 'hidden' });
+          assert.ok(await hasFocus(inside(5).getByRole('heading', { name: 'Order 1049' })));
+
+          // A basket
+          await near(6);
+          const basket = block(6);
+          await basket.getByText('€47').waitFor();
+          await basket.getByRole('spinbutton', { name: 'Bags of Assam' }).fill('3');
+          await page.keyboard.press('Tab');
+          await basket.getByText('€63').waitFor();
+          await basket.getByRole('button', { name: 'Take out Assam' }).click();
+          await basket.getByText('€39').waitFor();
+          assert.ok(await hasFocus(basket.getByRole('button', { name: 'Bring back Assam' })));
+          await basket.getByRole('button', { name: 'Bring back Assam' }).click();
+          await basket.getByText('€63').waitFor();
+          assert.ok(await hasFocus(basket.getByRole('heading', { name: 'Your basket' })));
+          for (const tea of ['Darjeeling', 'Assam', 'Jasmine']) await basket.getByRole('button', { name: `Take out ${tea}` }).click();
+          await basket.getByText('Nothing in it yet').waitFor();
+
+          // Check out
+          await near(7);
+          const order = block(7);
+          await order.getByRole('textbox', { name: 'Name', exact: true }).fill('Nadia Rahman');
+          await order.getByRole('textbox', { name: 'Street and number' }).fill('Lake Road 12');
+          await order.getByRole('button', { name: 'Go on' }).click();
+          assert.ok(await hasFocus(order.getByRole('heading', { name: 'Payment' })));
+          await order.getByRole('radio', { name: 'At the door' }).click();
+          await order.getByRole('button', { name: 'Back' }).click();
+          assert.equal(await order.getByRole('textbox', { name: 'Name', exact: true }).inputValue(), 'Nadia Rahman');
+          await order.getByRole('button', { name: 'Go on' }).click();
+          assert.ok(await order.getByRole('radio', { name: 'At the door' }).isChecked());
+          await order.getByRole('button', { name: 'Go on' }).click();
+          await order.getByText('€42').waitFor();
+          await order.getByRole('button', { name: 'Order and pay' }).click();
+          await order.getByText('Your tea leaves tomorrow.').waitFor();
+
+          // People and their rights
+          await near(8);
+          const ask = inside(8).getByRole('textbox', { name: 'Email', exact: true });
+          await ask.fill('mei@example.com');
+          await inside(8).getByRole('button', { name: 'Ask in' }).click();
+          await inside(8).getByText('This person is here already.').waitFor();
+          await ask.fill('amara@example.com');
+          await inside(8).getByRole('button', { name: 'Ask in' }).click();
+          await inside(8).getByText('We wrote to amara@example.com').first().waitFor();
+          assert.equal(await ask.inputValue(), '');
+          await inside(8).getByRole('combobox', { name: 'What Mei Tanaka may do' }).click();
+          await inside(8).getByRole('option', { name: 'Can change' }).click();
+          await inside(8).getByRole('button', { name: 'Take out Jonas Weber' }).click();
+          await inside(8).getByRole('alertdialog').getByRole('button', { name: 'Take out' }).click();
+          await inside(8).getByRole('alertdialog').waitFor({ state: 'hidden' });
+          assert.equal(await inside(8).getByText('jonas@example.com').count(), 0);
+          assert.match(await inside(8).getByRole('combobox', { name: 'What Mei Tanaka may do' }).innerText(), /Can change/);
+          assert.ok(await hasFocus(ask));
+
+          // Send photos
+          await near(9);
+          const photo = (name, mimeType) => ({ name, mimeType, buffer: Buffer.from('tea') });
+          await block(9).locator('input[type=file]').setInputFiles([photo('leaf.png', 'image/png'), photo('cup.png', 'image/png')]);
+          await block(9).getByText('Sent').nth(1).waitFor();
+          await block(9).getByRole('button', { name: /leaf\.png/ }).click();
+          assert.equal(await block(9).getByText('leaf.png').count(), 0);
+          assert.deepEqual(page.errors, []);
+        });
+
       if (name === 'css')
         test('a colour is copied as it will be used, and the examples of the guides move', async () => {
           let page = await open('/docs/colours/');
@@ -200,11 +367,13 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
 
           page = await open('/docs/widths/');
-          const card = page.locator('[data-live] article');
-          await card.scrollIntoViewIfNeeded();
+          const example = page.locator('[data-live]').first();
+          await example.scrollIntoViewIfNeeded();
+          const card = example.frameLocator('iframe').locator('article');
           const direction = () => card.evaluate((element) => getComputedStyle(element).flexDirection);
+          await chooseDevice(page, example, 'Phone, 390 px');
           assert.equal(await direction(), 'column');
-          await page.getByRole('slider').fill('600');
+          await chooseDevice(page, example, 'Tablet, 768 px');
           assert.equal(await direction(), 'row');
           assert.deepEqual(page.errors, []);
 
@@ -983,7 +1152,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await live(0).getByLabel('Search').pressSequentially('Assam');
           await says(0, 'Searching for: Assam');
           await live(1).scrollIntoViewIfNeeded();
-          await says(1, `This window is ${await page.evaluate(() => innerWidth)} pixels wide.`);
+          await chooseDevice(page, live(1), 'Phone, 390 px');
+          await live(1).frameLocator('iframe').getByText('This window is 390 pixels wide.').waitFor();
           await live(2).scrollIntoViewIfNeeded();
           await says(2, '3 bags in the basket');
           assert.equal(await live(2).getByText('Take out all teas?').isVisible(), false);

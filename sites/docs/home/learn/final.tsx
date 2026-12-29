@@ -48,7 +48,7 @@ const NewOrder = () => {
 };
 
 const tag =
-  'cursor-pointer rounded-s-full rounded-e-md border-2 border-turmeric-600 py-1 ps-4 pe-3 text-base ' +
+  'cursor-pointer rounded-control rounded-ee-corner border border-turmeric-600 px-4 py-1 text-base ' +
   'data-[state=on]:bg-turmeric-300 data-[state=on]:font-semibold data-[state=on]:text-black';
 
 const Orders = () => {

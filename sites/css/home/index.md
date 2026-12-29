@@ -4,7 +4,7 @@ home: true
 
 # The classes you know. Safe by default.
 
-Style your page with the class names of Tailwind CSS, 62 classes for finished parts, and a compiler that refuses what is not safe.
+Style your page with the class names of Tailwind CSS, 63 classes for finished parts, and a compiler that refuses what is not safe.
 
 ```sh tab=npm
 npm install @brishstack/css

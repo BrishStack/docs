@@ -14,7 +14,7 @@ const orders = [
 ];
 
 const tag =
-  'cursor-pointer rounded-s-full rounded-e-md border-2 border-turmeric-600 py-1.5 ps-4 pe-3 ' +
+  'cursor-pointer rounded-control rounded-ee-corner border border-turmeric-600 px-4 py-1.5 ' +
   'data-[state=on]:bg-turmeric-300 data-[state=on]:font-semibold data-[state=on]:text-black';
 
 export default () => {

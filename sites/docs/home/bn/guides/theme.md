@@ -17,7 +17,7 @@ export default () => {
         Dark
         <Switch checked={dark()} onCheckedChange={setDark} />
       </label>
-      <ThemeScope class={dark() ? 'dark' : 'light'}>
+      <ThemeScope class={`rounded-panel ${dark() ? 'dark' : 'light'}`}>
         <div class="card bg-surface p-5 text-ink">
           <h2 class="flex items-center gap-2 text-lg font-semibold">
             <LeafIcon class="text-success-text" /> সিলেট গ্রিন

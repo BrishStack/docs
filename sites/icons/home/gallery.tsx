@@ -56,8 +56,8 @@ export const Gallery = (props: { tall?: boolean }) => {
           <div class="flex gap-1" role="group" aria-label="Style">
             <For each={['Stroke', 'Fill']}>{(name, at) => <button type="button" class="btn btn-ghost min-h-11 aria-pressed:bg-soft aria-pressed:font-semibold" aria-pressed={String(fill() === (at() === 1))} onClick={() => setFill(at() === 1)}>{name}</button>}</For>
           </div>
-          <label class="flex items-center gap-2.5 text-base">Size<input type="range" min="16" max="48" step="2" value={size()} onInput={(event) => setSize(Number((event.currentTarget as HTMLInputElement).value))} class="h-8 w-24 accent-ink" /></label>
-          <label class={`flex items-center gap-2.5 text-base ${fill() ? 'opacity-50' : ''}`}>Line<input type="range" min="1" max="2.5" step=".25" disabled={fill()} value={line()} onInput={(event) => setLine(Number((event.currentTarget as HTMLInputElement).value))} class="h-8 w-24 accent-ink" /></label>
+          <label class="flex items-center gap-2.5 text-base">Size<input type="range" min="16" max="48" step="2" value={size()} onInput={(event) => setSize(Number((event.currentTarget as HTMLInputElement).value))} class="range w-24" /></label>
+          <label class={`flex items-center gap-2.5 text-base ${fill() ? 'opacity-50' : ''}`}>Line<input type="range" min="1" max="2.5" step=".25" disabled={fill()} value={line()} onInput={(event) => setLine(Number((event.currentTarget as HTMLInputElement).value))} class="range w-24" /></label>
           <div class="flex gap-1" role="group" aria-label="Colour">
             <For each={colours}>{([name, value], at) => <button type="button" aria-label={name} aria-pressed={String(colour() === at())} onClick={() => setColour(at())} class="size-8 cursor-pointer rounded-full border-4 border-surface aria-pressed:outline-2 aria-pressed:outline-ink" style={`background:${value}`} />}</For>
           </div>

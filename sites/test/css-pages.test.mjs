@@ -72,3 +72,20 @@ test('every class in the guides exists', () => {
   assert.ok(found > 400, `only ${found}`);
   assert.deepEqual(wrong, []);
 });
+
+test('no live example on any site shows a box, dot, slider or list as the browser draws it', () => {
+  const root = join(import.meta.dirname, '../../..');
+  const files = globSync(['{js,css,ui,primitives,icons,router,press}/docs/**/*.md', 'docs/sites/*/{pages,home}/**/*.{md,tsx}'], { cwd: root });
+  assert.ok(files.length > 200);
+  const plain = [];
+  for (const file of files) {
+    const text = readFileSync(join(root, file), 'utf8');
+    const examples = file.endsWith('.tsx') ? [text] : (text.match(/^```\w+[^\n]*\blive\b[\s\S]*?^```/gm) ?? []);
+    for (const [tag, name] of examples.join('\n').matchAll(/<(input|select)\b(?:=>|[^>])*>/g)) {
+      const type = name === 'select' ? name : /type="(range|checkbox|radio)"/.exec(tag)?.[1];
+      const own = type === 'checkbox' ? 'checkbox|toggle' : type;
+      if (type && !new RegExp(`class="(?:[^"]* )?(?:${own})[ "]`).test(tag)) plain.push(`${file}: ${tag}`);
+    }
+  }
+  assert.deepEqual(plain, []);
+});
