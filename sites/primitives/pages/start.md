@@ -129,6 +129,21 @@ Do you want your editor to find mistakes? [Add the types](https://js.brishstack.
 
 There is one package for all of them, but your page gets only those that you import. With `@brishstack/primitives/dialog` alone, no menu and no calendar is in it. [What each import is called](components.md)
 
+## Add what you need
+
+Each is a package of its own, and nothing of it is in your app until you install it.
+
+| You want | Install | Guide |
+| --- | --- | --- |
+| styles by classes, such as `flex` and `p-4` | `npm install @brishstack/css` | [css](https://css.brishstack.com/docs/start) |
+| finished components: dialogs, menus, tables | `npm install @brishstack/ui` | [ui](https://ui.brishstack.com/docs/start) |
+| icons | `npm install @brishstack/icons` | [icons](https://icons.brishstack.com/docs/start) |
+| more than one page, without a reload | `npm install @brishstack/router` | [router](https://router.brishstack.com/docs/start) |
+| data with levels in one place, also saved in the browser | `npm install @brishstack/store` | [the store](https://js.brishstack.com/docs/store) |
+| mistakes shown in your editor | `npm install --save-dev typescript` | [types](https://js.brishstack.com/docs/start#types-in-your-editor) |
+
+`@brishstack/ui` is made with primitives, so you do not need both in your list. Do you use pnpm, Yarn or Bun? The Start page of each package has its command.
+
 ## Next
 
 - [Your first component](index.md): what each part of the dialog does

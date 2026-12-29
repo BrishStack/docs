@@ -98,6 +98,20 @@ npx bscss build src/app.css -o out.css --watch
 
 Then link `out.css` in your page. For a page with no build at all, see [in the browser](/docs/in-the-browser).
 
+## Add what you need
+
+Each is a package of its own, and nothing of it is in your app until you install it.
+
+| You want | Install | Guide |
+| --- | --- | --- |
+| a page that changes by itself, made of components | `npm install @brishstack/web` | [js](https://js.brishstack.com/docs/start) |
+| finished components: dialogs, menus, tables | `npm install @brishstack/ui` | [ui](https://ui.brishstack.com/docs/start) |
+| icons | `npm install @brishstack/icons` | [icons](https://icons.brishstack.com/docs/start) |
+| more than one page, without a reload | `npm install @brishstack/router` | [router](https://router.brishstack.com/docs/start) |
+| a site for your guides, from Markdown | `npm install --save-dev @brishstack/press` | [press](https://press.brishstack.com/docs/getting-started) |
+
+Do you use pnpm, Yarn or Bun? The Start page of each package has its command.
+
 ## Next
 
 - [Styling with classes](/docs): colours and other values of your own

@@ -103,6 +103,19 @@ No app yet? [Make one](https://js.brishstack.com/docs/start), and come back.
 
 Copy one file to your site, or take the SVG files: see [custom element](element.md#without-a-build) and [files and the sprite](files.md).
 
+## Add what you need
+
+Each is a package of its own, and nothing of it is in your app until you install it.
+
+| You want | Install | Guide |
+| --- | --- | --- |
+| styles by classes, such as `flex` and `p-4` | `npm install @brishstack/css` | [css](https://css.brishstack.com/docs/start) |
+| a page that changes by itself, made of components | `npm install @brishstack/web` | [js](https://js.brishstack.com/docs/start) |
+| finished components: dialogs, menus, tables | `npm install @brishstack/ui` | [ui](https://ui.brishstack.com/docs/start) |
+| more than one page, without a reload | `npm install @brishstack/router` | [router](https://router.brishstack.com/docs/start) |
+
+`@brishstack/ui` brings the icons along. Do you use pnpm, Yarn or Bun? The Start page of each package has its command.
+
 ## Next
 
 - [Your first icon](index.md): which form for which app, and how to find a name

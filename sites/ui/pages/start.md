@@ -126,6 +126,19 @@ Do you want your editor to find mistakes? [Add the types](https://js.brishstack.
 | the behaviour, without a look | install only [`@brishstack/primitives`](https://primitives.brishstack.com/docs/start) |
 | the icons | install only [`@brishstack/icons`](https://icons.brishstack.com/docs/start) |
 
+## Add what you need
+
+Each is a package of its own, and nothing of it is in your app until you install it.
+
+| You want | Install | Guide |
+| --- | --- | --- |
+| more than one page, without a reload | `npm install @brishstack/router` | [router](https://router.brishstack.com/docs/start) |
+| data with levels in one place, also saved in the browser | `npm install @brishstack/store` | [the store](https://js.brishstack.com/docs/store) |
+| mistakes shown in your editor | `npm install --save-dev typescript` | [types](https://js.brishstack.com/docs/start#types-in-your-editor) |
+| a site for your guides, from Markdown | `npm install --save-dev @brishstack/press` | [press](https://press.brishstack.com/docs/getting-started) |
+
+The styles, the icons and the primitives are here already: `@brishstack/ui` brought them. Do you use pnpm, Yarn or Bun? The Start page of each package has its command.
+
 ## Next
 
 - [Your first screen](index.md): a form that says what is wrong

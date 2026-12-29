@@ -123,3 +123,18 @@ for (const [name, use] of Object.entries(starts))
     await use(page);
     assert.deepEqual(errors, []);
   });
+
+test('each package shows what can be added to it, by its right name and with its guide', () => {
+  const pages = { js: join(js, 'docs/start.md'), press: join(js, '../press/docs/getting-started.md') };
+  for (const site of ['js', 'css', 'icons', 'primitives', 'ui', 'router', 'press']) {
+    const text = readFileSync(pages[site] ?? join(sites, site, 'pages/start.md'), 'utf8').split('## Add what you need')[1]?.split('\n## ')[0];
+    assert.ok(text, `${site} has no such list`);
+    const rows = [...text.matchAll(/^\| .* \| `npm install (?:--save-dev )?([^`]+)` \| \[.*\]\((\S+)\) \|$/gm)];
+    assert.ok(rows.length >= 3, site);
+    for (const [, id, guide] of rows) {
+      assert.notEqual(id, `@brishstack/${site}`);
+      assert.ok([join(sites, '../node_modules', id), join(js, 'node_modules', id)].some(existsSync), `${site}: there is no ${id}`);
+      assert.match(guide, /^(?:https:\/\/\w+\.brishstack\.com\/docs\/|store\.md$|#)/, `${site}: ${guide}`);
+    }
+  }
+});

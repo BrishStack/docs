@@ -142,6 +142,21 @@ render(() => <RouterView router={router} />, document.querySelector('main')!);
 
 No app yet? [Make one](https://js.brishstack.com/docs/start), and come back.
 
+## Add what you need
+
+Each is a package of its own, and nothing of it is in your app until you install it.
+
+| You want | Install | Guide |
+| --- | --- | --- |
+| a page that changes by itself, made of components | `npm install @brishstack/web` | [js](https://js.brishstack.com/docs/start) |
+| styles by classes, such as `flex` and `p-4` | `npm install @brishstack/css` | [css](https://css.brishstack.com/docs/start) |
+| finished components: dialogs, menus, tables | `npm install @brishstack/ui` | [ui](https://ui.brishstack.com/docs/start) |
+| icons | `npm install @brishstack/icons` | [icons](https://icons.brishstack.com/docs/start) |
+| data with levels in one place, also saved in the browser | `npm install @brishstack/store` | [the store](https://js.brishstack.com/docs/store) |
+| mistakes shown in your editor | `npm install --save-dev typescript` | [types](https://js.brishstack.com/docs/start#types-in-your-editor) |
+
+Do you use pnpm, Yarn or Bun? The Start page of each package has its command.
+
 ## Next
 
 - [Your first routes](index.md): what each part does, and how your editor finds a wrong link

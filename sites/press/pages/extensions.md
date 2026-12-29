@@ -6,6 +6,10 @@ Every site stays plain static HTML by default. When you want smoother page chang
 
 Set `softNav: true` in `press.config.ts` to move between pages without a full reload using `@brishstack/router/core`.
 
+```sh
+npm install @brishstack/router
+```
+
 ```ts press.config.ts
 import { defineConfig } from '@brishstack/press';
 
