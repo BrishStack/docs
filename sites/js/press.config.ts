@@ -10,7 +10,7 @@ export default site('js', {
   ],
   side: {
     '/docs': [
-      { text: 'First steps', pages: ['index', 'examples'] },
+      { text: 'First steps', pages: ['index', 'signals', 'components', 'lists', 'examples'] },
       { text: 'Building pages', pages: ['dom', 'compiler', 'async'] },
       { text: 'Whole apps', pages: ['store', 'server', 'security'] },
       { text: 'Look it up', pages: ['reference', 'reference-web', 'reference-store', 'errors'] },

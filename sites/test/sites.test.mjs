@@ -582,6 +582,67 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         });
       }
 
+      if (name === 'js')
+        test('the examples of the first guides do what the text beside them says', async () => {
+          let page = await open('/docs/signals/');
+          const live = (at) => page.locator('[data-live]').nth(at);
+          const press = (at, label) => live(at).getByRole('button', { name: label, exact: true }).click();
+          const says = (at, text) => live(at).getByText(text).first().waitFor();
+          await live(0).scrollIntoViewIfNeeded();
+          await press(0, 'Pour');
+          await says(0, 'Cups: 2');
+          await live(1).scrollIntoViewIfNeeded();
+          await live(1).getByLabel('Price of one').fill('5');
+          await says(1, 'Together: 10');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/components/');
+          await live(0).scrollIntoViewIfNeeded();
+          await press(0, 'Assam: 0');
+          await says(0, 'Assam: 1');
+          await says(0, 'Sencha: 0');
+          await live(1).scrollIntoViewIfNeeded();
+          await press(1, 'Another tea');
+          await says(1, 'Follows: Sencha');
+          await says(1, 'Stays: Assam');
+          await live(2).scrollIntoViewIfNeeded();
+          await press(2, 'More');
+          await says(2, 'Cups: 3');
+          await live(3).scrollIntoViewIfNeeded();
+          await says(3, 'Fresh Darjeeling');
+          await live(4).scrollIntoViewIfNeeded();
+          await says(4, 'Steeping for 1 s');
+          await press(4, 'Pour');
+          await says(4, 'Ready.');
+          await press(4, 'Steep again');
+          await says(4, 'Steeping for 0 s');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/lists/');
+          await live(0).scrollIntoViewIfNeeded();
+          await says(0, 'Closed. Come back at nine.');
+          await press(0, 'Open the shop');
+          await says(0, 'Come in, the water is hot.');
+          await live(1).scrollIntoViewIfNeeded();
+          for (const _ of [1, 2]) await press(1, 'One more minute');
+          await says(1, '2 min: just right.');
+          for (const _ of [1, 2, 3]) await press(1, 'One more minute');
+          await says(1, '5 min: bitter.');
+          await live(2).scrollIntoViewIfNeeded();
+          const row = await live(2).getByRole('listitem').first().elementHandle();
+          await press(2, 'Add one on top');
+          await says(2, '1. Tea 3');
+          assert.match(await row.textContent(), /^2\. Assam/); // the same element, one place lower
+          for (const _ of [1, 2, 3]) await live(2).getByRole('button', { name: 'Sell' }).first().click();
+          await says(2, 'All sold.');
+          await live(3).scrollIntoViewIfNeeded();
+          await live(3).getByLabel('Guest 1').click();
+          await page.keyboard.press('End');
+          await page.keyboard.type(' Lovelace');
+          await says(3, 'Tea for Ada Lovelace and Grace');
+          assert.deepEqual(page.errors, []);
+        });
+
       test('without a script the page can be read, and the footer shows the name', async () => {
         const page = await open('/', { javaScriptEnabled: false });
         assert.ok(await page.locator('header').isVisible());
