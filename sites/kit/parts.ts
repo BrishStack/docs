@@ -34,6 +34,9 @@ const footer = [
 const toSites = (text: string) =>
   text
     .replaceAll('https://ui.brishstack.com/builder/', builder)
+    // The README of js lists every function. The site has pages for them.
+    .replaceAll('https://github.com/BrishStack/js/blob/main/README.md#reactive-core', `${address('js')}/docs/reference/`)
+    .replaceAll('https://github.com/BrishStack/js/blob/main/README.md#store', `${address('js')}/docs/reference-store/`)
     .replace(/https:\/\/(\w+)\.brishstack\.com/g, (all, name) => (name in sites ? address(name) : all))
     .replace(/https:\/\/github\.com\/BrishStack\/(\w+)\/blob\/main\/docs\/([\w-]+)\.md/g, (all, name, page) =>
       name in sites && !['engine', 'releasing'].includes(page) ? `${address(name)}/docs/${page === 'index' ? '' : `${page}/`}` : all);
