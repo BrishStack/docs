@@ -107,11 +107,14 @@
   @media (prefers-reduced-motion: reduce) { .kit-chip { transition: none; } }
 
   /* Search dialog — liquid glass overlay matching the mega menu. */
+  dialog.press-search { background: none; }
   dialog.press-search::backdrop { background: light-dark(rgb(226 232 240 / .36), rgb(2 6 14 / .52)); backdrop-filter: blur(8px) saturate(150%); -webkit-backdrop-filter: blur(8px) saturate(150%); }
   dialog.press-search .panel { border: 1px solid var(--glass-border); border-radius: var(--radius-panel); border-end-end-radius: var(--radius-corner); background: linear-gradient(135deg, light-dark(rgb(255 255 255 / .84), rgb(24 30 42 / .62)), light-dark(rgb(255 255 255 / .7), rgb(12 16 24 / .54))); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); overflow: hidden; }
+  /* In the middle and at one height on every site, whatever stands next to its button. `[dir]` for right to left too. */
+  [dir] dialog.press-search .panel { inset: 14vh 0 auto; width: min(44rem, 100vw - 2rem); max-height: min(34rem, var(--room, 100dvh) - 14vh - 1rem); margin-inline: auto; }
   dialog.press-search .field { border-bottom-color: light-dark(rgb(15 23 42 / .08), rgb(255 255 255 / .1)); background: light-dark(rgb(255 255 255 / .36), rgb(255 255 255 / .04)); }
   dialog.press-search .hits [role="option"] { border-radius: var(--radius-row); border-end-end-radius: var(--radius-corner); }
-  dialog.press-search .hits [role="option"]:is(:hover, [aria-selected="true"]) { background: light-dark(rgb(255 255 255 / .68), rgb(255 255 255 / .11)); box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .14)); }
+  dialog.press-search .hits [role="option"]:is(:hover, [aria-selected="true"]) { background: light-dark(rgb(15 23 42 / .07), rgb(255 255 255 / .11)); box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .14)); }
   dialog.press-search .keys { border-top-color: light-dark(rgb(15 23 42 / .08), rgb(255 255 255 / .1)); background: light-dark(rgb(255 255 255 / .3), rgb(255 255 255 / .03)); }
 
   /* Swiss sidebar: no fills, no rounding. A hairline rail; the current page gets a solid ink bar. */

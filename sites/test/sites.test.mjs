@@ -95,6 +95,58 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         if (waitForRain) await page.waitForFunction(() => document.querySelector('.rain')?.classList.contains('ready'));
       };
 
+      test('the search of the header opens in the middle, finds, and gives the focus back, at every width', async () => {
+        const guide = pages.find((path) => /^\/(docs\/)?[a-z-]+\/$/.test(path) && !/playground|tutorial/.test(path));
+        const word = { docs: 'signal', js: 'signal', css: 'colour', primitives: 'dialog', icons: 'icon', ui: 'button', router: 'route', press: 'search' }[name];
+        for (const path of ['/', guide])
+          for (const width of [1280, 820, 390, 320]) {
+            const where = `${path} at ${width}`;
+            const page = await open(path, { viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+            if (name === 'docs' && path === '/') await page.waitForFunction(() => window.__macos);
+            const button = page.locator('header [data-search-button]');
+            const input = page.locator('.press-search input');
+            // Nothing in the bar stands over something else.
+            const over = await page.evaluate(() => {
+              const all = [...document.querySelectorAll('.brand, .family > summary, .tools > *, .press-bar > .side summary')].map((each) => each.getBoundingClientRect()).filter((box) => box.width);
+              return all.some((a, at) => all.slice(at + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+            });
+            assert.equal(over, false, `${where}: the header has no room`);
+            await button.click();
+            await input.fill(word);
+            const chosen = page.locator('.press-search [role=option][aria-selected=true]');
+            await page.locator('.press-search [role=option] mark').first().waitFor();
+            const box = await page.locator('.press-search .panel').boundingBox();
+            const seen = await page.evaluate(() => document.querySelector('.press-search').clientWidth);
+            assert.ok(Math.abs(box.x - (seen - box.x - box.width)) <= 1, `${where}: ${box.x} on the left, ${seen - box.x - box.width} on the right`);
+            assert.ok(box.x >= 0 && box.y >= 0 && box.y + box.height <= 800, `${where}: the box is cut`);
+            const first = await chosen.getAttribute('id');
+            assert.equal(await input.getAttribute('aria-activedescendant'), first);
+            await page.keyboard.press('ArrowDown');
+            assert.notEqual(await chosen.getAttribute('id'), first, where);
+            assert.equal(await input.getAttribute('aria-activedescendant'), await chosen.getAttribute('id'));
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => !document.querySelector('.press-search').open);
+            assert.ok(await button.evaluate((each) => each === document.activeElement), `${where}: the focus is lost`);
+            for (const key of ['/', 'Control+k']) {
+              await page.keyboard.press(key);
+              await page.waitForFunction(() => document.querySelector('.press-search').open);
+              await page.keyboard.press('Escape');
+              await page.waitForFunction(() => !document.querySelector('.press-search').open);
+            }
+            await button.click();
+            await input.fill(word);
+            await page.locator('.press-search [role=option] mark').first().waitFor();
+            const to = await chosen.evaluate((each) => each.dataset.href || each.href);
+            // The home page of docs finds packages first, which are on other sites.
+            if (new URL(to).port === new URL(page.url()).port) {
+              await page.keyboard.press('Enter');
+              await page.waitForURL(to);
+            }
+            assert.deepEqual(page.errors, []);
+            await page.context().close();
+          }
+      });
+
       for (const colorScheme of ['light', 'dark'])
         test(`every page works, can be read and fits, ${colorScheme}`, async () => {
           assert.ok(pages.length > 1);
@@ -793,11 +845,21 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             ['words we use', 'Words we use', '/words/'],
           ]) {
             await page.locator('.press-search input').fill(words);
-            const hit = page.locator('.spot-hit', { has: page.getByText(title, { exact: true }) });
+            const hit = page.locator('.spot-hit', { has: page.getByText(title, { exact: true }) }).first();
             await hit.waitFor();
             assert.ok((await hit.getAttribute('data-href')).endsWith(to), title);
           }
-          await page.locator('.spot-hit', { hasText: 'Words we use' }).click();
+          // What fits best comes first, not what only says the word somewhere.
+          await page.locator('.press-search input').fill('signal');
+          await page.locator('.spot-hit mark').first().waitFor();
+          assert.match(await page.locator('.spot-hit').first().textContent(), /signals?\b/i);
+          await page.locator('.press-search input').fill('ui');
+          await page.locator('.spot-hit[aria-selected=true]', { hasText: '@brishstack/ui' }).waitFor();
+          await page.locator('.press-search input').fill('zzqqxx');
+          await page.locator('.press-search [role=status]', { hasText: 'No guide has all of these words' }).waitFor();
+          assert.equal(await page.locator('.spot-hit').count(), 0);
+          await page.locator('.press-search input').fill('words we use');
+          await page.locator('.spot-hit', { hasText: 'Words we use' }).first().click();
           await page.waitForURL('**/words/');
           assert.deepEqual(page.errors, []);
         });

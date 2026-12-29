@@ -4,7 +4,6 @@ const WORDS = {
   // Windows
   Close: 'বন্ধ করুন', Copy: 'Copy করুন', Test: 'Test করুন', 'Appearance mode': 'Light বা dark mode',
   // Search
-  'No matching windows, guides, or packages.': 'কিছু পাওয়া গেল না। অন্য শব্দ দিয়ে search করুন।',
   'Open live @brishstack/js editor & preview window': 'Code লিখুন, পাশেই result দেখুন',
   'Open interactive brishstack / bstack terminal': 'Terminal-এ brishstack / bstack command চালিয়ে দেখুন',
   'Browse all 336 icons (stroke & fill) with live inspector': '৩৩৬টা icon, search করে সোজা copy করুন',
@@ -103,7 +102,7 @@ export function say(english) {
 }
 
 const ROOTS = '#macDesktop, #macToast, #macCard, .press-search .hits';
-const NOT = '#bshScreen, pre';
+const NOT = '#bshScreen, pre, .spot-text';
 const NAMES = ['aria-label', 'title', 'placeholder'];
 const root = document.documentElement;
 const docs = JSON.parse(document.getElementById('macDesktop').dataset.dockConfig).urls.docs.replace(/\/$/, '');

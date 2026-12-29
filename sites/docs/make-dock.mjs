@@ -21,6 +21,9 @@ fs.mkdirSync(assetsDir, { recursive: true });
 fs.copyFileSync(path.join(here, 'dock.css'), path.join(assetsDir, 'dock.css'));
 fs.copyFileSync(path.join(here, 'dock-bn.js'), path.join(assetsDir, 'dock-bn.js'));
 
+// The search of the home page finds guides as that of every other page does.
+fs.copyFileSync(path.join(here, '../../node_modules/@brishstack/press/dist/search/search.js'), path.join(assetsDir, 'search.js'));
+
 // The dock says about each package what its guide and its package.json say.
 const repos = path.join(here, '../../..');
 const facts = {};

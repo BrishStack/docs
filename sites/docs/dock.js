@@ -216,67 +216,96 @@
     })),
   ];
 
-  // The pages of all sites, from the file that the search of every other page reads. It comes with the first letter typed.
-  let guides = [];
+  // The pages of all sites and the search of every other page. They come with the first letter typed.
+  let guides;
+  let findIn;
   let guidesFrom;
+  let guideTries = 0;
   async function loadGuides() {
     const from = document.querySelector('[data-search]')?.dataset.search;
     if (!from || from === guidesFrom) return;
     guidesFrom = from;
-    const pages = await import(from).then((file) => file.default, () => null);
+    guides = undefined;
+    searchDlg.dataset.state = 'waiting';
+    // A browser may remember that an address failed, so each try has its own.
+    const tried = `?${guideTries++}`;
+    const [pages, engine] = await Promise.all([import(from + tried), import('/assets/search.js' + tried)]).catch(() => []);
     if (from !== guidesFrom) return;
-    if (!pages) guidesFrom = undefined;
-    guides = pages ?? [];
-    if (searchDlg?.open) renderSpotlight(searchInput?.value);
+    if (engine) {
+      guides = engine.openIndex(pages.default);
+      findIn = engine.search;
+    } else guidesFrom = undefined;
+    searchDlg.dataset.state = engine ? 'ready' : 'failed';
+    if (searchDlg.open) renderSpotlight(searchInput.value);
   }
-  /** Pages with all the words in their title, and then those with a heading or a name that has them. */
-  function findGuides(q) {
-    const words = q.split(/\s+/);
-    const all = (text) => words.every((word) => text.toLowerCase().includes(word));
-    const path = (href) => href.replace(__DOCS, '').replace(/^\/bn\//, '/');
-    const known = new Set(SPOTLIGHT_ITEMS.map((it) => it.href && path(it.href)));
-    const [first, second] = [[], []];
-    for (const [title, href, parts] of guides) {
-      if (known.has(path(href))) continue;
-      const own = href.startsWith('/');
-      const item = { id: href, title, sub: '', badge: 'Guide', mark: 'brish', href: own ? location.origin + href : href, lang: own ? '' : 'en' };
-      if (all(title)) first.push(item);
-      else {
-        const part = parts.find(([id, heading, , names]) => id && all(title + ' ' + heading + ' ' + names));
-        if (part) second.push({ ...item, sub: part[1], href: item.href + '#' + encodeURIComponent(part[0]) });
-      }
-    }
-    return [...first, ...second].slice(0, 20);
+  const wordsIn = (text) => text.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+  /** Whether each of these words starts one of the text, in English or, in Bangla, in both. */
+  const fits = (words, text) => {
+    const all = wordsIn(`${text} ${(inBangla() && bangla?.say(text)) || ''}`);
+    return words.length > 0 && words.every((word) => all.some((one) => one.startsWith(word)));
+  };
+  /** What has the words in its name, then the guides as every page ranks them, then what only says them. */
+  function findAll(typed) {
+    const words = wordsIn(typed);
+    const named = SPOTLIGHT_ITEMS.filter((it) => fits(words, it.title));
+    const told = SPOTLIGHT_ITEMS.filter((it) => !named.includes(it) && fits(words, `${it.title} ${it.sub} ${it.badge}`));
+    const path = (href) => href?.replace(__DOCS, '').replace(/^\/bn\//, '/');
+    const shown = new Set(named.map((it) => path(it.href)));
+    const found = guides ? findIn(guides, typed, document.documentElement.lang) : { results: [], some: false };
+    const pages = found.results
+      .filter(({ href }) => !shown.has(path(href)))
+      .map((it) => ({ ...it, isGuide: true, badge: 'Guide', mark: 'brish', href: new URL(it.href, location.origin).href, lang: it.language }));
+    for (const it of pages) shown.add(path(it.href.replace(location.origin, '')));
+    return { items: [...named, ...pages, ...told.filter((it) => !shown.has(path(it.href)))], some: found.some && !named.length };
+  }
+  let tellTimer;
+  /** Says how many there are, once the typing stops: a screen reader would begin again with each letter. */
+  function tellFound(typed, some) {
+    const told = searchDlg.querySelector('[role=status]');
+    const count = spotMatches.length;
+    const { results, none, part } = told.dataset;
+    const text = !typed || !guides ? '' : !count ? none : some ? part : results.replace(':count', count.toLocaleString(document.documentElement.lang));
+    clearTimeout(tellTimer);
+    if (told.textContent === text) return;
+    told.textContent = '';
+    tellTimer = setTimeout(() => { told.textContent = text; }, 400);
   }
   function renderSpotlight(query = '') {
     if (!searchHits) return;
-    const q = query.trim().toLowerCase();
-    spotMatches = q
-      ? [...SPOTLIGHT_ITEMS.filter((it) => has(q, it.title, it.sub, it.badge)), ...findGuides(q)]
-      : SPOTLIGHT_ITEMS.slice(0, 7);
-    spotIdx = 0;
-    searchHits.hidden = false;
-    if (!spotMatches.length) {
-      searchHits.innerHTML = '<div class="spot-empty">No matching windows, guides, or packages.</div>';
-      return;
-    }
-    searchHits.innerHTML = spotMatches.map((it, i) => `
-      <button type="button" class="spot-hit" role="option" data-spot-idx="${i}" data-href="${escHtml(it.href || '')}" aria-selected="${i === spotIdx}">
+    const typed = query.trim();
+    const { items, some } = typed ? findAll(typed) : { items: SPOTLIGHT_ITEMS.slice(0, 7), some: false };
+    spotMatches = items;
+    searchHits.hidden = !items.length;
+    searchInput.setAttribute('aria-expanded', String(items.length > 0));
+    searchDlg.toggleAttribute('data-part', some);
+    tellFound(typed, some);
+    const sub = (it) => it.isGuide
+      ? `<span class="spot-sub spot-text">${it.heading ? `<b>${escHtml(it.heading)}</b> · ` : ''}${it.text.map(([part, marked]) => (marked ? `<mark>${escHtml(part)}</mark>` : escHtml(part))).join('')}</span>`
+      : `<span class="spot-sub">${escHtml(it.sub)}</span>`;
+    searchHits.innerHTML = items.map((it, i) => `
+      <button type="button" class="spot-hit" id="search:${i + 1}" role="option" tabindex="-1" data-spot-idx="${i}" data-href="${escHtml(it.href || '')}" aria-selected="false">
         <span class="spot-ico"${it.mark ? '' : ` style="background:${it.bg};border:0"`}>${it.mark ? (APP_MARKS[it.mark] || ICONS.box) : (ICONS[it.icon] || ICONS.box)}</span>
         <span class="spot-main"${it.lang ? ` lang="${it.lang}"` : ''}>
           <span class="spot-title">${escHtml(it.title)}</span>
-          <span class="spot-sub">${escHtml(it.sub)}</span>
+          ${sub(it)}
         </span>
         <span class="spot-badge">${it.badge}</span>
       </button>
     `).join('');
+    searchHits.scrollTop = 0;
+    searchInput.removeAttribute('aria-activedescendant');
+    spotIdx = 0;
+    updateSpotSelection(0);
   }
   function updateSpotSelection(nextIdx) {
     if (!spotMatches.length || !searchHits) return;
     spotIdx = (nextIdx + spotMatches.length) % spotMatches.length;
     [...searchHits.querySelectorAll('.spot-hit')].forEach((el, i) => {
       el.setAttribute('aria-selected', String(i === spotIdx));
-      if (i === spotIdx) el.scrollIntoView({ block: 'nearest' });
+      if (i === spotIdx) {
+        el.scrollIntoView({ block: 'nearest' });
+        searchInput.setAttribute('aria-activedescendant', el.id);
+      }
     });
   }
   function runSpotItem(item) {
@@ -286,7 +315,8 @@
     else if (item.href) {
       // As a link, so that press can open it without a reload.
       const link = document.createElement('a');
-      link.href = inBangla() ? item.href.replace(__DOCS + '/', __DOCS + '/bn/') : item.href;
+      // A guide that was found has the address of its language.
+      link.href = inBangla() && !item.isGuide ? item.href.replace(__DOCS + '/', __DOCS + '/bn/') : item.href;
       stage.append(link);
       link.click();
       link.remove();
@@ -295,7 +325,6 @@
   function openSearch() {
     if (!searchDlg) return;
     hideCard();
-    searchDlg.dataset.state = 'ready';
     if (!searchDlg.open && searchDlg.showModal) searchDlg.showModal();
     if (searchInput?.value) loadGuides();
     renderSpotlight(searchInput?.value || '');
@@ -322,7 +351,13 @@
       }
     });
     searchInput?.addEventListener('input', (e) => { loadGuides(); renderSpotlight(e.target.value); });
+    // The keyboard of a phone may stand over the page.
+    const fill = () => dlg.style.setProperty('--room', `${visualViewport.height * visualViewport.scale}px`);
+    visualViewport?.addEventListener('resize', fill);
+    if (visualViewport) fill();
     searchInput?.addEventListener('keydown', (e) => {
+      // Enter and the arrows are for the letters that are still being put together.
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'ArrowDown') { e.preventDefault(); updateSpotSelection(spotIdx + 1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); updateSpotSelection(spotIdx - 1); }
       else if (e.key === 'Enter' && spotMatches[spotIdx]) { e.preventDefault(); runSpotItem(spotMatches[spotIdx]); }
