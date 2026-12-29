@@ -13,7 +13,7 @@ npx bscss build src/app.css -o out.css
 | `--output <file>` | `-o` | writes there. Without it, the CSS is printed |
 | `--content <path>` | `-c` | a folder or file with classes. Can be given more than once. Without it, and without `@source`, the whole folder you are in is read |
 | `--minify` | `-m` | leaves out spaces and line ends |
-| `--watch` | `-w` | goes on, and writes again when a file with classes changes. After a change in the stylesheet itself, start it again |
+| `--watch` | `-w` | goes on, and writes again when a file with classes or the stylesheet changes |
 
 `npx bscss list` prints the classes it knows by name, and `npx bscss list --components` only the [component classes](/docs/components). A rule in the stylesheet that does not fit gives a warning. A class that does not exist gives none: [this finds them](/docs/not-working#1-the-name-is-wrong).
 
