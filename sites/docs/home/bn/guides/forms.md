@@ -1,6 +1,6 @@
-# একটা ফর্ম, শুরু থেকে শেষ
+# Form, validation থেকে submit
 
-ভালো ফর্ম বলে দেয় কী বাদ পড়েছে, সোজা সেই ফিল্ডে নিয়ে যায়, সেভ হচ্ছে সেটা দেখায়, আর ইউজারের লেখা কখনো হারায় না। নিচের ফর্মটা এর সবই করে।
+ভালো form validation error দেখায়, focus সোজা সেই field-এ নিয়ে যায়, loading state দেখায়, আর user-এর input কখনো হারায় না। নিচের form-টা এর সবই করে।
 
 ```tsx src/order-form.tsx live height=380
 import { signal } from '@brishstack/js';
@@ -18,7 +18,7 @@ function check(order: Order): Problems {
   return problems;
 }
 
-// আপাতত এটাই আপনার সার্ভার। প্রথমবার ফেল করবে।
+// আপাতত এটাই আপনার server। প্রথমবার fail করবে।
 let tries = 0;
 const send = async (_order: Order) => {
   await new Promise((resolve) => setTimeout(resolve, 900));
@@ -47,9 +47,9 @@ export default () => {
     try {
       await send(order);
       form.reset();
-      setAnswer(`${order.name}: অর্ডার সেভ হয়েছে।`);
+      setAnswer(`${order.name}: অর্ডার save হয়েছে।`);
     } catch {
-      setAnswer('সেভ হলো না। আপনার লেখা ঠিকই আছে, আবার চেষ্টা করুন।');
+      setAnswer('Save হলো না। আপনার লেখা ঠিকই আছে, আবার চেষ্টা করুন।');
     } finally {
       setSaving(false);
     }
@@ -64,7 +64,7 @@ export default () => {
           {answer()}
         </p>
         <Button type="submit" variant="primary" loading={saving()}>
-          সেভ করুন
+          Save করুন
         </Button>
       </Form.Actions>
     </Form.Root>
@@ -72,19 +72,19 @@ export default () => {
 };
 ```
 
-নাম না লিখে "সেভ করুন" চাপুন। তারপর নাম লিখে আরও দুবার চাপুন। প্রথমবার ইচ্ছে করেই ফেল করবে, যেন সার্ভার বন্ধ।
+নাম না লিখে "Save করুন" চাপুন। তারপর নাম লিখে আরও দুবার চাপুন। প্রথমবার ইচ্ছে করেই fail করবে, যেন server বন্ধ।
 
 ## কোন ধাপে কী হচ্ছে
 
-1. **`check` ভ্যালুগুলো দেখে।** এটা একটা সাধারণ ফাংশন, পেজের কিছুই জানে না। তাই [টেস্ট করা](testing.md) সহজ, আর একই ফাংশন সার্ভারেও চালাতে পারেন।
-2. **যে ফিল্ডের ভুল, তার নিচেই সেটা দেখায়।** `FormField` screen reader-কেও জানিয়ে দেয় কোন ভুলটা কোন ফিল্ডের।
-3. **Focus যায় প্রথম ভুলটায়।** `form.elements` ফিল্ডের `name` দিয়েই সেটা খুঁজে নেয়।
-4. **`loading` দেখায় যে কাজ চলছে।** আর `if (saving()) return` থাকায় কেউ দুবার Enter চাপলেও অর্ডার দুটো হয় না।
-5. **সেভ হলে তবেই ফর্ম খালি হয়।** কোনো ঝামেলা হলে যা লেখা ছিল, সব আগের মতোই থাকে।
+1. **`check` value-গুলো validate করে।** এটা একটা সাধারণ function, page-এর কিছুই জানে না। তাই [test করা](testing.md) সহজ, আর একই function server-এও চালাতে পারেন।
+2. **Error দেখায় ঠিক তার field-এর নিচে।** `FormField` screen reader-কেও জানিয়ে দেয় কোন error কোন field-এর।
+3. **Focus যায় প্রথম error-এ।** `form.elements` field-এর `name` দিয়েই সেটা খুঁজে নেয়।
+4. **`loading` মানে request চলছে।** আর `if (saving()) return` থাকায় দুবার Enter চাপলেও double submit হয় না।
+5. **Save হলে তবেই form reset হয়।** Request fail করলে input আগের মতোই থাকে।
 
-`novalidate` ব্রাউজারের নিজের মেসেজগুলো বন্ধ রাখে, যাতে ইউজার আপনার লেখাটা দেখে। ব্রাউজারেরগুলো একেক জায়গায় একেক রকম, সাজানোও যায় না।
+`novalidate` browser-এর নিজের message-গুলো বন্ধ রাখে, যাতে user আপনার লেখাটা দেখে। Browser-এর নিজের message একেক browser-এ একেক রকম, style-ও করা যায় না।
 
-## এবার আসল সার্ভারে পাঠান
+## এবার আসল server-এ পাঠান
 
 `send`-এর জায়গায় এটা বসান:
 
@@ -95,19 +95,19 @@ const send = async (order: Order) => {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(order),
   });
-  if (!answer.ok) throw new Error(`সার্ভার বলেছে ${answer.status}`);
+  if (!answer.ok) throw new Error(`Server error: ${answer.status}`);
 };
 ```
 
-সার্ভার "না" বললেও `fetch` সেটাকে এরর ধরে না। তাই শেষ লাইনটা বাদ দেবেন না।
+Server 4xx বা 5xx status পাঠালেও `fetch` error throw করে না। তাই শেষ line-টা বাদ দেবেন না।
 
 > [!IMPORTANT]
-> সার্ভারে সবকিছু আবার যাচাই করুন। ব্রাউজারের কোড যে কেউ বদলে ফেলতে পারে। ব্রাউজারের যাচাইটা ইউজারের সুবিধার জন্য, পাহারা দেওয়ার জন্য না।
+> Server-side validation মাস্ট। Browser-এর code যে কেউ বদলে ফেলতে পারে। Client-side validation শুধু UX-এর জন্য, security-র জন্য না।
 
-## লেখা হারানোর আগে জিজ্ঞেস করুন
+## Unsaved changes
 
-সেভ না করেই কেউ অন্য পেজে যেতে চাইলে router আগে জিজ্ঞেস করে নিতে পারে। [সেভ না করা লেখা](https://router.brishstack.com/docs/moving#unsaved-work)
+Save না করেই কেউ অন্য page-এ যেতে চাইলে router একটা confirmation দেখাতে পারে। [Unsaved changes](https://router.brishstack.com/docs/moving#unsaved-work)
 
-## অন্য রকম ফিল্ড
+## অন্য রকম field
 
-`FormField`-এ অন্য জিনিসও বসানো যায়, যেমন `as={Textarea}` বা একটা [Select](https://ui.brishstack.com/docs/select)। তারিখ, ফাইল আর ট্যাগের জন্য [আলাদা component](https://ui.brishstack.com/docs/components) আছে। সবাই সাধারণ ফিল্ডের মতোই নিজের `name` দিয়ে ভ্যালু পাঠায়।
+`FormField`-এ অন্য জিনিসও বসানো যায়, যেমন `as={Textarea}` বা একটা [Select](https://ui.brishstack.com/docs/select)। তারিখ, file আর tag-এর জন্য [আলাদা component](https://ui.brishstack.com/docs/components) আছে। সবাই সাধারণ field-এর মতোই নিজের `name` দিয়ে value পাঠায়।

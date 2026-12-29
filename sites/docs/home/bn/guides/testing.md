@@ -1,14 +1,14 @@
-# অ্যাপ টেস্ট করা
+# Testing
 
-টেস্ট তিন রকম, দ্রুত থেকে ধীর। প্রথমটা লিখুন প্রচুর, দ্বিতীয়টা কিছু, আর তৃতীয়টা অল্প কয়েকটা।
+Test তিন রকম, fast থেকে slow। Unit test লিখুন প্রচুর, component test কিছু, আর end-to-end test অল্প কয়েকটা।
 
-| কী টেস্ট করছেন | প্রশ্নটা | সময় |
+| কী test করছেন | প্রশ্নটা | সময় |
 | --- | --- | --- |
-| একটা ফাংশন | হিসাব আর যাচাই ঠিক হচ্ছে তো? | কয়েক মিলিসেকেন্ড |
-| একটা component | ঠিক জিনিসটা দেখাচ্ছে তো? | আরেকটু বেশি |
-| পুরো অ্যাপ | ইউজার যে কাজে এসেছে, সেটা করতে পারছে তো? | এক সেকেন্ড বা তার বেশি |
+| Unit | Function ঠিক result দিচ্ছে তো? | কয়েক ms |
+| Component | ঠিক জিনিসটা render হচ্ছে তো? | আরেকটু বেশি |
+| End-to-end (E2E) | User যে কাজে এসেছে, সেটা করতে পারছে তো? | এক সেকেন্ড বা তার বেশি |
 
-## সেটআপ
+## Setup
 
 ```sh
 npm install --save-dev vitest happy-dom @playwright/test
@@ -26,11 +26,11 @@ export default defineConfig({
 });
 ```
 
-Vitest আপনার অ্যাপের সেটিংই ব্যবহার করে, তাই অ্যাপের মতো টেস্টেও JSX চলে। `happy-dom` হলো ব্রাউজার ছাড়াই একটা পেজ।
+Vitest আপনার app-এর setting-ই ব্যবহার করে, তাই app-এর মতো test-এও JSX চলে। `happy-dom` হলো browser ছাড়া একটা DOM।
 
-এখানে টেস্ট করছি [ফর্মের গাইডের ফর্মটা](forms.md)। ধরে নিচ্ছি `check` আছে `src/order.ts`-এ, আর ফর্মটা `src/order-form.tsx`-এ, যেটা `send` নেয় prop হিসেবে।
+এখানে test করছি [form-এর guide-এর form-টা](forms.md)। ধরে নিচ্ছি `check` আছে `src/order.ts`-এ, আর form-টা `src/order-form.tsx`-এ, যেটা `send` নেয় prop হিসেবে।
 
-## একটা ফাংশন
+## Unit test
 
 ```ts test/order.test.ts
 import { expect, test } from 'vitest';
@@ -45,9 +45,9 @@ test('অর্ডারে নাম আর অন্তত এক প্যা
 });
 ```
 
-অ্যাপের যত বেশি কাজ এরকম ফাংশনে রাখবেন, ধীর টেস্টগুলো তত কম লাগবে।
+App-এর যত বেশি কাজ এরকম function-এ রাখবেন, slow test-গুলো তত কম লাগবে।
 
-## একটা component
+## Component test
 
 ```tsx test/order-form.test.tsx
 import { render } from '@brishstack/web';
@@ -60,7 +60,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-test('সেভ না হলেও লেখা থেকে যায়', async () => {
+test('Save না হলেও লেখা থেকে যায়', async () => {
   const send = vi.fn().mockRejectedValue(new Error('offline'));
   remove = render(() => <OrderForm send={send} />, document.body);
 
@@ -74,13 +74,13 @@ test('সেভ না হলেও লেখা থেকে যায়', asy
 });
 ```
 
-- **`render` একটা ফাংশন ফেরত দেয়, যেটা component-টা সরিয়ে ফেলে।** প্রতিটা টেস্টের পর ওটা ডাকুন, তাহলে একটার জন্য আরেকটা ঝামেলায় পড়বে না।
-- **ভ্যালু বদলালে পেজেও তখনই বদলায়।** অপেক্ষা করতে হয় শুধু সেটার জন্য, যেটার জন্য আপনার কোড নিজেই অপেক্ষা করছে, যেমন সার্ভারের উত্তর।
-- **ইউজার যা দেখে, সেটা টেস্ট করুন,** কোন signal-এ কী ভ্যালু আছে সেটা না। তাহলে পরে ভেতরের কোড বদলালেও টেস্ট একই থাকবে।
+- **`render` একটা function ফেরত দেয়, যেটা component-টা সরিয়ে ফেলে।** প্রতিটা test-এর পর ওটা call করুন, তাহলে একটা test আরেকটাকে affect করবে না।
+- **State বদলালে DOM-ও তখনই update হয়।** অপেক্ষা করতে হয় শুধু সেটার জন্য, যেটার জন্য আপনার code নিজেই অপেক্ষা করছে, যেমন API response।
+- **User যা দেখে, সেটা test করুন,** implementation detail না। তাহলে পরে refactor করলেও test ভাঙবে না।
 
 চালান `npx vitest` দিয়ে।
 
-## পুরো অ্যাপ
+## End-to-end test
 
 ```ts playwright.config.ts check=no
 import { defineConfig } from '@playwright/test';
@@ -98,15 +98,15 @@ import { expect, test } from '@playwright/test';
 test('কেউ একটা চা অর্ডার করে', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('কাস্টমার').fill('নাদিয়া');
-  await page.getByRole('button', { name: 'সেভ করুন' }).click();
-  await expect(page.getByText('নাদিয়া: অর্ডার সেভ হয়েছে।')).toBeVisible();
+  await page.getByRole('button', { name: 'Save করুন' }).click();
+  await expect(page.getByText('নাদিয়া: অর্ডার save হয়েছে।')).toBeVisible();
 });
 ```
 
-চালান `npx playwright test` দিয়ে। সে নিজেই আপনার অ্যাপ চালু করে, আসল একটা ব্রাউজার খোলে, আর শেষে দুটোই বন্ধ করে দেয়।
+চালান `npx playwright test` দিয়ে। সে নিজেই আপনার app চালু করে, আসল একটা browser খোলে, আর শেষে দুটোই বন্ধ করে দেয়।
 
-`getByRole` আর `getByLabel` জিনিস খোঁজে screen reader-এর মতো করে। টেস্ট যদি এভাবে আপনার বাটন খুঁজে না পায়, কিছু মানুষও পাবে না।
+`getByRole` আর `getByLabel` element খোঁজে screen reader-এর মতো করে। Test যদি এভাবে আপনার button খুঁজে না পায়, কিছু মানুষও পাবে না।
 
-## যা শুধু আসল ব্রাউজারই বোঝে
+## যা শুধু আসল browser-ই বোঝে
 
-`happy-dom`-এ layout বলে কিছু নেই, কোনো জিনিসের মাপ বা জায়গাও নেই। তাই বাটনের পাশে খোলা মেনু, টেনে সরানো, scroll আর ডায়ালগের focus, এগুলো তৃতীয় ধরনের টেস্টেই দেখুন।
+`happy-dom`-এ layout বলে কিছু নেই, element-এর size বা position-ও নেই। তাই button-এর পাশে খোলা menu, drag, scroll আর dialog-এর focus, এগুলো E2E test-এই করুন।

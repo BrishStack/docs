@@ -1,6 +1,6 @@
-# ৫. নিজের ডিজাইনের component
+# ৫. Custom component
 
-দোকানের মালিক চান, ফিল্টারের বাটনগুলো দেখতে হবে চায়ের কৌটার ট্যাগের মতো। `ui`-তে এমন কিছু নেই। তাই behaviour নিন `primitives` থেকে, আর ডিজাইনটা করুন নিজের মতো।
+দোকানের মালিক চান, filter-এর button-গুলো দেখতে হবে চায়ের কৌটার tag-এর মতো। `ui`-তে এমন কিছু নেই। তাই behaviour নিন `primitives` থেকে, আর design-টা করুন নিজের মতো।
 
 ```tsx src/app.tsx live height=400
 import { For, memo, signal } from '@brishstack/js';
@@ -26,7 +26,7 @@ export default () => {
   return (
     <section class="card w-full max-w-xl">
       <ToggleGroup.Root
-        aria-label="অর্ডার ফিল্টার"
+        aria-label="অর্ডার filter"
         type="single"
         value={state()}
         onValueChange={(value) => setState(value || 'সব')}
@@ -55,19 +55,19 @@ export default () => {
 };
 ```
 
-একটা ট্যাগে ক্লিক করুন। তারপর কিবোর্ড দিয়ে চালান: Tab চাপলে ট্যাগগুলোতে যাবে, তীর চিহ্নে এক ট্যাগ থেকে আরেকটায়, আর Space চাপলে বেছে নেবে।
+একটা tag-এ click করুন। তারপর keyboard দিয়ে try করুন: Tab চাপলে tag-গুলোতে যাবে, arrow key-তে এক tag থেকে আরেকটায়, আর Space চাপলে select হবে।
 
-## Behaviour আছে, ডিজাইন নেই
+## Headless component
 
-Primitive সাদামাটা কিছু HTML আঁকে, আর তার সঙ্গে role, কিবোর্ড আর state-এর কাজটা করে দেয়। বাকিটা আপনার। কোন ট্যাগ এখন বাছা, সেটা সে HTML-এই লিখে রাখে, আর আপনার ক্লাস সেখান থেকে পড়ে নেয়:
+Primitive সাধারণ HTML element render করে, সঙ্গে ARIA role, keyboard navigation আর state handle করে। Styling পুরোটা আপনার। কোন tag এখন selected, সেটা থাকে `data-state` attribute-এ, আর আপনার class সেটা দেখেই কাজ করে:
 
-- `data-[state=on]:bg-turmeric-300` কাজ করে শুধু বেছে নেওয়া ট্যাগে।
-- বাছা ট্যাগে আবার চাপলে সেটা ছেড়ে দেয়। তখন `onValueChange` একটা খালি লেখা পাঠায়, আর আমরা `সব`-এ ফিরে যাই।
+- `data-[state=on]:bg-turmeric-300` কাজ করে শুধু selected tag-এ।
+- Selected tag-এ আবার চাপলে সেটা unselect হয়। তখন `onValueChange` একটা empty string পাঠায়, আর আমরা `সব`-এ ফিরে যাই।
 
 ## কখন কোনটা
 
-আপনার প্রোডাক্টের বেশির ভাগ জিনিসই সাধারণ, ওগুলোর জন্য `ui` নিন। যে দু-একটা জিনিসে নিজের ছাপ থাকা চাই, শুধু সেগুলোর জন্য primitive। [৪৫টাই দেখুন](https://primitives.brishstack.com/docs/components)
+আপনার product-এর বেশির ভাগ জিনিসই সাধারণ, ওগুলোর জন্য `ui` নিন। যে দু-একটা জিনিসে নিজের ছাপ থাকা চাই, শুধু সেগুলোর জন্য `primitives`। [৪৫টাই দেখুন](https://primitives.brishstack.com/docs/components)
 
 ## নিজে করে দেখুন
 
-কয়টা অর্ডার দেখা যাচ্ছে, সেটা লিখে দিন। ট্যাগের নিচে `<p role="status">` দিয়ে ভেতরে `{shown().length}টা অর্ডার` বসান। এই role থাকলে সংখ্যা বদলালেই screen reader সেটা বলে দেয়।
+কয়টা অর্ডার দেখা যাচ্ছে, সেটা লিখে দিন। Tag-এর নিচে `<p role="status">` দিয়ে ভেতরে `{shown().length}টা অর্ডার` বসান। এই role থাকলে সংখ্যা বদলালেই screen reader সেটা বলে দেয়।

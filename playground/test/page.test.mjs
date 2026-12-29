@@ -184,7 +184,7 @@ for (const name of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 'w
     });
 
     test('opens an example of a guide, and runs it at once', async () => {
-      for (const [guide, words] of [['/ui/button/', 'Open in playground'], ['/bn/ui/button/', 'প্লেগ্রাউন্ডে খুলুন']]) {
+      for (const [guide, words] of [['/ui/button/', 'Open in playground'], ['/bn/ui/button/', 'Playground-এ খুলুন']]) {
         const page = await open(guide);
         await page.getByRole('link', { name: words }).first().click();
         await page.result.getByRole('button', { name: 'Save changes' }).waitFor();

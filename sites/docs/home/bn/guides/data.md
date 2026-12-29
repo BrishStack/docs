@@ -1,17 +1,17 @@
-# ডেটা আনা
+# Data fetching
 
-সার্ভার থেকে ডেটা আসতে সময় লাগে, কখনো কখনো আসেই না। তাই তিন অবস্থাতেই পেজটা ঠিকঠাক দেখাতে হবে: যখন আসছে, যখন এসে গেছে, আর যখন আনতে গিয়ে ঝামেলা হলো।
+Server থেকে data আসতে সময় লাগে, কখনো কখনো আসেই না। তাই তিনটা state-ই handle করতে হবে: loading, success আর error।
 
-## দুইভাবে আনা যায়, কখন কোনটা
+## `load` নাকি `resource`
 
-| ডেটাটা কার | কী দিয়ে | কখন আসে |
+| Data-টা কার | কী দিয়ে | কখন load হয় |
 | --- | --- | --- |
-| পুরো পেজের, যেমন একটা অর্ডার | [route-এর `load`](https://router.brishstack.com/docs/loading) | পেজ দেখানোর আগেই |
-| পেজের একটা অংশের, যেমন পাশের একটা লিস্ট | `resource` | ওই অংশটা আঁকার সময় |
+| পুরো page-এর, যেমন একটা অর্ডার | [route-এর `load`](https://router.brishstack.com/docs/loading) | Page দেখানোর আগেই |
+| Page-এর একটা অংশের, যেমন পাশের একটা list | `resource` | ওই component render হওয়ার সময় |
 
-`load` দিলে নতুন পেজ রেডি না হওয়া পর্যন্ত আগের পেজটাই থাকে। পারলে এটাই নিন। পেজে কিছু লাফালাফি করে না, আর যে পেজ আসলে নেই, সে সেটা বলেও দিতে পারে।
+`load` দিলে নতুন page রেডি না হওয়া পর্যন্ত আগের page-টাই থাকে। পারলে এটাই নিন। Layout shift হয় না, আর data না থাকলে 404-ও দেখানো যায়।
 
-## যে অংশ ডেটার জন্য অপেক্ষা করে
+## Loading আর error state
 
 ```tsx live height=300
 import { For, signal } from '@brishstack/js';
@@ -19,12 +19,12 @@ import { ErrorBoundary, resource, Suspense } from '@brishstack/js/async';
 import { Button } from '@brishstack/ui/button';
 import { Skeleton } from '@brishstack/ui/skeleton';
 
-// আপাতত এটাই আপনার সার্ভার।
+// আপাতত এটাই আপনার server।
 const [works, setWorks] = signal(true);
 const getTeas = async () => {
   const isUp = works();
   await new Promise((resolve) => setTimeout(resolve, 1200));
-  if (!isUp) throw new Error('সার্ভার ঘুমাচ্ছে।');
+  if (!isUp) throw new Error('Server down।');
   return ['আসাম', 'দার্জিলিং', 'সিলেট গ্রিন'];
 };
 
@@ -36,7 +36,7 @@ const Teas = () => {
         <For each={teas()}>{(tea) => <li>{tea}</li>}</For>
       </ul>
       <Button loading={teas.loading} onClick={() => refetch()}>
-        আবার আনুন
+        Reload করুন
       </Button>
     </>
   );
@@ -46,12 +46,12 @@ export default () => (
   <section class="card w-full max-w-sm p-5">
     <label class="mb-4 flex items-center gap-2">
       <input type="checkbox" class="checkbox" checked onChange={(event) => setWorks(event.currentTarget.checked)} />
-      সার্ভার চালু
+      Server চালু
     </label>
     <ErrorBoundary
       fallback={(_error, reset) => (
         <div role="alert">
-          <p class="mb-3">চায়ের লিস্ট আনা গেল না।</p>
+          <p class="mb-3">চায়ের list load হয়নি।</p>
           <Button onClick={reset}>আবার চেষ্টা করুন</Button>
         </div>
       )}
@@ -72,15 +72,15 @@ export default () => (
 );
 ```
 
-"আবার আনুন" চাপুন: নতুন লিস্ট না আসা পর্যন্ত পুরোনোটাই থাকবে। এবার সার্ভার বন্ধ করে আরেকবার চাপুন।
+"Reload করুন" চাপুন: নতুন list না আসা পর্যন্ত পুরোনোটাই থাকবে। এবার server বন্ধ করে আরেকবার চাপুন।
 
-- **ডেটা না আসা পর্যন্ত `Suspense` অন্য কিছু দেখায়।** এখানে `Skeleton`, যেটার মাপ আসল জিনিসটার মতোই। তাই ডেটা এলে পেজ লাফ দেয় না।
-- **ঝামেলা হলে `ErrorBoundary` ধরে ফেলে।** `reset` অংশটা আবার আঁকে, তাতে সার্ভারের কাছেও আবার চাওয়া হয়।
-- **`teas()` হলো ডেটা, আর `teas.loading` বলে নতুন কিছু আসছে কি না।**
+- **Data load না হওয়া পর্যন্ত `Suspense` fallback দেখায়।** এখানে fallback হলো `Skeleton`, size আসল content-এর মতোই, তাই layout shift হয় না।
+- **Error হলে `ErrorBoundary` catch করে।** `reset` অংশটা আবার render করে, request-ও আবার যায়।
+- **`teas()` হলো data, আর `teas.loading` বলে request চলছে কি না।**
 
-## খোঁজার শব্দ বদলে গেলে
+## Parameter বদলালে refetch
 
-`resource`-কে আগে বলে দিন কী খুঁজছেন। ওটা বদলালে সে নিজেই আবার আনে, আর আগের খোঁজের ফল দেরিতে এলে ফেলে দেয়:
+`resource`-এর প্রথম argument-এ source signal-টা দিন। ওটা বদলালে নিজেই refetch করে, আর পুরোনো request-এর response দেরিতে এলে ignore করে:
 
 ```tsx
 import { signal } from '@brishstack/js';
@@ -89,17 +89,17 @@ import { resource } from '@brishstack/js/async';
 const [word, setWord] = signal('');
 const [found] = resource(word, (text, { signal }) =>
   fetch(`/api/teas?find=${encodeURIComponent(text)}`, { signal }).then((answer) => {
-    if (!answer.ok) throw new Error(`সার্ভার বলেছে ${answer.status}`);
+    if (!answer.ok) throw new Error(`Server error: ${answer.status}`);
     return answer.json();
   }),
 );
 ```
 
-ভেতরের `signal`-টা `fetch`-কে দিয়ে দিন, তাহলে যে রিকোয়েস্ট আর লাগবে না, ব্রাউজার সেটা থামিয়ে দেবে। `word` যতক্ষণ `false`, `null` বা `undefined`, ততক্ষণ কিছুই আনা হয় না।
+ভেতরের `signal`-টা `fetch`-কে দিয়ে দিন, তাহলে যে request আর লাগবে না, browser সেটা abort করে দেবে। `word` যতক্ষণ `false`, `null` বা `undefined`, ততক্ষণ কোনো request যায় না।
 
-## সঙ্গে সঙ্গে দেখিয়ে দিন
+## Optimistic update
 
-`mutate` সার্ভারকে না জিজ্ঞেস করেই ভ্যালু বসিয়ে দেয়। তাই ইউজার যা করল, সেটা তখনই দেখানো যায়, সার্ভারকে জানানো যায় পরে:
+`mutate` server-এর response-এর আগেই local value update করে। তাই UI সঙ্গে সঙ্গে বদলায়, server-এ save হয় পরে:
 
 ```ts
 import { resource } from '@brishstack/js/async';
@@ -118,10 +118,10 @@ const add = async (name: string) => {
 };
 ```
 
-ফেল করলে আগের লিস্ট ফিরে আসে। সেটা ইউজারকেও জানান, যেমন একটা [Toast](https://ui.brishstack.com/docs/toast) দিয়ে।
+Request fail করলে আগের list-এ rollback হয়। সেটা user-কেও জানান, যেমন একটা [Toast](https://ui.brishstack.com/docs/toast) দিয়ে।
 
 ## আরও পড়ুন
 
 - [`resource`-এর সবকিছু](https://js.brishstack.com/docs/async)
-- [পুরো পেজের অপেক্ষা আর এরর](https://router.brishstack.com/docs/loading#waiting-and-errors)
-- [প্রথম পেজের সঙ্গেই ডেটা](server.md)
+- [পুরো page-এর loading আর error state](https://router.brishstack.com/docs/loading#waiting-and-errors)
+- [Server rendering-এর সঙ্গে data](server.md)

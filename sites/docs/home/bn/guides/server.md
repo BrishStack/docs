@@ -1,21 +1,21 @@
-# সার্ভার থেকে পেজ পাঠানো
+# Server rendering (SSR)
 
-পেজ সার্ভারেই তৈরি হয়ে এলে কোনো script চলার আগেই সেটা দেখা যায়। সার্চ ইঞ্জিন পড়তে পারে, ডেটাও সঙ্গেই থাকে। এরপর ব্রাউজার বাকি কাজ বুঝে নেয়, কিছুই দুবার আনতে হয় না।
+HTML server-এই render হলে JavaScript load হওয়ার আগেই page দেখা যায়। SEO ভালো হয়, data-ও সঙ্গেই আসে। এরপর browser hydrate করে, কোনো data দুবার fetch করতে হয় না।
 
-## আপনার কি আসলেই লাগবে?
+## SSR কি আপনার লাগবে?
 
-| আপনার অ্যাপ | যা করবেন |
+| আপনার app | যা করবেন |
 | --- | --- |
-| সাইন-ইন করে ঢুকতে হয়, যেমন অফিসের ভেতরের কোনো টুল | শুধু ফাইল তুলে দিন, [অনলাইনে দিন](../learn/online.md) পেজের মতো। অনেক সহজ |
-| মানুষ Google-এ খুঁজে পায়, যেমন দোকান বা ম্যাগাজিন | সার্ভার নিন |
-| গাইড বা হ্যান্ডবুক | [press](https://press.brishstack.com), Markdown থেকেই তৈরি পেজ বানিয়ে দেয় |
+| Login-এর পেছনে, যেমন internal tool বা dashboard | Static file-ই যথেষ্ট, [Deploy](../learn/online.md) guide-এর মতো। অনেক সহজ |
+| SEO দরকার, যেমন online shop বা magazine | SSR |
+| Guide বা handbook | [press](https://press.brishstack.com), Markdown থেকেই static page generate করে |
 
 > [!IMPORTANT]
-> `js`, `router`, `icons` আর `css`-এর ক্লাস সার্ভারে render করা যায়। **কিন্তু `ui` আর `primitives`-এর component ব্রাউজারের জন্য বানানো।** সার্ভারে কোনোটা চলে, কোনোটা এরর দেয়। তাই [ওগুলো ব্রাউজারেই render করুন](#যেগুলোর-ব্রাউজার-লাগে)।
+> `js`, `router`, `icons` আর `css`-এর class server-এ render করা যায়। **কিন্তু `ui` আর `primitives`-এর component browser-এর জন্য বানানো।** Server-এ কোনোটা চলে, কোনোটা error দেয়। তাই [ওগুলো browser-এই render করুন](#client-only-component)।
 
-## প্রতি রিকোয়েস্টে নতুন router
+## প্রতি request-এ নতুন router
 
-Route দুই দিকেই এক। তবে প্রতিটা রিকোয়েস্টের জন্য আলাদা একটা router বানাতে হবে:
+Route config server আর client-এ একই। তবে প্রতিটা request-এর জন্য আলাদা একটা router বানাতে হবে:
 
 ```tsx src/router.tsx
 import { For } from '@brishstack/js';
@@ -53,7 +53,7 @@ const One = (props: { data: Tea }) => (
 export const makeRouter = (options: { history?: History; data?: string } = {}) =>
   createRouter({
     ...options,
-    notFound: { view: () => <p>এই নামে কোনো পেজ নেই।</p>, title: 'পাওয়া গেল না' },
+    notFound: { view: () => <p>এই নামে কোনো page নেই।</p>, title: '404' },
     routes: [
       route('/', {
         view: Shop,
@@ -74,7 +74,7 @@ export const makeRouter = (options: { history?: History; data?: string } = {}) =
   });
 ```
 
-একটা সার্ভার একই সময়ে অনেক মানুষের কাজ করে। `makeRouter`-এর বাইরে যা থাকবে, সেটা সবার জন্য একটাই। ওখানে যদি ইউজারের নাম রাখা একটা signal থাকে, একজনের পেজ আরেকজন দেখে ফেলবে।
+একটা server একই সময়ে অনেক মানুষের কাজ করে। `makeRouter`-এর বাইরে যা থাকবে, সেটা সব request-এর মধ্যে shared। ওখানে user-এর data রাখলে একজনের page আরেকজন দেখে ফেলবে।
 
 ```ts src/teas.ts
 export type Tea = { id: string; name: string; price: number };
@@ -83,11 +83,11 @@ const teas: Tea[] = [
   { id: 'assam', name: 'আসাম', price: 140 },
   { id: 'darjeeling', name: 'দার্জিলিং', price: 180 },
 ];
-/** আপাতত এটাই আপনার API। সার্ভার আর ব্রাউজার, দুই জায়গাতেই চলতে হবে। */
+/** আপাতত এটাই আপনার API। Server আর browser, দুই জায়গাতেই চলতে হবে। */
 export const getTeas = async () => teas;
 ```
 
-## সার্ভারে render করা
+## Server-এ render করা
 
 ```tsx src/server.tsx
 import { memory, pageData, RouterView } from '@brishstack/router';
@@ -111,9 +111,9 @@ export async function draw(address: string) {
 }
 ```
 
-পেজ যা যা ডেটা এনেছে, সেটাই `pageData`। পেজের সঙ্গেই চলে যায়, তাই ব্রাউজারকে আবার চাইতে হয় না। তবে View Source করলে যে কেউ এটা পড়তে পারবে। তাই পেজে যা দেখাবেন, `load`-এ শুধু সেটুকুই আনুন।
+Page যে data load করেছে, সেটাই `pageData`। Page-এর সঙ্গেই চলে যায়, তাই browser-কে আবার fetch করতে হয় না। তবে View Source করলে যে কেউ এটা পড়তে পারবে। তাই page-এ যা দেখাবেন, `load`-এ শুধু সেটুকুই আনুন।
 
-## ব্রাউজারে বাকি কাজ
+## Browser-এ hydrate করা
 
 ```tsx src/main.tsx
 import { RouterView } from '@brishstack/router';
@@ -126,11 +126,11 @@ await router.ready();
 hydrate(() => <RouterView router={router} />, document.querySelector('#app')!);
 ```
 
-`hydrate` পেজটা যেমন আছে তেমনই রাখে, শুধু সেটাকে চালু করে দেয়। Script আসার আগে কেউ কিছু লিখে ফেললেও সেটা থেকে যায়।
+`hydrate` server-এর HTML রেখে দেয়, শুধু সেটাকে interactive করে। Script আসার আগে কেউ কিছু লিখে ফেললেও সেটা থেকে যায়।
 
-## পেজ আর সার্ভার
+## HTML template আর server
 
-`draw` যা দেয়, পেজের তিন জায়গায় তা বসবে:
+`draw` যা দেয়, page-এর তিন জায়গায় তা বসবে:
 
 ```html index.html
 <!doctype html>
@@ -157,10 +157,10 @@ const template = readFileSync('dist/client/index.html', 'utf8');
 const types = { js: 'text/javascript', css: 'text/css' };
 
 createServer(async (request, response) => {
-  // প্রোগ্রাম এখানে যা খুশি পাঠাতে পারে, যেমন `*` বা `http://host/path`।
+  // Client এখানে যা খুশি পাঠাতে পারে, যেমন `*` বা `http://host/path`।
   if (!request.url.startsWith('/')) return response.writeHead(400).end();
 
-  // শুধু সাদামাটা নাম চলবে, ঠিকানায় `..` থাকলে কিছুই পাবে না।
+  // শুধু সাদামাটা নাম চলবে, URL-এ `..` থাকলে কিছুই পাবে না।
   const [, file, type] = /^\/assets\/([\w-]+\.(js|css))$/.exec(request.url) ?? [];
   if (file)
     return createReadStream(`dist/client/assets/${file}`)
@@ -175,12 +175,12 @@ createServer(async (request, response) => {
     response.end(template.replace(/<!--(title|app|data)-->/g, (_, name) => page[name]));
   } catch (error) {
     console.error(error);
-    response.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }).end('কিছু একটা গোলমাল হয়েছে।');
+    response.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }).end('Server error');
   }
 }).listen(process.env.PORT ?? 3000, () => console.log('খুলুন http://localhost:3000'));
 ```
 
-Vite দুটো জিনিস build করে: ব্রাউজারের ফাইল, আর সার্ভারের কোড।
+Vite দুটো build করে: একটা client-এর, একটা server-এর।
 
 ```sh
 npx vite build --outDir dist/client
@@ -188,13 +188,13 @@ npx vite build --ssr src/server.tsx --outDir dist/server
 node server.js
 ```
 
-`try`-টা রাখতেই হবে। Node-এ একটা এরর কেউ না ধরলে পুরো সার্ভার বন্ধ হয়ে যায়, সবার জন্যই।
+`try`-টা রাখতেই হবে। Node-এ একটা error catch না হলে পুরো server crash করে।
 
-অ্যাপ নিয়ে কাজ করার সময় শুধু `npx vite` চালানোই সহজ। ওতে সার্ভারের অংশটা নেই, তাই তখনকার মতো `hydrate`-এর বদলে `@brishstack/web`-এর `render` লিখুন। দুটোই একসঙ্গে চাইলে [দোকানের উদাহরণের সার্ভারটা](https://github.com/BrishStack/router/tree/main/examples/shop) দেখুন।
+App নিয়ে কাজ করার সময় শুধু `npx vite` চালানোই সহজ। ওতে server-এর অংশটা নেই, তাই তখনকার মতো `hydrate`-এর বদলে `@brishstack/web`-এর `render` লিখুন। দুটোই একসঙ্গে চাইলে [দোকানের উদাহরণের server-টা](https://github.com/BrishStack/router/tree/main/examples/shop) দেখুন।
 
-## যেগুলোর ব্রাউজার লাগে
+## Client-only component
 
-`onMount` সার্ভারে চলে না। তাই এটার ভেতরে যা রাখবেন, শুধু ব্রাউজারেই render হবে:
+`onMount` server-এ চলে না। তাই এটার ভেতরে যা রাখবেন, শুধু browser-এই render হবে:
 
 ```tsx src/in-browser.tsx
 import { onMount, type Renderable, Show, signal } from '@brishstack/js';
@@ -214,9 +214,9 @@ export function InBrowser(props: { children: Renderable }) {
 </InBrowser>
 ```
 
-লেখা, দাম আর লিংক আসবে সার্ভার থেকে, ফর্মটা তার একটু পরে। ওর জন্য জায়গা ফাঁকা রাখুন, যাতে পেজ লাফ না দেয়।
+Text, দাম আর link আসবে server থেকে, form-টা তার একটু পরে। ওর জন্য জায়গা reserve করে রাখুন, যাতে layout shift না হয়।
 
 ## আরও পড়ুন
 
-- [কোন উত্তর পাঠাবেন, সাইন-ইন আর cache](https://router.brishstack.com/docs/server)
-- [Router ছাড়া ডেটা, আর পেজ টুকরো টুকরো করে পাঠানো](https://js.brishstack.com/docs/server)
+- [Status code, auth আর cache](https://router.brishstack.com/docs/server)
+- [Router ছাড়া data, আর streaming SSR](https://js.brishstack.com/docs/server)

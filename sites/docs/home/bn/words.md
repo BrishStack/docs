@@ -1,52 +1,52 @@
-# যেসব শব্দ বারবার আসে
+# Glossary
 
-প্রতিটার জন্য এক লাইন। সাজানো হয়েছে মোটামুটি সেই ক্রমে, যে ক্রমে আপনার সামনে পড়বে।
+বারবার আসে এমন term-গুলো, প্রতিটার জন্য এক line। সাজানো হয়েছে মোটামুটি সেই ক্রমে, যে ক্রমে আপনার সামনে পড়বে।
 
-## ডেটা
+## Data
 
-| শব্দ | মানে | |
+| Term | মানে | |
 | --- | --- | --- |
-| signal | এমন একটা ভ্যালু, যেটা বদলালে পেজ নিজে থেকে জেনে যায় | [শিখুন](learn/signals.md) |
-| memo | অন্য ভ্যালু থেকে হিসাব করে পাওয়া ভ্যালু। ওগুলোর কোনোটা বদলালে তবেই আবার হিসাব হয় | [শিখুন](learn/signals.md) |
-| effect | এমন কোড, যেটা নিজের পড়া কোনো ভ্যালু বদলালেই আবার চলে | [js](https://js.brishstack.com/docs) |
-| store | পুরো অ্যাপের ডেটা এক object-এ, যার ভেতরের যেকোনো জায়গা সরাসরি বদলানো যায় | [js](https://js.brishstack.com/docs/store) |
-| resource | সার্ভার থেকে আনা ডেটা। এখনো আসছে, নাকি আনতে গিয়ে ঝামেলা হলো, সেটাও বলে দেয় | [গাইড](guides/data.md) |
+| Signal | এমন একটা value, যেটা বদলালে UI নিজে থেকেই update হয় | [শিখুন](learn/signals.md) |
+| Memo | অন্য value থেকে হিসাব করা (computed) value। Dependency বদলালে তবেই আবার হিসাব হয় | [শিখুন](learn/signals.md) |
+| Effect | এমন function, যার ভেতরের কোনো signal বদলালে আবার run করে | [js](https://js.brishstack.com/docs) |
+| Store | পুরো app-এর data এক object-এ, nested value-ও সরাসরি update করা যায় | [js](https://js.brishstack.com/docs/store) |
+| Resource | Server থেকে আনা data। Loading আর error state সঙ্গেই থাকে | [Guide](guides/data.md) |
 
-## পেজ আর তার টুকরোগুলো
+## Page আর component
 
-| শব্দ | মানে | |
+| Term | মানে | |
 | --- | --- | --- |
-| component | একটা ফাংশন, যেটা পেজের একটা টুকরো বানিয়ে দেয় | [শিখুন](learn/components.md) |
-| props | component-কে যা যা পাঠান | [js](https://js.brishstack.com/docs) |
-| JSX | JavaScript-এর ভেতরে লেখা HTML। Compiler সেটাকে কোডে বদলে দেয় | [js](https://js.brishstack.com/docs/compiler) |
-| primitive | ডিজাইন ছাড়া component। কিবোর্ড, focus আর screen reader-এর দিকটা সামলানোই থাকে | [primitives](https://primitives.brishstack.com/docs) |
-| part | বড় component-এর একটা টুকরো, যেমন `Dialog.Title` | [ui](https://ui.brishstack.com/docs) |
-| Suspense | ভেতরের ডেটা না আসা পর্যন্ত অন্য কিছু দেখিয়ে রাখে | [গাইড](guides/data.md) |
+| Component | একটা function, যেটা UI-এর একটা অংশ return করে | [শিখুন](learn/components.md) |
+| Props | Component-কে যেসব value pass করেন | [js](https://js.brishstack.com/docs) |
+| JSX | JavaScript-এর ভেতরে লেখা HTML। Compiler সেটাকে JavaScript বানিয়ে দেয় | [js](https://js.brishstack.com/docs/compiler) |
+| Primitive | Headless (unstyled) component। Keyboard, focus আর screen reader support আগে থেকেই থাকে | [primitives](https://primitives.brishstack.com/docs) |
+| Part | বড় component-এর একটা টুকরো, যেমন `Dialog.Title` | [ui](https://ui.brishstack.com/docs) |
+| Suspense | Data load না হওয়া পর্যন্ত fallback দেখায় | [Guide](guides/data.md) |
 
-## ডিজাইন
+## Design
 
-| শব্দ | মানে | |
+| Term | মানে | |
 | --- | --- | --- |
-| class | ছোট একটা নাম, যেটা একটাই কাজ করে। যেমন `p-4` মানে চারপাশে একটু ফাঁকা জায়গা | [css](https://css.brishstack.com/docs) |
-| variant, ক্লাসের বেলায় | ক্লাসটা কখন কাজ করবে সেটা বলে: `hover:`, `dark:`, `md:` | [css](https://css.brishstack.com/docs/variants) |
-| variant, component-এর বেলায় | একই জিনিসের আলাদা চেহারা, যেমন `primary` বা `outline` | [ui](https://ui.brishstack.com/docs/button) |
-| theme | রং, কোনা আর ফন্টের তালিকা, সব component যেটা মেনে চলে | [গাইড](guides/theme.md) |
-| token | থিমের একটা ভ্যালু, যেমন `--color-primary` | [css](https://css.brishstack.com/docs/themes) |
-| stroke আর fill | প্রতিটা আইকনের দুই রূপ: শুধু দাগে আঁকা, নয়তো ভেতরটা ভরাট | [icons](https://icons.brishstack.com/docs/look) |
+| Class | ছোট একটা নাম, যেটা একটাই কাজ করে। যেমন `p-4` মানে চারপাশে padding | [css](https://css.brishstack.com/docs) |
+| Variant (class) | Class-টা কখন কাজ করবে সেটা বলে: `hover:`, `dark:`, `md:` | [css](https://css.brishstack.com/docs/variants) |
+| Variant (component) | একই component-এর আলাদা look, যেমন `primary` বা `outline` | [ui](https://ui.brishstack.com/docs/button) |
+| Theme | Color, radius আর font-এর set, সব component যেটা follow করে | [Guide](guides/theme.md) |
+| Token | Theme-এর একটা value, যেমন `--color-primary` | [css](https://css.brishstack.com/docs/themes) |
+| Stroke আর fill | প্রতিটা icon-এর দুই রূপ: outline, নয়তো filled | [icons](https://icons.brishstack.com/docs/look) |
 
-## ঠিকানা আর সার্ভার
+## Routing আর server
 
-| শব্দ | মানে | |
+| Term | মানে | |
 | --- | --- | --- |
-| route | কোন ঠিকানায় কী দেখাবে, সেটা ঠিক করে | [router](https://router.brishstack.com/docs) |
-| param | ঠিকানার যে অংশটা বদলায়। `/orders/42`-এ যেমন `42` | [router](https://router.brishstack.com/docs/routes) |
-| server rendering | পেজটা সার্ভারেই তৈরি হয়ে আসে, তাই কোনো script চলার আগেই দেখা যায় | [গাইড](guides/server.md) |
-| hydrate | সেই তৈরি পেজের দায়িত্ব ব্রাউজার বুঝে নেয়, তখন বাটন-টাটন কাজ করতে শুরু করে | [গাইড](guides/server.md#ব্রাউজারে-বাকি-কাজ) |
+| Route | কোন URL-এ কী দেখাবে, সেটা ঠিক করে | [router](https://router.brishstack.com/docs) |
+| Param | URL-এর যে অংশটা বদলায়। `/orders/42`-এ যেমন `42` | [router](https://router.brishstack.com/docs/routes) |
+| Server rendering | HTML server-এই তৈরি হয়, তাই JavaScript load হওয়ার আগেই page দেখা যায় | [Guide](guides/server.md) |
+| Hydrate | Server-এর সেই HTML-কে browser-এ interactive করে তোলা | [Guide](guides/server.md#browser-এ-hydrate-করা) |
 
-## টুল
+## Tool
 
-| শব্দ | মানে | |
+| Term | মানে | |
 | --- | --- | --- |
-| build | আপনার লেখা কোড থেকে অনলাইনে দেওয়ার মতো ফাইল বানানো | [শিখুন](learn/online.md) |
-| compiler | কাজটা যে প্রোগ্রাম করে। একটা JSX-এর জন্য, একটা ক্লাসের জন্য | [js](https://js.brishstack.com/docs/compiler) |
-| live example | গাইডের ভেতরের কোড, যেটা পেজেই চলে। প্রতিবার সাইট বানানোর সময় যাচাইও হয় | [press](https://press.brishstack.com/docs/writing) |
+| Build | আপনার লেখা code থেকে production-এর file বানানো | [শিখুন](learn/online.md) |
+| Compiler | Build-এর সময় code-কে বদলে দেয় যে tool। একটা JSX-এর জন্য, একটা class-এর জন্য | [js](https://js.brishstack.com/docs/compiler) |
+| Live example | Guide-এর ভেতরের code, যেটা page-এই চলে। প্রতিবার site বানানোর সময় check-ও হয় | [press](https://press.brishstack.com/docs/writing) |

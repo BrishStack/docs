@@ -96,14 +96,14 @@ export default () => (
 
 /** The names and the texts of the examples in Bangla. What is a word of the code stays. */
 const BANGLA: [english: string, bangla: string][] = [
-  ['Counter', 'কাউন্টার'],
+  ['Counter', 'Counter'],
   ['Pour a cup', 'এক কাপ ঢালুন'],
-  ['To-do list', 'কাজের লিস্ট'],
+  ['To-do list', 'To-do list'],
   ['Warm the pot', 'কেতলি গরম করা'],
   ['Weigh the leaves', 'চা পাতা মাপা'],
-  ['New task', 'নতুন কাজ'],
+  ['New task', 'নতুন task'],
   ['>Add<', '>যোগ করুন<'],
-  ['Messages', 'মেসেজ'],
+  ['Messages', 'Message'],
   ['Order sent', 'অর্ডার পাঠানো হয়েছে'],
   ['It arrives on Tuesday.', 'মঙ্গলবার পৌঁছে যাবে।'],
   ['Send the order', 'অর্ডার পাঠান'],

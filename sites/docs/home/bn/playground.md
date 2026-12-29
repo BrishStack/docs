@@ -1,8 +1,8 @@
 ---
-title: প্লেগ্রাউন্ড
-description: ব্রাউজারেই কোড লিখুন, সঙ্গে সঙ্গে ফল দেখুন।
+title: Playground
+description: Browser-এই code লিখুন, সঙ্গে সঙ্গে result দেখুন।
 ---
 
-# প্লেগ্রাউন্ড
+# Playground
 
-কিছু ইনস্টল করতে হবে না। এখানেই কোড লিখুন, পাশেই ফল দেখুন। শুধু ব্রাউজারে JavaScript চালু থাকতে হবে।
+কিছু install করতে হবে না। এখানেই code লিখুন, পাশেই result দেখুন। শুধু browser-এ JavaScript চালু থাকতে হবে।

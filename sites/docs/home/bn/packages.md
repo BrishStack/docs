@@ -1,45 +1,45 @@
-# কোন প্যাকেজটা নেবেন
+# কোন package-টা নেবেন
 
-আটটা প্যাকেজ, একেকটার কাজ একেকটা। যেটা লাগবে, শুধু সেটাই নিন।
+আটটা package, একেকটার কাজ একেকটা। যেটা লাগবে, শুধু সেটাই নিন।
 
 ## কী করতে চান?
 
 | আপনার দরকার | নিন | চলে যার সঙ্গে |
 | --- | --- | --- |
-| ক্লাস লিখে পেজ সাজানো | [css](https://css.brishstack.com) | HTML আছে এমন সবকিছু |
-| ডেটা বদলালে পেজও বদলানো | [js](https://js.brishstack.com) | যেকোনো পেজ, build থাকুক বা না থাকুক |
-| রেডিমেড বাটন, ফর্ম, মেনু | [ui](https://ui.brishstack.com) | js |
-| ডিজাইন নিজের, শুধু behaviour-টা রেডিমেড | [primitives](https://primitives.brishstack.com) | js |
-| আইকন | [icons](https://icons.brishstack.com) | HTML আছে এমন সবকিছু |
-| রিলোড ছাড়া এক পেজ থেকে আরেক পেজ | [router](https://router.brishstack.com) | js, সাধারণ পেজ, এমনকি অন্য framework |
-| Markdown থেকে সাইট | [press](https://press.brishstack.com) | অ্যাপ লাগেই না |
-| টার্মিনাল থেকে প্রজেক্ট খোলা, জিনিস যোগ করা, সব ঠিক আছে কি না দেখা | [cli](cli.md) | সবগুলো |
+| Utility class দিয়ে styling | [css](https://css.brishstack.com) | HTML আছে এমন সবকিছু |
+| Reactive UI, মানে data বদলালে UI-ও update হবে | [js](https://js.brishstack.com) | যেকোনো page, build থাকুক বা না থাকুক |
+| Ready-made button, form, menu | [ui](https://ui.brishstack.com) | js |
+| Design নিজের, শুধু accessible behaviour-টা ready-made | [primitives](https://primitives.brishstack.com) | js |
+| Icon | [icons](https://icons.brishstack.com) | HTML আছে এমন সবকিছু |
+| Client-side routing, reload ছাড়াই | [router](https://router.brishstack.com) | js, সাধারণ page, এমনকি অন্য framework |
+| Markdown থেকে docs site | [press](https://press.brishstack.com) | App লাগেই না |
+| Terminal থেকে project create করা, component add করা, health check | [cli](cli.md) | সবগুলো |
 
 ## কোনটার সঙ্গে কী আসে
 
-যা যা লাগে, `npm`, `pnpm`, `yarn` বা `bun` নিজেই ইনস্টল করে নেয়। আর আপনার ভিজিটরের ব্রাউজারে যায় শুধু সেটুকুই, যেটুকু আপনি import করেছেন।
+যা যা লাগে, `npm`, `pnpm`, `yarn` বা `bun` নিজেই install করে নেয়। আর আপনার visitor-এর browser-এ যায় শুধু সেটুকুই, যেটুকু আপনি import করেছেন।
 
-| প্যাকেজ | জিনিসটা কী | সঙ্গে লাগে |
+| Package | জিনিসটা কী | সঙ্গে লাগে |
 | --- | --- | --- |
-| cli | `brishstack` / `bstack` কমান্ড আর প্রজেক্ট খোলার `create-brishstack` | কিছু না। কাজগুলো ভাগ করে দেয় বাকি প্যাকেজের CLI-কে |
-| css | ক্লাস, আর সেগুলোর compiler | কিছু না |
-| js | signal, component, store আর DOM | কিছু না। JSX লিখলে build-এর সময় compiler লাগে |
-| icons | ৩০৪টা আইকন আর ৩২টা ব্র্যান্ড লোগো | কিছু না। JSX component চাইলে js |
-| router | ঠিকানা, পেজ আর পেজের ডেটা | কিছু না। JSX component চাইলে js |
-| primitives | মেনু, ডায়ালগ, ক্যালেন্ডার, সব মিলিয়ে ৪৫টা। ডিজাইন ছাড়া | js |
-| ui | ডিজাইন করা ৮৪টা component | js, css, primitives, icons |
-| press | এই সাইটের মতো সাইট বানানোর টুল | বাকি সবগুলো (router শুধু `softNav` চাইলে), সঙ্গে Vite আর TypeScript |
+| cli | `brishstack` / `bstack` command আর project create করার `create-brishstack` | কিছু না। কাজগুলো ভাগ করে দেয় বাকি package-এর CLI-কে |
+| css | Class, আর সেগুলোর compiler | কিছু না |
+| js | Signal, component, store আর DOM | কিছু না। JSX লিখলে build-এর সময় compiler লাগে |
+| icons | ৩০৪টা icon আর ৩২টা brand logo | কিছু না। JSX component চাইলে js |
+| router | URL, page আর page-এর data | কিছু না। JSX component চাইলে js |
+| primitives | Menu, dialog, calendar, সব মিলিয়ে ৪৫টা। Design ছাড়া | js |
+| ui | Design করা ৮৪টা component | js, css, primitives, icons |
+| press | এই site-এর মতো site বানানোর tool | বাকি সবগুলো (router শুধু `softNav` চাইলে), সঙ্গে Vite আর TypeScript |
 
 ## তিনটা প্রশ্ন সবাই করে
 
-**primitives নেব, নাকি ui?** ui-তে সবকিছু বানানোই থাকে, আপনি শুধু [রং, কোনা আর ফন্ট](https://ui.brishstack.com/docs/theming) নিজের মতো করে নেন। primitives-এ কোনো ডিজাইনই থাকে না, পুরোটা আপনার হাতে। দুটো একসঙ্গেও চলে, কারণ ui-এর ভেতরে primitives-ই আছে, নামগুলোও এক।
+**primitives নেব, নাকি ui?** ui-তে সবকিছু বানানোই থাকে, আপনি শুধু [রং, corner আর font](https://ui.brishstack.com/docs/theming) নিজের মতো করে নেন। primitives-এ কোনো design-ই থাকে না, পুরোটা আপনার হাতে। দুটো একসঙ্গেও চলে, কারণ ui-এর ভেতরে primitives-ই আছে, নামগুলোও এক।
 
-**React বা Vue প্রজেক্টে চলবে?** css আর icons সবখানে চলে। router-এর [core-টাও framework ছাড়াই চলে](https://router.brishstack.com/docs/any-framework)। কিন্তু js, primitives আর ui মিলে নিজেরাই একটা framework, তাই React-এর component-এর ভেতরে এগুলো বসানো যায় না। [React বা Vue থেকে আসছেন?](from-react.md)
+**React বা Vue project-এ চলবে?** css আর icons সবখানে চলে। router-এর [core-টাও framework ছাড়াই চলে](https://router.brishstack.com/docs/any-framework)। কিন্তু js, primitives আর ui মিলে নিজেরাই একটা framework, তাই React-এর component-এর ভেতরে এগুলো বসানো যায় না। [React বা Vue থেকে আসছেন?](from-react.md)
 
-**সার্ভার থেকে পেজ render করা যায়?** যায়, js, router, icons আর css দিয়ে। primitives আর ui-এর component ব্রাউজারের জন্য বানানো, ওগুলো ব্রাউজারেই render হয়। [দুটো একসঙ্গে কীভাবে চালাবেন](guides/server.md)
+**Server থেকে page render করা যায়?** যায়, js, router, icons আর css দিয়ে। primitives আর ui-এর component browser-এর জন্য বানানো, ওগুলো browser-এই render হয়। [দুটো একসঙ্গে কীভাবে চালাবেন](guides/server.md)
 
 ## কখন অন্য কিছু নেওয়াই ভালো
 
-- যদি এমন কিছু চান, যেটা বহু টিম বছরের পর বছর চালিয়ে দেখেছে। এখানে সবই নতুন, আর [এখনো রিলিজ হয়নি](project.md#এখন-কী-অবস্থা)।
-- যদি চার্ট বা ম্যাপের মতো অন্যদের বানানো জিনিস লাগে। js-এর জন্য এমন কিছু এখনো নেই।
-- যদি [শেষ দুই ভার্সনের](project.md#ব্রাউজার) চেয়ে পুরোনো ব্রাউজারেও চালাতে হয়।
+- যদি এমন কিছু চান, যেটা বহু team বছরের পর বছর চালিয়ে দেখেছে। এখানে সবই নতুন, আর [এখনো release হয়নি](project.md#status)।
+- যদি chart বা map-এর মতো অন্যদের বানানো জিনিস লাগে। js-এর জন্য এমন কিছু এখনো নেই।
+- যদি [শেষ দুই version-এর](project.md#browsers) চেয়ে পুরোনো browser-এও চালাতে হয়।

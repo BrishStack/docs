@@ -1,45 +1,45 @@
-# ৭. অনলাইনে দিন
+# ৭. Deploy
 
-ডেস্ক রেডি। এবার এটাকে এমন কিছু ফাইল বানাই, যেগুলো যেকোনো সার্ভারে তুলে দেওয়া যায়।
+ডেস্ক রেডি। এবার production build করে যেকোনো server-এ deploy করি।
 
 ```sh
 npx vite build
 ```
 
-পুরো অ্যাপটা এখন `dist` ফোল্ডারে: একটা পেজ, একটা script আর একটা stylesheet। Stylesheet-এ শুধু সেই ক্লাসগুলোই আছে, যেগুলো আপনি ব্যবহার করেছেন। আপলোডের আগে একবার নিজে দেখে নিন:
+পুরো app-টা এখন `dist` folder-এ: একটা page, একটা script আর একটা stylesheet। Stylesheet-এ শুধু সেই class-গুলোই আছে, যেগুলো আপনি ব্যবহার করেছেন। Upload-এর আগে একবার নিজে দেখে নিন:
 
 ```sh
 npx vite preview
 ```
 
-## সার্ভারকে একটা কথা বলে দিতে হবে
+## SPA fallback
 
-`/stock` নামে আসলে কোনো ফাইল নেই। কেউ সরাসরি ওই ঠিকানা খুললে সার্ভারকে `index.html` পাঠাতে হবে, বাকিটা router সামলাবে। বেশির ভাগ হোস্টে এর নাম "single-page app", আর তার জন্য একটা সেটিংও থাকে।
+`/stock` নামে server-এ আসলে কোনো file নেই। কেউ সরাসরি ওই URL খুললে server-কে `index.html` পাঠাতে হবে, বাকিটা router সামলাবে। বেশির ভাগ host-এ এর নাম "single-page app", আর তার জন্য একটা setting-ও থাকে।
 
-| হোস্ট | সেটিং |
+| Host | Setting |
 | --- | --- |
-| nginx | `try_files $uri /index.html;` |
-| Netlify | `public/_redirects` নামে একটা ফাইল, ভেতরে `/* /index.html 200` |
-| Cloudflare | assets-এর সেটিংয়ে `"not_found_handling": "single-page-application"` |
-| শুধু ফাইল রাখা যায়, সেটিং নেই | [`#` দেওয়া ঠিকানা](https://router.brishstack.com/docs/moving#kinds-of-address) |
+| Nginx | `try_files $uri /index.html;` |
+| Netlify | `public/_redirects` নামে একটা file, ভেতরে `/* /index.html 200` |
+| Cloudflare | assets-এর setting-এ `"not_found_handling": "single-page-application"` |
+| শুধু file রাখা যায়, setting নেই | [`#` দেওয়া URL](https://router.brishstack.com/docs/moving#kinds-of-address) |
 
 ## কাউকে দেখানোর আগে
 
-1. মাউস ছাড়া, শুধু কিবোর্ড দিয়ে পুরো অ্যাপটা একবার ঘুরে আসুন।
-2. জানালাটা ফোনের মতো সরু করে দেখুন।
-3. ডিভাইস ডার্ক মোডে নিয়ে আবার দেখুন।
-4. ইন্টারনেট বন্ধ করে একটা অর্ডার দিন। ইউজার কী দেখছে?
+1. Mouse ছাড়া, শুধু keyboard দিয়ে পুরো app-টা একবার ঘুরে আসুন।
+2. Window-টা ফোনের মতো সরু করে দেখুন।
+3. Device dark mode-এ নিয়ে আবার দেখুন।
+4. Internet বন্ধ করে একটা অর্ডার দিন। User কী দেখছে?
 
-`ui` আর `primitives`-এর component প্রথম তিনটা নিজেরাই সামলায়। যেটুকু আপনার লেখা, সেটুকু আপনাকেই দেখতে হবে।
+`ui` আর `primitives`-এর component প্রথম তিনটা নিজেরাই handle করে। যেটুকু আপনার লেখা, সেটুকু আপনাকেই test করতে হবে।
 
 ## হয়ে গেল!
 
 আসল দোকানে চালাতে গেলে এরপর এগুলো লাগবে:
 
-- **রিলোড করলেও অর্ডার যেন না হারায়।** [Store](https://js.brishstack.com/docs/store) নিজেকে ব্রাউজারে সেভ করে রাখতে পারে।
-- **অর্ডার আসুক সার্ভার থেকে।** [ডেটা আনা](../guides/data.md), সঙ্গে অপেক্ষা আর এরর সামলানো।
-- **সবাই যেন সবকিছু না দেখে।** [সাইন-ইন আর আটকানো পেজ](../guides/sign-in.md)
-- **আজ চলছে, কালও যেন চলে।** [অ্যাপ টেস্ট করা](../guides/testing.md)
-- **নিজের রং চাই।** [Theme Builder](https://ui.brishstack.com/builder/) থেকে কয়েক লাইন কপি করলেই হবে।
-- **কীভাবে চলে, সেটা লিখে রাখা।** [press](https://press.brishstack.com) দিয়ে Markdown থেকেই এরকম একটা সাইট হয়ে যায়।
-- **অন্যগুলো কীভাবে বানানো, দেখা।** [উদাহরণে](../examples.md) আস্ত আস্ত অ্যাপ আছে।
+- **Reload করলেও অর্ডার যেন না হারায়।** [Store](https://js.brishstack.com/docs/store) নিজেকে browser-এ save করে রাখতে পারে।
+- **অর্ডার আসুক server থেকে।** [Data fetching](../guides/data.md), সঙ্গে loading আর error state।
+- **সবাই যেন সবকিছু না দেখে।** [Auth আর protected routes](../guides/sign-in.md)
+- **আজ চলছে, কালও যেন চলে।** [Testing](../guides/testing.md)
+- **নিজের রং চাই।** [Theme Builder](https://ui.brishstack.com/builder/) থেকে কয়েক line copy করলেই হবে।
+- **Docs লাগবে।** [press](https://press.brishstack.com) দিয়ে Markdown থেকেই এরকম একটা site হয়ে যায়।
+- **আরও app দেখতে চান?** [উদাহরণে](../examples.md) পুরো app-এর code আছে।

@@ -49,23 +49,23 @@ const [hasOwn, setHasOwn] = signal(false);
 
 const reasons = {
   link: {
-    status: () => t('This code came with a link. It has not run yet.', 'কোডটা একটা লিংক থেকে এসেছে। এখনো চালানো হয়নি।'),
-    text: () => t('Somebody shared this code with you. Have a look at it, then run it.', 'কেউ আপনাকে এই কোডটা পাঠিয়েছে। আগে একবার দেখে নিন, তারপর চালান।'),
+    status: () => t('This code came with a link. It has not run yet.', 'Code-টা একটা link থেকে এসেছে। এখনো run হয়নি।'),
+    text: () => t('Somebody shared this code with you. Have a look at it, then run it.', 'কেউ আপনাকে এই code-টা পাঠিয়েছে। আগে একবার দেখে নিন, তারপর run করুন।'),
   },
   stuck: {
-    status: () => t('It has not run yet.', 'এখনো চালানো হয়নি।'),
+    status: () => t('It has not run yet.', 'এখনো run হয়নি।'),
     text: () =>
       t(
         'This code did not come to an end the last time, perhaps because of a loop. Have a look at it, then run it.',
-        'গতবার এই কোড আর থামছিল না, হয়তো কোনো লুপে আটকে গিয়েছিল। একবার দেখে নিন, তারপর চালান।',
+        'গতবার এই code আর থামছিল না, হয়তো কোনো loop-এ আটকে গিয়েছিল। একবার দেখে নিন, তারপর run করুন।',
       ),
   },
 };
 /** What the playground itself says. The words of the compiler and of the code stay as they are. */
 const told = (text: string) => {
-  if (text.startsWith('The playground could not be loaded.')) return t(text, 'প্লেগ্রাউন্ড আনা গেল না। ইন্টারনেট আছে তো? কোডে কিছু একটা বদলালেই আবার চেষ্টা করবে।');
+  if (text.startsWith('The playground could not be loaded.')) return t(text, 'Playground load হয়নি। Internet আছে তো? Code-এ কিছু একটা বদলালেই আবার try করবে।');
   if (text.startsWith('Export what to show:')) return t(text, text.replace('Export what to show:', 'কী দেখাবে সেটা export করুন:').replace('Hello', 'হ্যালো'));
-  if (text === 'Something was thrown without a message') return t(text, 'কোড একটা এরর দিয়েছে, কিন্তু সঙ্গে কোনো মেসেজ নেই');
+  if (text === 'Something was thrown without a message') return t(text, 'Error হয়েছে, কিন্তু কোনো error message নেই');
   return text;
 };
 
@@ -132,7 +132,7 @@ async function openLink(): Promise<void> {
     if (waits() === 'link' && found === read('ran')) setWaits(wasStuck ? 'stuck' : '');
     if (!waits()) run();
   } catch {
-    toaster.add({ title: t('This link has no code in it', 'এই লিংকে কোনো কোড নেই'), variant: 'danger' });
+    toaster.add({ title: t('This link has no code in it', 'এই link-এ কোনো code নেই'), variant: 'danger' });
     setExample(hasOwn() ? OWN : FIRST);
     put(ownCode ?? codeOf(FIRST)!);
     setWaits(hasOwn() && read('unread') ? 'link' : wasStuck ? 'stuck' : '');
@@ -143,9 +143,9 @@ async function share(): Promise<void> {
   history.replaceState(null, '', await toHash(code()));
   try {
     await navigator.clipboard.writeText(location.href);
-    toaster.add({ title: t('Link copied', 'লিংক কপি হয়েছে'), description: t('The code is in the link itself. Nothing is sent to us.', 'কোডটা লিংকের ভেতরেই আছে, আমাদের কাছে কিছুই আসে না।'), variant: 'success' });
+    toaster.add({ title: t('Link copied', 'Link copy হয়েছে'), description: t('The code is in the link itself. Nothing is sent to us.', 'Code-টা link-এর ভেতরেই আছে, আমাদের কাছে কিছুই আসে না।'), variant: 'success' });
   } catch {
-    toaster.add({ title: t('The link is in the address bar', 'লিংকটা address bar-এ আছে'), description: t('This browser does not let us copy it for you.', 'এই ব্রাউজার কপি করতে দেয় না, ওখান থেকে নিয়ে নিন।'), variant: 'info' });
+    toaster.add({ title: t('The link is in the address bar', 'Link-টা address bar-এ আছে'), description: t('This browser does not let us copy it for you.', 'এই browser copy করতে দেয় না, ওখান থেকে নিয়ে নিন।'), variant: 'info' });
   }
 }
 function goTo(line: number): void {
@@ -165,14 +165,14 @@ function Tools(): Renderable {
       }}
       class="flex flex-wrap items-center gap-2 border-b border-line px-4.5 py-2.5 lg:px-7"
     >
-      <h1 class="sr-only">{t('Playground', 'প্লেগ্রাউন্ড')}</h1>
+      <h1 class="sr-only">{t('Playground', 'Playground')}</h1>
       <Select.Root value={example()} onValueChange={choose}>
         <Select.Trigger aria-label={t('Example', 'উদাহরণ')} class="w-44 max-md:flex-1">
-          <span class="flex-1 truncate">{nameOf(example()) ?? (example() ? t('Your own code', 'আপনার নিজের কোড') : t('Code from a link', 'লিংক থেকে আসা কোড'))}</span>
+          <span class="flex-1 truncate">{nameOf(example()) ?? (example() ? t('Your own code', 'আপনার নিজের code') : t('Code from a link', 'Link থেকে আসা code'))}</span>
         </Select.Trigger>
         <Select.Content>
           <Show when={hasOwn()}>
-            <Select.Item value={OWN}>{t('Your own code', 'আপনার নিজের কোড')}</Select.Item>
+            <Select.Item value={OWN}>{t('Your own code', 'আপনার নিজের code')}</Select.Item>
           </Show>
           <For each={Object.keys(examples)}>{(key) => <Select.Item value={key}>{nameOf(key)}</Select.Item>}</For>
         </Select.Content>
@@ -186,15 +186,15 @@ function Tools(): Renderable {
             tools.querySelector<HTMLElement>('[role=combobox]')?.focus();
           }}
         >
-          <UndoIcon /> <span class="max-sm:sr-only">{t('Start over', 'আগের মতো করুন')}</span>
+          <UndoIcon /> <span class="max-sm:sr-only">{t('Start over', 'Reset করুন')}</span>
         </Button>
       </Show>
       <SegmentedControl.Root aria-label={t('Show', 'কী দেখবেন')} value={side()} onValueChange={setSide} class="order-last w-full md:hidden">
-        <SegmentedControl.Item value="code" class="flex-1">{t('Code', 'কোড')}</SegmentedControl.Item>
-        <SegmentedControl.Item value="result" class="flex-1">{t('Result', 'ফল')}</SegmentedControl.Item>
+        <SegmentedControl.Item value="code" class="flex-1">{t('Code', 'Code')}</SegmentedControl.Item>
+        <SegmentedControl.Item value="result" class="flex-1">{t('Result', 'Result')}</SegmentedControl.Item>
       </SegmentedControl.Root>
       <Button onClick={share} class="md:ms-auto">
-        <ShareIcon /> <span class="max-sm:sr-only">{t('Copy link', 'লিংক কপি করুন')}</span>
+        <ShareIcon /> <span class="max-sm:sr-only">{t('Copy link', 'Link copy করুন')}</span>
       </Button>
     </div>
   );
@@ -206,7 +206,7 @@ const HINT = 'playground-hint';
 function Status(): Renderable {
   const quiet = () => {
     const why = waits();
-    return why ? reasons[why].status() : busy() ? t('Starting', 'চালু হচ্ছে') : t('Runs as you type', 'লিখলেই চলে');
+    return why ? reasons[why].status() : busy() ? t('Starting', 'Loading') : t('Runs as you type', 'লিখলেই run হয়');
   };
   return (
     <div class="flex min-h-12.5 items-center gap-2.5 border-t border-line px-4 py-2 text-sm">
@@ -229,12 +229,12 @@ function Status(): Renderable {
         </Show>
       </div>
       <span id={HINT} class={`text-quiet max-sm:sr-only ${problem()?.line ? 'sr-only' : ''}`}>
-        {t('Esc, then Tab leaves the code', 'কোড থেকে বের হতে Esc, তারপর Tab')}
+        {t('Esc, then Tab leaves the code', 'Code থেকে বের হতে Esc, তারপর Tab')}
       </span>
       <Show when={problem()?.line}>
         {(line) => (
           <Button size="sm" onClick={() => goTo(line())}>
-            {t('Line', 'লাইন')} {line()}
+            {t('Line', 'Line')} {line()}
           </Button>
         )}
       </Show>
@@ -293,7 +293,7 @@ function Page(): Renderable {
           </div>
           <Status />
         </Splitter.Panel>
-        <Splitter.Handle aria-label={t('Width of the code', 'কোডের জায়গা কতটা চওড়া')} class="max-md:hidden" />
+        <Splitter.Handle aria-label={t('Width of the code', 'Code panel-এর width')} class="max-md:hidden" />
         <Splitter.Panel class="relative overflow-hidden max-md:group-data-[side=code]:hidden max-md:group-data-[side=result]:basis-full!">
           <div
             ref={(el: HTMLElement) => {
@@ -301,7 +301,7 @@ function Page(): Renderable {
             }}
             tabindex={-1}
             role="group"
-            aria-label={t('Result', 'ফল')}
+            aria-label={t('Result', 'Result')}
             class="absolute inset-0 outline-none"
           />
           <Show when={waits() || undefined}>
@@ -316,7 +316,7 @@ function Page(): Renderable {
                     place.focus();
                   }}
                 >
-                  <PlayIcon /> {t('Run', 'চালান')}
+                  <PlayIcon /> {t('Run', 'Run করুন')}
                 </Button>
               </div>
             )}

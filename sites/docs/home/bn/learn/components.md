@@ -1,6 +1,6 @@
-# ৩. রেডিমেড component
+# ৩. Ready-made component
 
-ডেস্কে তো নতুন অর্ডারও নিতে হবে। তার মানে একটা বাটন, পেজের ওপর একটা ডায়ালগ, একটা ফর্ম, আর কিছু বাদ পড়লে সেটা বলে দেওয়া। `ui`-তে এর সবই বানানো আছে।
+ডেস্কে তো নতুন অর্ডারও নিতে হবে। তার মানে একটা button, page-এর ওপর একটা dialog, একটা form, আর input ঠিক না থাকলে error message। `ui`-তে এর সবই ready-made আছে।
 
 ```tsx src/app.tsx live height=440
 import { For, memo, signal } from '@brishstack/js';
@@ -83,24 +83,24 @@ export default () => {
 };
 ```
 
-ডায়ালগ খুলে নাম না লিখেই "অর্ডার যোগ করুন" চাপুন। তারপর একটা নাম লিখে আবার চাপুন।
+Dialog খুলে নাম না লিখেই "অর্ডার যোগ করুন" চাপুন। তারপর একটা নাম লিখে আবার চাপুন।
 
-নিজের কম্পিউটারে করলে `ui`, `primitives` আর `icons` লাগবে। আর `src/app.css`-এ প্রথম import-এর নিচে এই লাইনটা দিন: `@import "@brishstack/ui/theme.css";`। [ui সেটআপ করুন](https://ui.brishstack.com/docs)
+নিজের computer-এ করলে `ui`, `primitives` আর `icons` লাগবে। আর `src/app.css`-এ প্রথম import-এর নিচে এই line-টা দিন: `@import "@brishstack/ui/theme.css";`। [ui setup করুন](https://ui.brishstack.com/docs)
 
 ## যেগুলো আপনাকে লিখতে হলো না
 
-- ডায়ালগ খুললে focus ভেতরে যায়, বন্ধ হলে আবার বাটনে ফেরে।
-- Escape চাপলে বা বাইরে ক্লিক করলে বন্ধ হয়। খোলা থাকলে পেছনের পেজে কিছু করা যায় না।
-- `FormField` নিজেই লেবেল, ফিল্ড আর এরর জুড়ে দেয়, তাই screen reader তিনটা একসঙ্গে পড়ে শোনায়।
+- Dialog খুললে focus ভেতরে যায়, বন্ধ হলে আবার button-এ ফেরে।
+- Escape চাপলে বা বাইরে click করলে বন্ধ হয়। খোলা থাকলে পেছনের page-এ কিছু করা যায় না।
+- `FormField` নিজেই label, field আর error connect করে দেয়, তাই screen reader তিনটা একসঙ্গে পড়ে শোনায়।
 
-## লিস্ট বদলানো মানে নতুন লিস্ট দেওয়া
+## List update মানে নতুন array
 
-`setOrders([…, ...orders()])` signal-কে একদম নতুন একটা লিস্ট দেয়। পুরোনোটায় `push` করলে পেজে কিছুই হতো না, কারণ signal-এর হাতে তখনো সেই একই লিস্ট, সে টেরই পেত না।
+`setOrders([…, ...orders()])` signal-কে একদম নতুন একটা list দেয়। পুরোনোটায় `push` করলে page-এ কিছুই হতো না, কারণ signal-এ তখনো সেই একই array reference, তাই কোনো update হতো না।
 
 ## Type-টা কেন
 
-`signal<Order[]>` বলে দেয় লিস্টে কী আছে। এখন আপনার editor `order.total` চেনে, আর ভুলে `order.totel` লিখলে সঙ্গে সঙ্গে ধরিয়ে দেয়।
+`signal<Order[]>` বলে দেয় list-এ কী আছে। এখন আপনার editor `order.total` চেনে, আর ভুলে `order.totel` লিখলে সঙ্গে সঙ্গে ধরিয়ে দেয়।
 
 ## নিজে করে দেখুন
 
-ফর্মে কোন চা চাই, সেটাও জিজ্ঞেস করুন। [Select](https://ui.brishstack.com/docs/select) আর [RadioGroup](https://ui.brishstack.com/docs/radio-group) দুটোই ফিল্ডের মতো `name` নেয়।
+Form-এ কোন চা চাই, সেটাও জিজ্ঞেস করুন। [Select](https://ui.brishstack.com/docs/select) আর [RadioGroup](https://ui.brishstack.com/docs/radio-group) দুটোই field-এর মতো `name` নেয়।

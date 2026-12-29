@@ -37,7 +37,7 @@ const own = {
 const read = (file) => readFileSync(join(out, file), 'utf8');
 /** The pages, and the words of the links to them. */
 const pages = Object.fromEntries(
-  Object.entries({ 'playground/index.html': 'Open in playground', 'bn/playground/index.html': 'প্লেগ্রাউন্ডে খুলুন' }).filter(([file]) =>
+  Object.entries({ 'playground/index.html': 'Open in playground', 'bn/playground/index.html': 'Playground-এ খুলুন' }).filter(([file]) =>
     existsSync(join(out, file)),
   ),
 );

@@ -6,7 +6,7 @@ title: React বা Vue থেকে আসছেন?
 
 তাহলে বেশির ভাগ জিনিস আপনি জানেনই: component, props, JSX বা template, state। আলাদা শুধু একটা ব্যাপার, বাকিটা সেখান থেকেই আসে।
 
-**Component চলে মাত্র একবার।** সে নিজের অংশটুকু বানিয়ে দিয়ে ছুটি নেয়। পরে কোনো ভ্যালু বদলালে শুধু সেই জায়গাটাই বদলায়, যেখানে ভ্যালুটা দেখানো হচ্ছে। পুরো component আর চলে না।
+**Component চলে মাত্র একবার।** একবার render হয়ে গেলেই তার কাজ শেষ। পরে কোনো state বদলালে DOM-এর ঠিক সেই জায়গাটুকুই update হয়, যেখানে value-টা ব্যবহার হয়েছে। পুরো component-এর re-render হয় না।
 
 ```tsx live height=170
 import { signal } from '@brishstack/js';
@@ -27,14 +27,14 @@ export default () => {
 };
 ```
 
-যতবার খুশি বাটন চাপুন, ওই ১ আর বাড়বে না।
+যতবার খুশি button চাপুন, ওই ১ আর বাড়বে না।
 
 ## পাশাপাশি মিলিয়ে দেখুন
 
 | React | Vue | এখানে |
 | --- | --- | --- |
 | `const [n, setN] = useState(0)` | `const n = ref(0)` | `const [n, setN] = signal(0)` |
-| ভ্যালু পড়তে `n` | `n.value` | `n()` |
+| Value পড়তে `n` | `n.value` | `n()` |
 | `useMemo(() => n * 2, [n])` | `computed(() => n.value * 2)` | `memo(() => n() * 2)` |
 | `useEffect(() => …, [n])` | `watchEffect(() => …)` | `effect(() => …)` |
 | `useEffect(() => …, [])` | `onMounted(() => …)` | `onMount(() => …)` |
@@ -47,14 +47,14 @@ export default () => {
 
 ## যেগুলো ভুলে যেতে পারেন
 
-- **Dependency array।** `memo` আর `effect` নিজেরাই বুঝে নেয় কোন কোন ভ্যালু পড়ছে।
-- **`useCallback` আর `React.memo`।** কিছুই তো দ্বিতীয়বার চলে না, বাঁচানোরও কিছু নেই।
-- **Hook-এর নিয়মকানুন।** `signal` একটা সাধারণ ফাংশন। `if`-এর ভেতরে, লুপে, এমনকি component-এর বাইরেও ডাকতে পারেন।
-- **লিস্টের key।** কোন সারি কার, `For` সেটা ডেটা দেখেই চিনে নেয়।
+- **Dependency array।** `memo` আর `effect` নিজেরাই dependency track করে।
+- **`useCallback` আর `React.memo`।** Re-render-ই যেহেতু নেই, memoize করারও কিছু নেই।
+- **Rules of hooks।** `signal` একটা সাধারণ function। `if`-এর ভেতরে, loop-এ, এমনকি component-এর বাইরেও call করতে পারেন।
+- **List-এর key।** কোন row কার, `For` সেটা data দেখেই চিনে নেয়।
 
 ## যেখানে সবাই একবার হোঁচট খায়
 
-**Props destructure করবেন না।** করলে ভ্যালুটা একবারই পড়া হয়, পরে আর বদলায় না:
+**Props destructure করবেন না।** করলে value-টা একবারই পড়া হয়, পরে আর বদলায় না:
 
 ```tsx
 // প্রথম নামটাই থেকে যাবে, আর বদলাবে না।
@@ -66,9 +66,9 @@ const Right = (props: { name: string }) => <p>{props.name}</p>;
 
 কয়েকটা props আলাদা করে ভেতরে পাঠাতে চাইলে `splitProps` ব্যবহার করুন।
 
-**Signal-কে ডাকতে ভুলবেন না।** `cups` একটা ফাংশন, আসল ভ্যালু হলো `cups()`। React-এর অভ্যাসে হিসাবের মধ্যে শুধু `cups` লিখে ফেললে TypeScript আপনাকে ধরিয়ে দেবে।
+**Signal-কে call করতে ভুলবেন না।** `cups` একটা function, আসল value হলো `cups()`। React-এর অভ্যাসে হিসাবের মধ্যে শুধু `cups` লিখে ফেললে TypeScript আপনাকে ধরিয়ে দেবে।
 
-**হিসাব করুন ফাংশন বা `memo`-র ভেতরে,** component-এর মাঝখানে খোলা লাইনে না:
+**হিসাব করুন function বা `memo`-র ভেতরে,** component-এর মাঝখানে খোলা line-এ না:
 
 ```tsx
 // একবার হিসাব হলো, ব্যস, আর হবে না।
@@ -78,25 +78,25 @@ const wrong = cups() * 2;
 const right = () => cups() * 2;
 ```
 
-**আগেভাগে return করবেন না।** `if (!user()) return <SignIn />` লিখলে সিদ্ধান্তটা একবারই হয়, পরে ইউজার সাইন ইন করলেও কিছু বদলায় না। এর বদলে লিখুন `<Show when={user()} fallback={<SignIn />}>`।
+**Early return করবেন না।** `if (!user()) return <SignIn />` লিখলে condition-টা একবারই check হয়, পরে user sign in করলেও কিছু বদলায় না। এর বদলে লিখুন `<Show when={user()} fallback={<SignIn />}>`।
 
-**`onChange` না, `onInput`।** ফিল্ডে প্রতিটা অক্ষর লেখার সঙ্গে সঙ্গে কিছু করতে চাইলে এটাই লাগবে। এখানে event-গুলো ব্রাউজারের নিজের event।
+**`onChange` না, `onInput`।** Field-এ প্রতিটা অক্ষর type করার সঙ্গে সঙ্গে কিছু করতে চাইলে এটাই লাগবে। এখানে event-গুলো browser-এর নিজের event।
 
-**পুরোনো লিস্ট বদলাবেন না, নতুন লিস্ট দিন।** ঠিক React-এর মতো: `setTeas([...teas(), 'আসাম'])`। Vue-তে হলে `push` করতেন। ভেতরে অনেক স্তরের ডেটা সরাসরি বদলাতে চাইলে আছে [store](https://js.brishstack.com/docs/store)।
+**পুরোনো list বদলাবেন না, নতুন list দিন।** ঠিক React-এর মতো: `setTeas([...teas(), 'আসাম'])`। Vue-তে হলে `push` করতেন। Nested data সরাসরি mutate করতে চাইলে আছে [store](https://js.brishstack.com/docs/store)।
 
-## আপনার চেনা টুল, এখানে যার নাম
+## আপনার চেনা tool, এখানে যার নাম
 
 | ব্যবহার করতেন | এখানে | |
 | --- | --- | --- |
-| Tailwind CSS | [css](https://css.brishstack.com/docs/from-tailwind) | ক্লাসের নামগুলো একই |
-| Radix, Headless UI, Reka | [primitives](https://primitives.brishstack.com) | behaviour আছে, ডিজাইন নেই |
-| shadcn/ui, Vuetify | [ui](https://ui.brishstack.com) | রেডিমেড component |
+| Tailwind CSS | [css](https://css.brishstack.com/docs/from-tailwind) | Class-এর নামগুলো একই |
+| Radix, Headless UI, Reka | [primitives](https://primitives.brishstack.com) | Headless, মানে behaviour আছে, style নেই |
+| shadcn/ui, Vuetify | [ui](https://ui.brishstack.com) | Ready-made component |
 | React Router, Vue Router | [router](https://router.brishstack.com) | js ছাড়াও চলে |
 | Zustand, Pinia | [store](https://js.brishstack.com/docs/store) | js-এর ভেতরেই আছে |
-| VitePress, Docusaurus | [press](https://press.brishstack.com) | Markdown থেকে ডকস |
+| VitePress, Docusaurus | [press](https://press.brishstack.com) | Markdown থেকে docs |
 
 ## একসঙ্গে চালানো যাবে?
 
-`css`, `icons` আর `router`-এর core আজই React বা Vue অ্যাপে বসাতে পারেন। কিন্তু `js` দিয়ে বানানো component ওসবের ভেতরে বসে না, কারণ এটা নিজেই একটা framework। পরখ করে দেখতে চাইলে এমন একটা পেজ দিয়ে শুরু করুন, যেটা বাকি অ্যাপ থেকে আলাদা।
+`css`, `icons` আর `router`-এর core আজই React বা Vue app-এ বসাতে পারেন। কিন্তু `js` দিয়ে বানানো component ওসবের ভেতরে বসে না, কারণ এটা নিজেই একটা framework। পরখ করে দেখতে চাইলে এমন একটা page দিয়ে শুরু করুন, যেটা বাকি app থেকে আলাদা।
 
-আর যদি অন্যদের বানানো প্রচুর component লাগে, বা এমন লোক লাগে যারা টুলটা আগে থেকেই জানে, তাহলে যেখানে আছেন সেখানেই থাকুন। React আর Vue-তে দুটোই পাবেন। এটা এখনো [নতুন](project.md#এখন-কী-অবস্থা)।
+আর যদি অন্যদের বানানো প্রচুর component লাগে, বা এমন লোক লাগে যারা tool-টা আগে থেকেই জানে, তাহলে যেখানে আছেন সেখানেই থাকুন। React আর Vue-তে দুটোই পাবেন। এটা এখনো [নতুন](project.md#status)।

@@ -1,6 +1,6 @@
-# সাইন-ইন আর আটকানো পেজ
+# Auth আর protected routes
 
-কিছু পেজ শুধু সাইন-ইন করা ইউজারের জন্য। এমন পেজ খোলার আগে router একবার দেখে নেয়, দরকার হলে সাইন-ইনে পাঠায়, আর কাজ শেষে ঠিক ওই পেজেই ফিরিয়ে আনে।
+কিছু route শুধু authenticated user-এর জন্য। এমন route খোলার আগে router auth check করে, sign in করা না থাকলে sign-in page-এ redirect করে, আর sign in হয়ে গেলে ঠিক আগের page-এ ফিরিয়ে আনে।
 
 ```tsx src/app.tsx live height=300
 import { Show, signal } from '@brishstack/js';
@@ -17,7 +17,7 @@ const Shop = () => (
       <Link to="/orders">আমার অর্ডার</Link>
       <Show when={user()}>
         <Button size="sm" class="ms-auto" onClick={signOut}>
-          সাইন আউট
+          Sign out
         </Button>
       </Show>
     </nav>
@@ -30,7 +30,7 @@ const Shop = () => (
 const SignIn = (props: { search: { next: string } }) => {
   const enter = (event: SubmitEvent & { currentTarget: HTMLFormElement }) => {
     event.preventDefault();
-    // আসল অ্যাপে সার্ভার এখানে পাসওয়ার্ড মিলিয়ে দেখবে।
+    // আসল app-এ এখানে server password verify করবে।
     setUser(String(new FormData(event.currentTarget).get('name')) || 'নাদিয়া');
     router.visit(props.search.next);
   };
@@ -38,7 +38,7 @@ const SignIn = (props: { search: { next: string } }) => {
     <form onSubmit={enter} class="grid gap-4">
       <FormField label="নাম" name="name" autocomplete="username" />
       <Button type="submit" variant="primary">
-        সাইন ইন
+        Sign in
       </Button>
     </form>
   );
@@ -50,13 +50,13 @@ const router = createRouter({
     route('/', {
       view: Shop,
       children: [
-        route('/', { view: () => <p>চায়ের লিস্ট সবাই দেখতে পারে।</p>, title: 'দোকান' }),
+        route('/', { view: () => <p>চায়ের list সবাই দেখতে পারে।</p>, title: 'দোকান' }),
         route('/sign-in', {
           search: (query) => ({ next: query.get('next') ?? '/' }),
           view: SignIn,
-          title: 'সাইন ইন',
+          title: 'Sign in',
         }),
-        // এর ভেতরের সব পেজ শুধু সাইন-ইন করা ইউজারের জন্য।
+        // এর ভেতরের সব route protected।
         route('/', {
           before: ({ location }) => {
             if (!user()) throw redirect('/sign-in', { search: { next: location.href } });
@@ -78,36 +78,36 @@ function signOut() {
 export default () => <RouterView router={router} />;
 ```
 
-"আমার অর্ডার"-এ ক্লিক করুন। আগে সাইন-ইন আসবে, তারপর সেখান থেকে সোজা অর্ডারে।
+"আমার অর্ডার"-এ click করুন। আগে sign-in page আসবে, তারপর সেখান থেকে সোজা অর্ডারে।
 
 > [!NOTE]
-> এই ছোট জানালার ভেতরে ঠিকানা রাখার জন্যই `history: memory('/')`। নিজের অ্যাপে লাইনটা বাদ দিন।
+> এই ছোট window-র ভেতরে URL রাখার জন্যই `history: memory('/')`। নিজের app-এ line-টা বাদ দিন।
 
-## ভেতরে কী হচ্ছে
+## কীভাবে কাজ করে
 
-- **অনেক পেজের জন্য একটাই `before`।** যে route-এর নিজের কোনো ঠিকানা নেই, তার কাজ শুধু কয়েকটা পেজকে এক দলে রাখা। দলের যেকোনো পেজ খোলার আগে তার `before` চলে।
-- **`redirect` অন্য পেজে পাঠায়।** ইউজার আসলে কোথায় যেতে চেয়েছিল, ঠিকানার `next` সেটা মনে রাখে।
-- **`visit` নিরাপদে `next` খোলে।** যে কেউ `/sign-in?next=//bad.example`-এর মতো একটা ঠিকানা বানিয়ে ফেলতে পারে। আপনার অ্যাপের বাইরের ঠিকানা হলে `visit` সেটা খুলবেই না।
+- **একটা `before` দিয়েই অনেক route protect করা যায়।** যে route-এর নিজের path নেই, সেটা শুধু একটা group। Group-এর যেকোনো route খোলার আগে তার `before` run করে।
+- **`redirect` sign-in page-এ পাঠায়।** User আসলে কোথায় যেতে চেয়েছিল, URL-এর `next` সেটা মনে রাখে।
+- **`visit` নিরাপদে `next` খোলে।** যে কেউ `/sign-in?next=//bad.example`-এর মতো একটা URL বানিয়ে ফেলতে পারে। আপনার app-এর বাইরের URL হলে `visit` সেটা খুলবেই না।
 
-## আসল পাহারাটা কোথায়
+## আসল security server-এ
 
-ওপরের সবকিছু চলে ব্রাউজারে, আর সেখানে যে কেউ যা খুশি বদলাতে পারে। এতে অ্যাপ ব্যবহার করতে আরাম হয়, কিন্তু গোপন কিছু গোপন থাকে না।
+ওপরের সবকিছু client-side, আর browser-এর code যে কেউ বদলাতে পারে। এতে UX ভালো হয়, কিন্তু data সুরক্ষিত থাকে না।
 
-- **প্রতিটা রিকোয়েস্ট সার্ভারে যাচাই করুন:** কে চাইছে, আর তার দেখার অনুমতি আছে কি না। যে পেজ লুকানো, তার পেছনের ডেটার বেলায়ও একই কথা।
-- **সাইন-ইনের তথ্য রাখুন এমন cookie-তে, যেটা script পড়তে পারে না:** `HttpOnly; Secure; SameSite=Lax`। `localStorage`-এ রাখবেন না, পেজের যেকোনো script ওখান থেকে তুলে নিতে পারে।
-- **পাসওয়ার্ড নিজে জমা না রাখতে পারলেই ভালো।** রাখতেই হলে এই কাজের জন্য বানানো ধীর hash নিন, যেমন Argon2।
-- **অ্যাপ চালু হলেই জেনে নিন কে এসেছে।** `/api/me`-র মতো একটা রিকোয়েস্ট পাঠান, উত্তরটা `user`-এ রাখুন।
+- **প্রতিটা request server-এ authorize করুন:** user কে, আর তার permission আছে কি না। Protected page-এর পেছনের API-র বেলায়ও একই কথা।
+- **Session রাখুন `HttpOnly` cookie-তে, যেটা JavaScript পড়তে পারে না:** `HttpOnly; Secure; SameSite=Lax`। `localStorage`-এ রাখবেন না, XSS হলে যেকোনো script ওখান থেকে token চুরি করতে পারে।
+- **পারলে password নিজে store করবেন না।** করতেই হলে slow password hash ব্যবহার করুন, যেমন Argon2।
+- **App start হলেই current user load করুন।** `/api/me`-র মতো একটা endpoint call করে response-টা `user`-এ রাখুন।
 
-## সবার অনুমতি এক না হলে
+## Role আর permission
 
-কেউ শুধু দেখবে, কেউ বদলাতেও পারবে, এমন হলে কার কী অনুমতি সেটা সার্ভার থেকেই পাঠান, আর সেটা দেখে ঠিক করুন:
+কেউ শুধু দেখবে, কেউ বদলাতেও পারবে, এমন হলে কার কী permission সেটা server থেকেই পাঠান, আর সেটা দেখে ঠিক করুন:
 
 ```ts
 type User = { name: string; may: ('see' | 'change')[] };
 ```
 
-যে বাটন কারও চাপার অনুমতি নেই, সেটা তাকে দেখাবেন না। আর আবারও বলি: সার্ভারেও যাচাই করুন।
+যে button কারও চাপার permission নেই, সেটা তাকে দেখাবেন না। আর আবারও বলি: server-এও check করুন।
 
-## পেজ যদি সার্ভার থেকে আসে
+## Server rendering-এর বেলায়
 
-তখন `user`-কে এখানকার মতো router-এর বাইরে রাখা যাবে না, একজনের পেজ আরেকজন দেখে ফেলবে। [প্রতি রিকোয়েস্টে নতুন router](server.md#প্রতি-রিকোয়েস্টে-নতুন-router)
+তখন `user`-কে এখানকার মতো router-এর বাইরে global রাখা যাবে না, একজনের page আরেকজন দেখে ফেলবে। [প্রতি request-এ নতুন router](server.md#প্রতি-request-এ-নতুন-router)

@@ -58,7 +58,7 @@ const Orders = () => {
   return (
     <>
       <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <ToggleGroup.Root aria-label="অর্ডার ফিল্টার" type="single" value={state()} onValueChange={(value) => setState(value || 'সব')} class="flex gap-2">
+        <ToggleGroup.Root aria-label="অর্ডার filter" type="single" value={state()} onValueChange={(value) => setState(value || 'সব')} class="flex gap-2">
           <For each={['সব', 'নতুন', 'পাঠানো']}>{(name) => <ToggleGroup.Item value={name} class={tag}>{name}</ToggleGroup.Item>}</For>
         </ToggleGroup.Root>
         <NewOrder />
