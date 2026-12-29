@@ -85,7 +85,8 @@ Open the address it prints. Change `text-lg` to `text-3xl` and save: the page sh
 
 ## In a project you have
 
-- **With Vite:** install `@brishstack/css`, add `brishstackCss()` to its `plugins`, and put the `@import` at the top of your stylesheet. React, Vue, Svelte and others need nothing more.
+- **With Vite:** install `@brishstack/css`, add `brishstackCss()` to its `plugins`, and put the `@import` at the top of your stylesheet.
+- **With React, Vue, Svelte, Next.js, Laravel and others:** [with your framework](/docs/frameworks).
 - **It has Tailwind:** [coming from Tailwind](/docs/from-tailwind) tells what stays and what changes.
 
 ## Without Vite
@@ -114,6 +115,9 @@ Do you use pnpm, Yarn or Bun? The Start page of each package has its command.
 
 ## Next
 
+- [How to think in classes](/docs/thinking): one card, step by step
+- [Layout](/docs/layout): rows, columns, grids, and one thing in the middle
+- [Recipes](/docs/recipes): parts to copy into your page
 - [Styling with classes](/docs): colours and other values of your own
 - [Finished parts](/docs/components): `btn`, `card` and the others
 - [All classes](/docs/classes), with a search

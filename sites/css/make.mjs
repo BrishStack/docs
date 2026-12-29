@@ -1,6 +1,7 @@
-// Writes the page of all classes, so that it can also be read, searched and copied without a script.
+// Writes the pages of all classes and all variants, so that they can also be read, searched and copied without a script.
 import { writeFileSync } from 'node:fs';
 import { readClasses } from './tools/classes.ts';
+import { condition, plan } from './tools/variants.ts';
 
 const { groups, left } = readClasses();
 if (left.length) throw new Error(`These classes have no group in tools/classes.ts: ${left.join(', ')}`);
@@ -25,5 +26,20 @@ The list comes from the engine itself, so it is never out of date. It leaves out
 ## As a list
 
 ${table.join('\n\n')}
+`,
+);
+
+const cell = (text) => text.replaceAll('|', '\\|');
+writeFileSync(
+  new URL('pages/all-variants.md', import.meta.url),
+  `# All variants
+
+A variant stands before a class and says when it counts: \`hover:underline\`, \`md:flex\`. How to use them is in [variants](/docs/variants). This is the whole list, with what each becomes in CSS. There, \`&\` is the element with the class.
+
+${plan.map(([topic, all]) => `## ${topic}\n\n| Variant | Counts when, or styles | In CSS |\n| --- | --- | --- |\n${all.map(([name, when]) => `| \`${name}\` | ${when.replace(/^styles /, '')} | \`${cell(condition(name))}\` |`).join('\n')}`).join('\n\n')}
+
+## Your own
+
+For one time, write the condition in brackets: \`[&_svg]:size-4\`, \`[@media(width>90rem)]:flex\`. To use it often, [give it a name](/docs/variants#your-own).
 `,
 );

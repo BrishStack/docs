@@ -101,7 +101,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             const hasFooter = !(name === 'docs' && path.endsWith('/playground/')) && !/^\/tutorial\/\d/.test(path);
             const isFront = /^\/(bn\/)?$/.test(path);
             await toEnd(page, isFront);
-            assert.ok(await page.locator('header').isVisible(), `${path} missing header`);
+            assert.ok(await page.locator('header').first().isVisible(), `${path} missing header`);
             if (hasFooter) {
               assert.ok(await page.locator('footer.foot').isVisible(), `${path} missing footer`);
               assert.equal(await page.locator('.rain').isVisible(), isFront, `${path}: the rain is for front pages only`);
@@ -182,6 +182,39 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         }
         assert.fail('it still moves');
       });
+
+      if (name === 'css')
+        test('a colour is copied as it will be used, and the examples of the guides move', async () => {
+          let page = await open('/docs/colours/');
+          await page.evaluate(() => {
+            navigator.clipboard.writeText = async (text) => {
+              window.copied = text;
+            };
+          });
+          await page.getByRole('button', { name: 'bg-jade-500', exact: true }).click();
+          await page.getByText('Copied: bg-jade-500').waitFor();
+          await page.getByRole('button', { name: 'In your CSS', exact: true }).click();
+          await page.getByRole('button', { name: 'var(--color-ink)', exact: true }).click();
+          await page.getByText('Copied: var(--color-ink)').waitFor();
+          assert.equal(await page.evaluate(() => window.copied), 'var(--color-ink)');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/widths/');
+          const card = page.locator('[data-live] article');
+          await card.scrollIntoViewIfNeeded();
+          const direction = () => card.evaluate((element) => getComputedStyle(element).flexDirection);
+          assert.equal(await direction(), 'column');
+          await page.getByRole('slider').fill('600');
+          assert.equal(await direction(), 'row');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/movement/');
+          // An example starts when the reader comes near it.
+          await page.locator('[data-live]').nth(1).scrollIntoViewIfNeeded();
+          await page.getByRole('button', { name: 'Show the answer' }).click();
+          await page.locator('.alert', { hasText: 'Three minutes.' }).waitFor();
+          assert.deepEqual(page.errors, []);
+        });
 
       if (name === 'css')
         test('a class is found, shown large, changed for another and copied', async () => {

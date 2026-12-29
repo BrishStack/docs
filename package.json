@@ -14,7 +14,7 @@
     "sites": "node sites/run.mjs",
     "theme": "node theme/make.mjs",
     "test": "tsc -p playground && node --test --test-concurrency=2 theme/make.test.mjs playground/test/page.test.mjs",
-    "test:sites": "tsc -p sites && node --test sites/test/js-reference.test.mjs sites/test/start.test.mjs sites/test/sites.test.mjs"
+    "test:sites": "tsc -p sites && node --test sites/test/js-reference.test.mjs sites/test/css-pages.test.mjs sites/test/start.test.mjs sites/test/sites.test.mjs"
   },
   "devDependencies": {
     "@brishstack/compiler": "file:../js/packages/compiler",
