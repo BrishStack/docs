@@ -29,7 +29,7 @@ bun add @brishstack/primitives
 
 ## The same parts, in your framework
 
-`Dialog.Root` is `Dialog.Root` everywhere, with the same options and the same keys. You install one package, and your app gets only what you import.
+`Dialog.Root` is `Dialog.Root` everywhere, with the same options and the same keys. Only Angular writes it its own way: `bsDialog`. You install one package, and your app gets only what you import.
 
 [Find your framework](/docs/any-library)
 
