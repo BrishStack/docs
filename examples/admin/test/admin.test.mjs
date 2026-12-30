@@ -254,6 +254,9 @@ for (const name of process.env.BROWSER ? [process.env.BROWSER] : ['chromium', 'f
       await page.reload().catch(() => {});
       await page.getByRole('heading', { level: 1, name: 'تسجيل الدخول' }).waitFor();
       assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
+      // The title in the tab changes with the words.
+      await button(page, 'English').click();
+      await page.waitForFunction(() => document.title === 'Sign in, Leaf & Co');
     });
 
     for (const [look, options, arabic] of [

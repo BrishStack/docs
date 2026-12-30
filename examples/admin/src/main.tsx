@@ -20,7 +20,7 @@ const personOf = async (id: number, signal: AbortSignal) => (await getPerson(id,
 
 const App = () => (
   // Addresses after a `#` work on every server. With your own server, leave out `history`.
-  <Router history={hash()} pending={Loading} error={Failed} notFound={{ view: Missing, title: shop }}>
+  <Router history={hash()} pending={Loading} error={Failed} notFound={{ view: Missing, title: () => `${t().notHere}, ${shop}` }}>
     <Route path="/" view={Page} title={() => t().title}>
       <Route
         path="/sign-in"

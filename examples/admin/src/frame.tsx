@@ -13,16 +13,24 @@ import { speakOther, t } from './words.ts';
 const inDocs = import.meta.env.BASE_URL.startsWith('/examples/');
 const onBand = 'outline-none focus-visible:outline-2 focus-visible:outline-spice';
 
-export const Language = () => (
+export function Language() {
+  const router = useRouter();
+  const change = () => {
+    speakOther();
+    // The title in the tab follows. What was typed stays.
+    router.reload();
+  };
+  return (
   <button
     type="button"
     lang={t().lang === 'en' ? 'ar' : 'en'}
     class={`min-h-10 cursor-pointer rounded-full px-4 font-medium hover:underline ${onBand}`}
-    onClick={speakOther}
+    onClick={change}
   >
     {t().other}
   </button>
-);
+  );
+}
 
 /** Around every page: the direction and the language, also for what opens over the page. */
 export const Page = () => (
