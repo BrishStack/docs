@@ -1,7 +1,7 @@
 import { InboxIcon, LeafIcon, TrashIcon, TruckIcon } from '@brishstack/icons/jsx';
 import { For, memo, Show, signal } from '@brishstack/js';
 import { ToggleGroup } from '@brishstack/primitives/toggle-group';
-import { createRouter, Link, memory, Outlet, RouterView, route } from '@brishstack/router';
+import { Link, memory, Outlet, Route, Router } from '@brishstack/router';
 import { Badge } from '@brishstack/ui/badge';
 import { Button } from '@brishstack/ui/button';
 import { Dialog } from '@brishstack/ui/dialog';
@@ -126,14 +126,11 @@ const Desk = () => (
   </section>
 );
 
-const router = createRouter({
-  history: memory('/'),
-  routes: [
-    route('/', {
-      view: Desk,
-      children: [route('/', { view: Orders, title: 'Orders' }), route('/stock', { view: Stock, title: 'Stock' })],
-    }),
-  ],
-});
-
-export default () => <RouterView router={router} />;
+export default () => (
+  <Router history={memory('/')} afterMove={false}>
+    <Route path="/" view={Desk}>
+      <Route path="/" view={Orders} title="Orders" />
+      <Route path="/stock" view={Stock} title="Stock" />
+    </Route>
+  </Router>
+);

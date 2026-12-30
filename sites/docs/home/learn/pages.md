@@ -4,7 +4,7 @@ The desk gets a page for the stock. Each page has its own address, so that peopl
 
 ```tsx src/app.tsx live height=240
 import { For } from '@brishstack/js';
-import { createRouter, Link, memory, Outlet, RouterView, route } from '@brishstack/router';
+import { Link, memory, Outlet, Route, Router } from '@brishstack/router';
 
 const stock = [
   { id: 'assam', name: 'Assam', bags: 42 },
@@ -50,42 +50,36 @@ const Tea = (props: { data: (typeof stock)[number] }) => (
   </p>
 );
 
-const router = createRouter({
-  history: memory('/'),
-  routes: [
-    route('/', {
-      view: Desk,
-      children: [
-        route('/', { view: Orders, title: 'Orders' }),
-        route('/stock', { view: Stock, title: 'Stock' }),
-        route('/stock/:id', {
-          view: Tea,
-          load: ({ params }) => {
-            const tea = stock.find(({ id }) => id === params.id);
-            if (!tea) throw new Error(`There is no tea called ${params.id}.`);
-            return tea;
-          },
-        }),
-      ],
-    }),
-  ],
-});
+const findTea = (id: string) => {
+  const tea = stock.find((each) => each.id === id);
+  if (!tea) throw new Error(`There is no tea called ${id}.`);
+  return tea;
+};
 
-export default () => <RouterView router={router} />;
+export default () => (
+  <Router history={memory('/')} afterMove={false}>
+    <Route path="/" view={Desk}>
+      <Route path="/" view={Orders} title="Orders" />
+      <Route path="/stock" view={Stock} title="Stock" />
+      <Route path="/stock/:id" view={Tea} load={({ params }) => findTea(params.id)} />
+    </Route>
+  </Router>
+);
 ```
 
 > [!NOTE]
-> `history: memory('/')` keeps the addresses inside this small window. In your app, leave that line out. Then they stand in the address bar.
+> `history` and `afterMove` keep the addresses and the title inside this small window. In your app, write only `<Router>`. Then they stand in the address bar and on the tab.
 
 ## Routes say which address shows what
 
+- **`<Route>` joins an address and a component.** `<Router>` draws the one that is open.
 - **A route can hold others.** `Desk` draws the menu, and `Outlet` is the place where the page inside it goes. The menu stays while the pages change.
 - **`:id` stands for any text.** `load` finds the right tea for it, and the page gets it as `props.data`. `load` may also ask a server.
 - **`Link` is a normal link.** It can be opened in a new tab. The one that is open gets `aria-current`, and the class `tab` uses that.
 
-## TypeScript knows your addresses
+## TypeScript can check your links
 
-With a few more lines, a link to an address that does not exist is an error in your editor, before anyone clicks it. [Checked links](https://router.brishstack.com/docs)
+You can also write the routes as objects, in a file of their own. Then a link to an address that does not exist is an error in your editor, before anyone clicks it. [Tags or objects?](https://router.brishstack.com/docs/components#tags-or-objects)
 
 ## Try this
 
