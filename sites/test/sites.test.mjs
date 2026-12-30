@@ -756,6 +756,9 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
 
         test('the playground opens by a link, also after going back, and the buttons of the header work once', async () => {
           const page = await open('/project/');
+          const parts = await page.locator('.foot a[href*="/project#"]').evaluateAll((links) => links.map((link) => link.hash.slice(1)));
+          assert.ok(parts.includes('feedback'));
+          assert.deepEqual(await page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), parts), []);
           // It has no live example. The next page has one, and brings its script along.
           await page.locator('nav.side a[href="/start/"]:visible').first().click();
           await page.locator('[data-live] > *').first().waitFor();

@@ -30,7 +30,8 @@ const inDocs = ({ language }: View) => (language === 'bn' ? '/bn' : '');
 const about = (view: View, id: Site) => say(view)(sites[id][0], inBangla[id]);
 const footer = [
   ['Learn', 'শিখুন', [['Start', 'শুরু', '/start'], ['CLI', 'CLI', '/cli'], ['The course', 'ধাপে ধাপে', '/learn'], ['Playground', 'Playground', '/playground'], ['Examples', 'উদাহরণ', '/examples'], ['Which package', 'কোন package-টা নেবেন', '/packages']]],
-  ['Project', 'Project', [['Status', 'Status', '/project#status'], ['Versions', 'Versions', '/project#versions'], ['Browsers', 'Browsers', '/project#browsers'], ['Benchmarks', 'Benchmarks', '/project#benchmarks'], ['Security', 'Security', '/project#security']]],
+  ['Project', 'Project', [['Status', 'Status', '/project#status'], ['Versions', 'Versions', '/project#versions'], ['Browsers', 'Browsers', '/project#browsers'], ['Benchmarks', 'Benchmarks', '/project#benchmarks'], // Not in Bangla yet: without a name there, it is left out.
+    ['Feedback', '', '/project#feedback'], ['Security', 'Security', '/project#security']]],
 ] as const;
 
 /** Links to the other sites, also where a guide names a file on GitHub that is a page of ours. */
@@ -112,7 +113,7 @@ export const parts = (own: Site) => {
     return html`<footer class="foot">
     <div class="foot-in">
       <div class="foot-own"><p class="foot-logo">${raw(brish(56))}${raw(word('brishstack', 21))}</p><p>${t('MIT licensed. Made with ', 'MIT license। Site-টা বানানো ')}<a href=${address('press')}>press</a>${t('.', ' দিয়ে।')}</p><p>${t('No cookies, no trackers. Your choice of light or dark stays in this browser.', 'Cookie নেই, tracker-ও নেই। Light না dark বেছেছেন, সেটাও শুধু আপনার browser-এই থাকে।')}</p></div>
-      ${footer.map(([name, bangla, links]) => html`<nav aria-label=${t(name, bangla)}><h2>${t(name, bangla)}</h2><ul>${links.map(([text, bangla, to]) => html`<li><a href=${hub + inDocs(view) + to}>${t(text, bangla)}</a></li>`)}</ul></nav>`)}
+      ${footer.map(([name, bangla, links]) => html`<nav aria-label=${t(name, bangla)}><h2>${t(name, bangla)}</h2><ul>${links.filter(([text, bangla]) => t(text, bangla)).map(([text, bangla, to]) => html`<li><a href=${hub + inDocs(view) + to}>${t(text, bangla)}</a></li>`)}</ul></nav>`)}
     </div>
     <div class="rain" data-rain=${rain}>
       <canvas aria-hidden="true"></canvas>

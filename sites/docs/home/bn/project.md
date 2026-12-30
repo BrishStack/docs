@@ -13,9 +13,7 @@ Project এখন কোথায় আছে, roadmap, versioning, browser sup
 
 আটটা package-ই বানানো আর test করা শেষ, সবগুলোর guide-ও আছে। তবে প্রথম release-এর আগে এই কাজগুলো বাকি:
 
-- আসল iPhone-এ, screen reader দিয়ে, আর Linux ও Windows-এ চালিয়ে দেখা;
-- এগুলো দিয়ে বড় কয়েকটা app বানানো;
-- js-কে একটার বেশি framework-এর সঙ্গে তুলনা করা।
+- আসল iPhone-এ, screen reader দিয়ে, আর Linux ও Windows-এ চালিয়ে দেখা।
 
 BrishStack একজনের বানানো, [Amin Babu](https://github.com/aminbabu)। এর ওপর ভরসা করলে এটাকেও একটা ঝুঁকি হিসেবে ধরুন। তবে সবকিছুর license MIT, তাই যা-ই হোক, নিজের copy নিয়ে আপনি সব সময় এগোতে পারবেন। সিদ্ধান্তগুলো কীভাবে নেওয়া হয়, সেটা লেখা আছে [js-এর governance-এ](https://github.com/BrishStack/js/blob/main/GOVERNANCE.md)।
 

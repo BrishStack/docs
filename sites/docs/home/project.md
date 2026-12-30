@@ -4,7 +4,7 @@ title: Status, roadmap, versions
 
 # The project
 
-Where it stands, what comes next, what a version promises, where it runs, how fast it is, and how to report a problem.
+Where it stands, what comes next, what a version promises, where it runs, how fast it is, and how to tell us something.
 
 ## Status
 
@@ -13,11 +13,12 @@ Where it stands, what comes next, what a version promises, where it runs, how fa
 
 All eight packages are built and tested, and each has its guides. Before the first release we still want to:
 
-- try them on real iPhones, with screen readers, and on Linux and Windows;
-- build larger apps with them;
-- compare js with more frameworks than one.
+- try them on real phones, with screen readers, and on Windows;
+- see every check pass from clean copies.
 
-BrishStack is made by one person, [Amin Babu](https://github.com/aminbabu). If you depend on it, count that as a risk. Everything is under the MIT licence, so you can always go on with your own copy. How decisions are made is written down in [the governance of js](https://github.com/BrishStack/js/blob/main/GOVERNANCE.md).
+They have been tried in [three larger apps](/examples), and js was [compared with six other libraries](https://js.brishstack.com/docs/compare).
+
+BrishStack is made by one person, [Amin Babu](https://github.com/aminbabu). If you depend on it, count that as a risk. Everything is under the MIT licence, so you can always go on with your own copy. How decisions are made is written down in [the governance](https://github.com/BrishStack/.github/blob/main/GOVERNANCE.md).
 
 ## What comes next
 
@@ -36,7 +37,7 @@ Some things we do not plan, so that you need not wait for them:
 - `tailwind.config.js` and `@apply` in css. Settings are written in CSS;
 - pages drawn by PHP. That needs Node, Bun or Deno.
 
-You can move something up: show us [a page that broke or a number you measured](https://github.com/BrishStack/js/blob/main/ROADMAP.md#how-to-influence-it). The long lists are in the roadmaps of [js](https://github.com/BrishStack/js/blob/main/ROADMAP.md) and [css](https://github.com/BrishStack/css/blob/main/ROADMAP.md).
+You can move something up: [tell us](#feedback) about a page that broke or a number you measured. The long lists are in the roadmaps of [all packages](https://github.com/BrishStack/.github/blob/main/ROADMAP.md), [js](https://github.com/BrishStack/js/blob/main/ROADMAP.md) and [css](https://github.com/BrishStack/css/blob/main/ROADMAP.md).
 
 ## Versions
 
@@ -51,7 +52,7 @@ Use a range with `~` until 1.0, such as `~0.1.0`. The five packages of js (`sign
 
 A package becomes `1.0.0` when its types are checked and its tests pass in three browser engines, its guides are complete, and it has been in daily use in a real product for at least a month. After that, only a new first number can break your code, and what goes away is marked at least one release earlier.
 
-[All the rules](https://github.com/BrishStack/js/blob/main/VERSIONING.md)
+[All the rules](https://github.com/BrishStack/.github/blob/main/VERSIONING.md)
 
 ## Browsers
 
@@ -65,7 +66,7 @@ A package becomes `1.0.0` when its types are checked and its tests pass in three
 
 The tests run in Chromium, Firefox and WebKit, the engine of Safari. That is not the same as a real iPhone: what goes wrong only there, the tests do not find. Everything is written as ES modules. There is no CommonJS build.
 
-What each package adds to this: [js](https://github.com/BrishStack/js/blob/main/COMPATIBILITY.md) and [css](https://github.com/BrishStack/css/blob/main/COMPATIBILITY.md).
+What each package adds to this: [all packages](https://github.com/BrishStack/.github/blob/main/COMPATIBILITY.md), [js](https://github.com/BrishStack/js/blob/main/COMPATIBILITY.md) and [css](https://github.com/BrishStack/css/blob/main/COMPATIBILITY.md).
 
 ## Benchmarks
 
@@ -85,6 +86,20 @@ Measured on one Apple M1, by us, with cases we chose. Take them as a hint, and r
 The engine of js is fast, but drawing is most of the work in a real page, and there most libraries are close: Solid is a little ahead of us, and our apps are the smallest. [All seven beside each other](https://js.brishstack.com/docs/compare), with Vue, Svelte and Angular too.
 
 How each number was made, and how to repeat it: [js](https://github.com/BrishStack/js/blob/main/BENCHMARKS.md) and [css](https://github.com/BrishStack/css/blob/main/BENCHMARKS.md).
+
+## Feedback
+
+Tried something? Tell us how it went, also when nothing broke. A guide that was hard to follow is worth a message. While a package is on `0.x`, what you say can still change its names and its design.
+
+[Open an issue](https://github.com/BrishStack/.github/issues/new/choose) and choose what fits:
+
+| Choose | When |
+| --- | --- |
+| Feedback | you tried a package, or you have a question the guides do not answer |
+| Bug report | something does not do what its guide says |
+| Feature request | something is missing |
+
+It needs a GitHub account, and everyone can read it. A maintainer reads every issue, but there is only one, so an answer can take a while. [What happens with it](https://github.com/BrishStack/.github/blob/main/SUPPORT.md)
 
 ## Security
 
