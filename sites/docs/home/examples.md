@@ -4,7 +4,7 @@ Whole things to read, copy and change. Each is a folder in a repository, and run
 
 ## Whole apps
 
-Two sides of one tea shop. Each is made from nothing but what you would install.
+Three sides of one tea shop. Each is made from nothing but what you would install.
 
 ### The office
 
@@ -37,6 +37,22 @@ For the people who buy. The pages are drawn on a server, so they show before any
 | Checkout | says what is missing and goes there. A failed order loses nothing |
 
 The source has a small Node server that checks every order and works out the price itself. Here in the docs the pages are ready-made, and an order goes nowhere.
+
+### The staff room
+
+[![The people of Leaf & Co, with their roles](shots/admin.jpg)](https://docs.brishstack.com/examples/admin/)
+
+Who works there, and what they may do. It has a look of its own: the parts come from `primitives`, not from `ui`. [Open the staff room](https://docs.brishstack.com/examples/admin/), or [read the source](https://github.com/BrishStack/docs/tree/main/examples/admin).
+
+| Page | Look at |
+| --- | --- |
+| Sign in | a password, then a code. Afterwards you are on the page you wanted |
+| People | a list to search, and a question before someone is removed |
+| One person | a long form that says what is missing and goes there, files that show how far they are, and a question before unsaved work is lost |
+| Rights | what each role may do. Sign in as a packer, and pages are gone |
+| Every page | Arabic, from right to left. Change the language in the middle of a form, and nothing is lost |
+
+The password is always `tea`, and the code `2468`.
 
 ## Small apps
 

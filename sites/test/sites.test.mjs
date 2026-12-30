@@ -1900,15 +1900,18 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await page.evaluate(() => document.querySelector('a[href$="/examples/"]').click());
           for (const [open, first, inside, second] of [
             ['Open the office', [/^\/examples\/dashboard\/(#\/)?$/, 'Overview'], 'Customers', [/#\/customers$/, 'Customers']],
+            ['Open the staff room', [/^\/examples\/admin\/#\/sign-in/, 'Sign in'], undefined, []],
             ['Open the shop', [/^\/examples\/shop\/$/, 'Tea from near and far'], 'Teas', [/shop\/teas\/?$/, 'All teas']],
           ]) {
             await at(...docs);
             await click(open);
             await at(...first);
-            await click(inside);
-            await at(...second);
-            await page.goBack();
-            await at(...first);
+            if (inside) {
+              await click(inside);
+              await at(...second);
+              await page.goBack();
+              await at(...first);
+            }
             await page.goBack();
             await at(...docs);
             await page.goForward();
