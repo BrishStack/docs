@@ -66,6 +66,42 @@ render(() => <RouterView router={router} />, document.body);
 
 Open the page and use the links. The address changes, Back works, and nothing loads again.
 
+This is the same app, running here:
+
+```tsx live height=250
+import { createRouter, Link, memory, Outlet, RouterView, route, useRouter, type ViewProps } from '@brishstack/router';
+
+const Shell = () => (
+  <div class="grid w-full max-w-md gap-4">
+    <nav class="flex gap-4 underline">
+      <Link to="/">Home</Link>
+      <Link to="/teas/:id" params={{ id: 'assam' }}>Assam</Link>
+      <Link to="/teas/:id" params={{ id: 'sencha' }}>Sencha</Link>
+    </nav>
+    <main class="card p-4">
+      <Outlet />
+    </main>
+    <p class="font-mono text-sm text-quiet">{useRouter().state.location.href}</p>
+  </div>
+);
+const Home = () => <p class="text-xl font-semibold">Tea, sorted</p>;
+const Tea = (props: ViewProps<'/teas/:id'>) => <p class="text-xl font-semibold">{props.params.id}</p>;
+
+const router = createRouter({
+  history: memory('/'), // the address stays in memory: this page has its own
+  routes: [
+    route('/', {
+      view: Shell,
+      children: [route('/', { view: Home }), route('/teas/:id', { view: Tea })],
+    }),
+  ],
+});
+
+export default () => <RouterView router={router} afterMove={false} />;
+```
+
+In your app, leave out `history` and `afterMove`: they are there so that the example leaves the address and the focus of this page alone.
+
 ## One thing for the server
 
 Someone may open `/teas/assam` directly. The server must then send the same page as for `/`. Vite does so while you work. Can your server only send files? Use [`hash()`](/docs/moving#kinds-of-address).
@@ -74,4 +110,6 @@ Someone may open `/teas/assam` directly. The server must then send the same page
 
 - [Routes and paths](/docs/routes): parts of an address, and values after the `?`
 - [Loading data](/docs/loading): get the data before the page shows
+- [Sign-in and rights](/docs/sign-in): pages that only some may open
+- [Recipes](/docs/recipes): filters, page numbers, tabs and more, ready to copy
 - [Moving and addresses](/docs/moving): from your code, and unsaved work

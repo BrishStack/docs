@@ -123,7 +123,7 @@ export default defineConfig({
       { text: names.blocks, pages: ['focus-scope', 'presence', 'portal', 'direction', 'visually-hidden'] },
     ],
     '/router': [
-      { text: names.guides, pages: ['routes', 'pages', 'moving', 'loading', 'after-a-move', 'server', 'any-framework'] },
+      { text: names.guides, pages: ['routes', 'pages', 'loading', 'moving', 'sign-in', 'recipes', 'after-a-move', 'any-framework', 'server', 'testing', 'from-react-router', 'not-working'] },
     ],
     '/press': [{ text: names.guides, pages: ['getting-started', 'writing', 'settings'] }],
   },

@@ -1444,6 +1444,187 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+      if (name === 'router') {
+        const examples = (page) => {
+          const live = (at) => page.locator('[data-live]').nth(at);
+          return {
+            live,
+            async see(at) {
+              await live(at).scrollIntoViewIfNeeded();
+              await live(at).locator('a, button, iframe').first().waitFor();
+            },
+            link: (at, name) => live(at).getByRole('link', { name, exact: true }).click(),
+            press: (at, name) => live(at).getByRole('button', { name, exact: true }).click(),
+            says: (at, text) => live(at).getByText(text).first().waitFor(),
+          };
+        };
+
+        test('the examples of the guides open their pages, and leave the address and title of the page alone', async () => {
+          let page = await open('/docs/routes/');
+          let { live, see, link, press, says } = examples(page);
+          const title = await page.title();
+          await see(0);
+          await says(0, 'route /teas/:id');
+          await link(0, 'New');
+          await says(0, 'route /teas/new');
+          await link(0, 'A file');
+          await says(0, 'params {"path":"2026/rain.pdf"}');
+          await see(1);
+          await live(1).getByLabel('A note').fill('stays');
+          await link(1, 'Address');
+          await says(1, '12 Garden Road');
+          assert.equal(await live(1).getByLabel('A note').inputValue(), 'stays');
+          assert.equal(new URL(page.url()).pathname, '/docs/routes/');
+          assert.equal(await page.title(), title);
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/moving/');
+          ({ live, see, link, press, says } = examples(page));
+          await see(0);
+          await press(0, 'Next order');
+          await says(0, '/orders/43?page=2');
+          await press(0, 'Back');
+          await says(0, 'Order 42');
+          await see(1);
+          await live(1).getByLabel('Note').fill('Three bags');
+          await link(1, 'Teas');
+          await press(1, 'Stay');
+          assert.equal(await live(1).getByLabel('Note').inputValue(), 'Three bags');
+          await link(1, 'Teas');
+          await press(1, 'Leave');
+          await says(1, 'The teas.');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/loading/');
+          ({ live, see, link, press, says } = examples(page));
+          await see(0);
+          await link(0, 'Assam');
+          await says(0, 'Loading …');
+          await says(0, 'Strong and malty.');
+          await link(0, 'Sencha');
+          await says(0, 'The server said 503');
+          await press(0, 'Try again');
+          await says(0, 'Fresh and grassy.');
+          await link(0, 'Coffee');
+          await says(0, 'We have no such tea.');
+          await see(1);
+          await live(1).getByRole('link', { name: 'Gets ready first' }).hover();
+          await says(1, 'Loaded so far: 1');
+          await page.waitForTimeout(1100);
+          await link(1, 'Gets ready first');
+          await live(1).getByText('This one was ready.').waitFor({ timeout: 400 });
+          assert.equal(await live(1).getByText('Loaded so far: 1').count(), 1);
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('the examples about links, sign-in and other frameworks do what the text says', async () => {
+          let page = await open('/docs/pages/');
+          let { live, see, link, press, says } = examples(page);
+          await see(0);
+          await link(0, 'Orders');
+          await says(0, 'Three orders');
+          await see(1);
+          const marked = () => live(1).getByRole('link').evaluateAll((all) => all.map((a) => [a.textContent, a.getAttribute('aria-current'), a.hasAttribute('data-active')]));
+          assert.deepEqual(await marked(), [['Home', null, false], ['Orders', null, true], ['Order 42', 'page', true]]);
+          await link(1, 'Orders');
+          assert.deepEqual(await marked(), [['Home', null, false], ['Orders', 'page', true], ['Order 42', null, false]]);
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/');
+          ({ live, see, link, press, says } = examples(page));
+          await see(0);
+          await link(0, 'Sencha');
+          await says(0, '/teas/sencha');
+
+          page = await open('/docs/sign-in/');
+          ({ live, see, link, press, says } = examples(page));
+          await see(0);
+          await link(0, 'My orders');
+          await says(0, '/sign-in?next=%2Forders');
+          await press(0, 'Nadia, a customer');
+          await says(0, 'Nadia, you have two orders.');
+          assert.equal(await live(0).getByRole('link', { name: 'Prices' }).count(), 0);
+          await press(0, 'Sign out');
+          await says(0, 'Who are you?');
+          await press(0, 'Jonas, from the shop');
+          await link(0, 'Prices');
+          await says(0, 'Assam: 14');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/any-framework/');
+          ({ live, see, link, press, says } = examples(page));
+          await see(0);
+          await says(0, 'A cup of assam');
+          await press(0, '/nowhere');
+          await says(0, 'Nothing here');
+          await press(0, '/teas/sencha');
+          await says(0, 'A cup of sencha');
+
+          page = await open('/docs/after-a-move/');
+          await examples(page).see(0);
+          const inside = page.locator('iframe').first().contentFrame();
+          await inside.getByRole('link', { name: 'To the garden' }).click();
+          const heading = inside.getByRole('heading', { name: 'The garden' });
+          await heading.waitFor();
+          assert.deepEqual(await heading.evaluate((h1) => [document.activeElement === h1, scrollY]), [true, 0]);
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('each recipe works', async () => {
+          const page = await open('/docs/recipes/');
+          const { live, see, link, press, says } = examples(page);
+          await see(0);
+          await live(0).getByLabel('Name').pressSequentially('s');
+          await says(0, '/teas?name=s');
+          await link(0, 'green');
+          await says(0, '/teas?kind=green&name=s');
+          assert.deepEqual(await live(0).getByRole('listitem').allTextContents(), ['Sencha', 'Sylhet green']);
+          await see(1);
+          await link(1, '5');
+          await says(1, 'Order 23');
+          assert.equal(await live(1).locator('[aria-current="page"]').textContent(), '5');
+          await see(2);
+          await link(2, 'sencha');
+          await says(2, 'Fresh and grassy.');
+          await link(2, 'Close');
+          await says(2, 'Choose a tea.');
+          await see(3);
+          await link(3, 'Letters');
+          await says(3, 'What we may write');
+          await see(4);
+          assert.deepEqual(await live(4).getByRole('navigation').getByRole('link').allTextContents(), ['Shop', 'Teas', 'Tea: assam']);
+          await live(4).getByRole('navigation').getByRole('link', { name: 'Teas' }).click();
+          assert.deepEqual(await live(4).getByRole('navigation').getByRole('link').allTextContents(), ['Shop', 'Teas']);
+          await see(5);
+          await link(5, 'The slow report');
+          await says(5, 'Here is the report.');
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('the route viewer shows which routes match, and says what is wrong with them', async () => {
+          const page = await open('/docs/viewer/');
+          const { live, see, press, says } = examples(page);
+          await see(0);
+          const shown = () => live(0).locator('li[aria-current]').allTextContents();
+          assert.deepEqual(await shown(), ['/', '/teas', '/:id']);
+          await says(0, 'assam');
+          await press(0, '/teas/new');
+          assert.deepEqual(await shown(), ['/', '/teas', '/new']);
+          await live(0).getByLabel('Address', { exact: true }).fill('/files/a/b');
+          assert.deepEqual(await shown(), ['/', '/files/*path']);
+          await live(0).getByLabel('Your routes').fill('/a/:x\n/a/:y');
+          await says(0, '"/a/:x" and "/a/:y" cannot be told apart.');
+          await live(0).getByLabel('Your routes').fill('/a\n  /:x');
+          await says(0, 'No route has this address');
+          await live(0).getByText('These routes as code').click();
+          await says(0, "route('/:x', { view: Page })");
+          await live(0).getByRole('combobox', { name: 'Start from' }).click();
+          await page.getByRole('option', { name: 'Two that clash' }).click();
+          await says(0, 'cannot be told apart');
+          assert.deepEqual(page.errors, []);
+        });
+      }
+
       test('the header is the same on every site: its menu changes the theme, and the playground is near', async () => {
         const page = await open('/', { colorScheme: 'light' });
         const theme = () => page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem('press-theme')]);
