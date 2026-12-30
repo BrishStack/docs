@@ -148,8 +148,11 @@ for (const name of process.env.BROWSER ? [process.env.BROWSER] : ['chromium', 'f
           new PerformanceObserver((list) => list.getEntries().forEach(({ value }) => (window.moved += value))).observe({ type: 'layout-shift', buffered: true });
       });
       product.go();
-      await page.getByRole('radio', { name: /^50 g/ }).click();
-      await shows(page.getByRole('button', { name: 'Add for ৳225' }));
+      // A click before the script has run does nothing.
+      await becomes(async () => {
+        await page.getByRole('radio', { name: /^50 g/ }).click();
+        return (await page.getByRole('button', { name: 'Add for ৳225' }).count()) > 0;
+      }, true);
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((element) => !element.old && !element.closest('[role=radio]')).map((element) => element.outerHTML.slice(0, 80))), []);
       assert.ok((await page.evaluate(() => window.moved)) < 0.02);
     }, product);

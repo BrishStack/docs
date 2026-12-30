@@ -119,7 +119,7 @@ export default defineConfig({
 
 ## Fast, and what it cannot do
 
-All eight BrishStack sites, about 640 pages with their live examples, build in 25 seconds, one after another on a small laptop. A page without an example loads 3.1 kB of script. press stays with guides: there are no versions side by side, no blog, and no components inside a sentence.
+All eight BrishStack sites, about 640 pages with their live examples, build in 25 seconds, one after another on a small laptop. A page without an example loads 3.3 kB of script. press stays with guides: there are no versions side by side, no blog, and no components inside a sentence.
 
 [Compared with VitePress and Docusaurus](/docs/compare) [What press leaves out](/docs/limits)
 

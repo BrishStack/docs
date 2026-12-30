@@ -74,7 +74,7 @@ const WORDS = {
   'MIT Licensed · Zero Cookies & Trackers': 'MIT license · cookie নেই, tracker নেই', 'Verified Ecosystem Specifications': 'এক নজরে',
   '8 (js, css, primitives, icons, ui, router, press, cli)': '৮টা (js, css, primitives, icons, ui, router, press, cli)', '84 components + Theme Builder': '৮৪টা component, সঙ্গে Theme Builder',
   '45 unstyled accessible behaviors': '৪৫টা unstyled, accessible component', '304 UI icons (18 sets) + 32 brand logos': '৩০৪টা icon (১৮টা set), ৩২টা brand logo',
-  '62 classes · safe by default': '৬২টা class · safe by default', 'Markdown sites · 3.1 kB runtime JS': 'Markdown থেকে site · browser-এ JS মাত্র 3.1 kB', 'bsh 1.0 (BrishOS in-house shell)': 'bsh 1.0 (নিজেদের বানানো shell)',
+  '62 classes · safe by default': '৬২টা class · safe by default', 'Markdown sites · 3.3 kB runtime JS': 'Markdown থেকে site · browser-এ JS মাত্র 3.3 kB', 'bsh 1.0 (BrishOS in-house shell)': 'bsh 1.0 (নিজেদের বানানো shell)',
   // Messages
   'Filling BRISHSTACK...': 'BRISHSTACK ভরছে…', 'All settings restored to defaults': 'সব setting default-এ ফিরে গেছে', 'Invalid or reserved username': 'এই username চলবে না, অন্য কিছু দিন',
 };

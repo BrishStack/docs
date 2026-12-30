@@ -33,11 +33,11 @@ The same four short guides, with the standard look of each tool. We opened one p
 
 | | press | VitePress | Docusaurus |
 | --- | ---: | ---: | ---: |
-| Script | 3.1 kB | 62.8 kB | 175.7 kB |
+| Script | 3.3 kB | 62.8 kB | 175.7 kB |
 | CSS | 8.3 kB | 20.3 kB | 15.5 kB |
 | Fonts | none | 67.8 kB | none |
 
-**What the others give for it:** their script opens the next page without a page load, and gets it ready beforehand. In press, the setting [`softNav`](/docs/extensions#soft-navigation) does the first of the two and adds 8.5 kB. It was off here. VitePress also has a mode that sends almost no script. Its makers call it experimental.
+**What the others give for it:** their script opens the next page without a page load, and gets it ready beforehand. In press, the setting [`softNav`](/docs/extensions#soft-navigation) does the first of the two and adds 8.7 kB. It was off here. VitePress also has a mode that sends almost no script. Its makers call it experimental.
 
 A page of press with a [live example](/docs/writing#live-examples) loads more: about 40 kB for one with a button.
 

@@ -9,7 +9,7 @@ const reference = readFileSync(join(import.meta.dirname, '../router/pages/refere
 
 test('the reference of the router names every function, type and option', () => {
   const source = (path) => readFileSync(join(router, 'src', path), 'utf8');
-  const names = [source('index.ts'), source('core/index.ts')]
+  const names = [source('libraries/brishstack/index.ts'), source('core/index.ts')]
     .flatMap((text) => [...text.matchAll(/export (?:type )?\{([^}]*)\}|export const (\w+)/g)])
     .flatMap(([, list, one]) => one ?? list.split(','))
     .map((name) => name.replace('type ', '').trim())
@@ -43,6 +43,6 @@ test('the apps on the front page are those that the router tests in real browser
   const page = read('../router/home/index.md');
   for (const [tab, file] of [['BrishStack', 'first/brishstack.tsx'], ['React', 'first/react.tsx'], ['Preact', 'first/preact.tsx'], ['Vue', 'vue/first/App.vue'], ['Solid', 'first/solid.tsx'], ['Svelte', 'svelte/first/App.svelte'], ['Angular', 'first/angular.ts']]) {
     const code = page.match(new RegExp(`\`\`\`\\w+ tab=${tab} check=no\\n([\\s\\S]*?)\`\`\``))?.[1];
-    assert.ok(code && read(`../../../router/docs/frameworks/${file}`).endsWith(code), `${tab}: not the same as in ${file}`);
+    assert.ok(code && read(`../../../router/docs/libraries/${file}`).endsWith(code), `${tab}: not the same as in ${file}`);
   }
 });
