@@ -52,7 +52,7 @@ Every component comes from `@brishstack/primitives` too. Your bundler leaves out
 | [AlertDialog](/docs/alert-dialog) | `@brishstack/primitives/alert-dialog` | `Root`, `Trigger`, `Overlay`, `Content`, `Title`, `Description`, `Cancel`, `Action` | `createAlertDialog()` |
 | [Popover](/docs/popover) | `@brishstack/primitives/popover` | `Root`, `Trigger`, `Anchor`, `Content`, `Arrow`, `Close` | `createPopover()` |
 | [HoverCard](/docs/hover-card) | `@brishstack/primitives/hover-card` | `Root`, `Trigger`, `Content` | `createHoverCard()` |
-| [Tooltip](/docs/tooltip) | `@brishstack/primitives/tooltip` | `Provider`, `Root`, `Trigger`, `Content` | `createTooltip()` |
+| [Tooltip](/docs/tooltip) | `@brishstack/primitives/tooltip` | `Root`, `Provider`, `Trigger`, `Content` | `createTooltip()`, `createTooltipGroup()` |
 | [Toast](/docs/toast) | `@brishstack/primitives/toast` | `Viewport`, `Root`, `Title`, `Description`, `Close` | `createToaster()` |
 | [Progress](/docs/progress) | `@brishstack/primitives/progress` | `Root`, `Indicator` | `createProgress()` |
 
