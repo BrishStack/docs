@@ -153,7 +153,7 @@ A new object after each change. An old one never changes.
 
 ### `show`
 
-`show(router, element, { afterMove }?)` draws the page that is open into an element, [without a framework](/docs/any-framework#on-a-plain-page). It gives a stop function. A view gets `PlainProps`: `data`, `params`, `search`, `outlet`, `error` and `retry`.
+`show(router, element, { afterMove }?)` draws the page that is open into an element, [without a framework](/docs/plain-page). It gives a stop function. A view gets `PlainProps`: `data`, `params`, `search`, `outlet`, `error` and `retry`.
 
 ## Components
 

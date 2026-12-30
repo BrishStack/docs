@@ -92,7 +92,7 @@ Open the address it prints, and press the links. The address changes, Back works
 
 `npx vite build` writes the finished site to `dist`. Your server must send `index.html` for each address: [why, and what to do](index.md#one-thing-for-the-server).
 
-[A plain page](/docs/any-framework) goes on from here, with whole pages in place of a text. Do you use a framework? Take the guide for [React](/docs/react), [Vue](/docs/vue), [Solid](/docs/solid) or [Svelte](/docs/svelte).
+[A page without a framework](/docs/plain-page) goes on from here, with whole pages in place of a text. Do you use a framework? Take the guide for [React](/docs/react), [Vue](/docs/vue), [Solid](/docs/solid) or [Svelte](/docs/svelte).
 
 ## With `@brishstack/js`
 
@@ -101,7 +101,7 @@ In an app made with js, a view is a component, and the router draws it for you. 
 ```tsx src/router.tsx
 import { createRouter, Link, Outlet, route, type ViewProps } from '@brishstack/router';
 
-const Shell = () => (
+const Layout = () => (
   <>
     <nav>
       <Link to="/">Home</Link> <Link to="/teas/:id" params={{ id: 'assam' }}>Assam</Link>
@@ -113,7 +113,7 @@ const Shell = () => (
 export const router = createRouter({
   routes: [
     route('/', {
-      view: Shell,
+      view: Layout,
       children: [
         route('/', { view: () => <h1>Welcome</h1>, title: 'Home' }),
         route('/teas/:id', { view: (props: ViewProps<'/teas/:id'>) => <h1>This is {props.params.id}</h1>, title: 'A tea' }),

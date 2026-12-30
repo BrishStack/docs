@@ -4,7 +4,7 @@ home: true
 
 # Links that cannot be wrong
 
-A router whose paths TypeScript knows. Its core works with any framework, or with none, and weighs 5.3 kB.
+A router whose paths TypeScript knows. For BrishStack, React, Vue, Solid and Svelte, or a page without any of them. Its core weighs 5.3 kB.
 
 ```sh tab=npm
 npm install @brishstack/router
@@ -25,6 +25,147 @@ bun add @brishstack/router
 [Get started](/docs/start) [Use it with your framework](/docs/any-framework)
 
 ```tsx live=only height=490 from=browser.tsx
+```
+
+## The same app, in your framework
+
+A menu and two pages. The tags have the same names in BrishStack, React, Vue, Solid and Svelte, so what you learn once works in all of them. You install one package, and your app loads only the part for your framework.
+
+[Find your framework](/docs/any-framework)
+
+```tsx live=only height=176 from=anywhere.tsx
+```
+
+```tsx tab=BrishStack check=no
+import { Link, Outlet, Route, Router, type ViewProps } from '@brishstack/router';
+
+// Around every page. The page that is open stands where <Outlet /> is.
+const Layout = () => (
+  <>
+    <nav>
+      <Link to="/">Home</Link>{' '}
+      <Link to="/teas/:id" params={{ id: 'assam' }}>
+        Assam
+      </Link>
+    </nav>
+    <Outlet />
+  </>
+);
+const Home = () => <h1>Tea, sorted</h1>;
+const TeaPage = (props: ViewProps<'/teas/:id'>) => <h1>A cup of {props.params.id}</h1>;
+
+export const App = () => (
+  <Router>
+    <Route path="/" view={Layout}>
+      <Route path="/" view={Home} title="Home" />
+      <Route path="/teas/:id" view={TeaPage} title="A tea" />
+    </Route>
+  </Router>
+);
+```
+
+```tsx tab=React check=no
+import { Link, Outlet, Route, Router, type ViewProps } from '@brishstack/router/react';
+
+// Around every page. The page that is open stands where <Outlet /> is.
+const Layout = () => (
+  <>
+    <nav>
+      <Link to="/">Home</Link>{' '}
+      <Link to="/teas/:id" params={{ id: 'assam' }}>
+        Assam
+      </Link>
+    </nav>
+    <Outlet />
+  </>
+);
+const Home = () => <h1>Tea, sorted</h1>;
+const TeaPage = ({ params }: ViewProps<'/teas/:id'>) => <h1>A cup of {params.id}</h1>;
+
+export const App = () => (
+  <Router>
+    <Route path="/" view={Layout}>
+      <Route path="/" view={Home} title="Home" />
+      <Route path="/teas/:id" view={TeaPage} title="A tea" />
+    </Route>
+  </Router>
+);
+```
+
+```vue tab=Vue check=no
+<script setup lang="ts">
+import { Route, Router } from '@brishstack/router/vue';
+import Home from './Home.vue';
+import Layout from './Layout.vue';
+import TeaPage from './TeaPage.vue';
+</script>
+
+<template>
+  <Router>
+    <Route path="/" :view="Layout">
+      <Route path="/" :view="Home" title="Home" />
+      <Route path="/teas/:id" :view="TeaPage" title="A tea" />
+    </Route>
+  </Router>
+</template>
+```
+
+```tsx tab=Solid check=no
+import { Link, Outlet, Route, Router, type ViewProps } from '@brishstack/router/solid';
+
+// Around every page. The page that is open stands where <Outlet /> is.
+const Layout = () => (
+  <>
+    <nav>
+      <Link to="/">Home</Link>{' '}
+      <Link to="/teas/:id" params={{ id: 'assam' }}>
+        Assam
+      </Link>
+    </nav>
+    <Outlet />
+  </>
+);
+const Home = () => <h1>Tea, sorted</h1>;
+const TeaPage = (props: ViewProps<'/teas/:id'>) => <h1>A cup of {props.params.id}</h1>;
+
+export const App = () => (
+  <Router>
+    <Route path="/" view={Layout}>
+      <Route path="/" view={Home} title="Home" />
+      <Route path="/teas/:id" view={TeaPage} title="A tea" />
+    </Route>
+  </Router>
+);
+```
+
+```svelte tab=Svelte check=no
+<script lang="ts">
+import { Route, Router } from '@brishstack/router/svelte';
+import Home from './Home.svelte';
+import Layout from './Layout.svelte';
+import TeaPage from './TeaPage.svelte';
+</script>
+
+<Router>
+  <Route path="/" view={Layout}>
+    <Route path="/" view={Home} title="Home" />
+    <Route path="/teas/:id" view={TeaPage} title="A tea" />
+  </Route>
+</Router>
+```
+
+```js tab="No framework"
+import { createRouter, route, show } from '@brishstack/router/core';
+
+const router = createRouter({
+  routes: [
+    route('/', { view: () => 'Tea, sorted', title: 'Home' }),
+    route('/teas/:id', { view: ({ params }) => `A cup of ${params.id}`, title: 'A tea' }),
+  ],
+});
+
+// Draws the page that is open. Ordinary links open their pages.
+show(router, document.querySelector('main'));
 ```
 
 ## A wrong link is found while you type
@@ -77,82 +218,6 @@ const router = createRouter({
 });
 
 afterMove(router); // in a BrishStack app this is done for you
-```
-
-## Your framework, or none
-
-The core knows what is open, and tells you when that changes. You draw it. The components for BrishStack, React, Vue, Solid and Svelte are ready, with the same names everywhere. Without a framework, one line draws the page.
-
-[A plain page, or any framework](/docs/any-framework)
-
-```tsx tab=BrishStack
-import { Link, RouterView } from '@brishstack/router';
-import { render } from '@brishstack/web';
-import { router } from './router.js';
-
-render(() => <RouterView router={router} />, document.body);
-
-export const ToAssam = () => (
-  <Link to="/teas/:id" params={{ id: 'assam' }}>Assam</Link>
-);
-```
-
-```ts tab="Plain page"
-import { show } from '@brishstack/router/core';
-import { router } from './router.js';
-
-// Draws what is open, and ordinary links open their pages.
-show(router, document.querySelector('main')!);
-```
-
-```tsx tab=React check=no
-import { Route, Router } from '@brishstack/router/react';
-import { createRoot } from 'react-dom/client';
-import { Home, Shell, Tea } from './pages';
-
-createRoot(document.getElementById('app')).render(
-  <Router>
-    <Route path="/" view={Shell}>
-      <Route path="/" view={Home} />
-      <Route path="/teas/:id" view={Tea} />
-    </Route>
-  </Router>,
-);
-```
-
-```vue tab=Vue check=no
-<template>
-  <Router>
-    <Route path="/" :view="Shell">
-      <Route path="/" :view="Home" />
-      <Route path="/teas/:id" :view="Tea" />
-    </Route>
-  </Router>
-</template>
-```
-
-```tsx tab=Solid check=no
-import { Route, Router } from '@brishstack/router/solid';
-import { render } from '@solidjs/web';
-import { Home, Shell, Tea } from './pages';
-
-render(() => (
-  <Router>
-    <Route path="/" view={Shell}>
-      <Route path="/" view={Home} />
-      <Route path="/teas/:id" view={Tea} />
-    </Route>
-  </Router>
-), document.body);
-```
-
-```svelte tab=Svelte check=no
-<Router>
-  <Route path="/" view={Shell}>
-    <Route path="/" view={Home} />
-    <Route path="/teas/:id" view={Tea} />
-  </Route>
-</Router>
 ```
 
 ## What it weighs, and what is missing

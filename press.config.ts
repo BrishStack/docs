@@ -124,7 +124,7 @@ export default defineConfig({
       { text: names.blocks, pages: ['focus-scope', 'presence', 'portal', 'direction', 'visually-hidden'] },
     ],
     '/router': [
-      { text: names.guides, pages: ['routes', 'components', 'pages', 'loading', 'moving', 'sign-in', 'recipes', 'after-a-move', 'react', 'vue', 'solid', 'svelte', 'any-framework', 'server', 'testing', 'from-react-router', 'not-working'] },
+      { text: names.guides, pages: ['routes', 'components', 'pages', 'loading', 'moving', 'sign-in', 'recipes', 'after-a-move', 'react', 'vue', 'solid', 'svelte', 'plain-page', 'any-framework', 'server', 'testing', 'from-react-router', 'not-working'] },
     ],
     '/press': [{ text: names.guides, pages: ['getting-started', 'writing', 'settings'] }],
   },

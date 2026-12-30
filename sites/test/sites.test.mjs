@@ -1675,6 +1675,13 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await says(0, 'Assam: 14');
           assert.deepEqual(page.errors, []);
 
+          page = await open('/');
+          const small = page.getByRole('navigation', { name: 'The small app' });
+          await page.getByRole('heading', { name: 'The same app, in your framework' }).scrollIntoViewIfNeeded();
+          await small.getByRole('link', { name: 'Assam' }).click();
+          await page.getByText('A cup of assam', { exact: true }).waitFor();
+          assert.equal(new URL(page.url()).pathname, '/');
+
           page = await open('/docs/any-framework/');
           ({ live, see, link, press, says } = examples(page));
           await see(0);

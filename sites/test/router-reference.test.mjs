@@ -37,3 +37,12 @@ test('the help page explains every message of the router', () => {
   assert.ok(found > 15, `only ${found} messages found`);
   assert.deepEqual(missing, []);
 });
+
+test('the apps on the front page are those that the router tests in real browsers', () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const page = read('../router/home/index.md');
+  for (const [tab, file] of [['BrishStack', 'first/brishstack.tsx'], ['React', 'first/react.tsx'], ['Vue', 'vue/first/App.vue'], ['Solid', 'first/solid.tsx'], ['Svelte', 'svelte/first/App.svelte']]) {
+    const code = page.match(new RegExp(`\`\`\`\\w+ tab=${tab} check=no\\n([\\s\\S]*?)\`\`\``))?.[1];
+    assert.ok(code && read(`../../../router/docs/frameworks/${file}`).endsWith(code), `${tab}: not the same as in ${file}`);
+  }
+});
