@@ -296,6 +296,97 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         });
 
       if (name === 'ui')
+        test('the page layouts fill the window, and work on a phone', async () => {
+          const page = await open('/docs/layouts/');
+          const layout = (at) => page.locator('[data-live]').nth(at);
+          const inside = (at) => layout(at).frameLocator('iframe');
+          const hasFocus = (locator) => locator.evaluate((element) => element === document.activeElement);
+
+          for (let at = 0; at < 5; at++) {
+            await layout(at).scrollIntoViewIfNeeded();
+            const root = inside(at).locator('.run > *').first();
+            for (const device of ['Laptop, 1024 px', 'Phone, 390 px']) {
+              await chooseDevice(page, layout(at), device);
+              await root.waitFor();
+              const size = await root.evaluate((element) => {
+                const { left, top, width, height } = element.getBoundingClientRect();
+                const { clientWidth, scrollWidth } = document.documentElement;
+                return { left, top, rest: clientWidth - width, isHigh: height >= innerHeight - 1, wide: scrollWidth - clientWidth };
+              });
+              assert.deepEqual(size, { left: 0, top: 0, rest: 0, isHigh: true, wide: 0 }, `${at}, ${device}`);
+            }
+          }
+
+          // All are on a phone now.
+          await inside(0).getByRole('button', { name: 'Menu' }).click();
+          await inside(0).getByRole('dialog').getByRole('link', { name: 'Prices' }).click();
+          await inside(0).getByRole('dialog').waitFor({ state: 'hidden' });
+
+          await inside(1).getByRole('button', { name: 'Pages' }).click();
+          await inside(1).getByRole('dialog').getByRole('link', { name: 'People' }).click();
+          await inside(1).getByRole('heading', { name: 'People' }).waitFor();
+          assert.ok(await inside(1).getByRole('main').evaluate((main) => main.scrollHeight > main.clientHeight));
+
+          await inside(2).getByRole('button', { name: 'Ben Okafor' }).click();
+          const title = inside(2).getByRole('heading', { name: 'Lunch on Friday?' });
+          await title.waitFor();
+          assert.ok(await hasFocus(title));
+          await inside(2).getByRole('button', { name: 'Back to the list' }).click();
+          assert.ok(await hasFocus(inside(2).getByRole('button', { name: 'Ben Okafor' })));
+          assert.deepEqual(page.errors, []);
+        });
+
+      if (name === 'ui')
+        test('the form goes from its first problem to a booking', async () => {
+          const page = await open('/docs/build-a-form/');
+          const form = page.locator('[data-live]').nth(2);
+          await form.scrollIntoViewIfNeeded();
+          const send = form.getByRole('button', { name: 'Book the room' });
+          const focused = () => page.evaluate(() => document.activeElement.closest('[role=group]:not(.run)')?.getAttribute('aria-labelledby') || document.activeElement.name || document.activeElement.role || document.activeElement.getAttribute('role'));
+          const focusIn = (locator) => locator.evaluate((element) => element.contains(document.activeElement));
+
+          await send.click();
+          await form.getByText('Write your name.').waitFor();
+          assert.equal(await focused(), 'name');
+          await form.getByRole('textbox', { name: 'Name' }).fill('Ana');
+          assert.equal(await form.getByText('Write your name.').count(), 0);
+          await form.getByRole('textbox', { name: 'Email' }).fill('ana@example.com');
+
+          await send.click();
+          const stay = form.getByRole('group', { name: 'Your stay' });
+          assert.ok(await focusIn(stay), 'the days have the focus');
+          await stay.getByRole('button').click();
+          await page.getByRole('button', { name: 'Next month' }).click();
+          const days = page.getByRole('gridcell').locator('visible=true');
+          await days.getByText('12', { exact: true }).first().click();
+          await days.getByText('14', { exact: true }).first().click();
+
+          await send.click();
+          const room = form.getByRole('combobox', { name: 'Room' });
+          assert.ok(await focusIn(room), 'the list has the focus');
+          await room.click();
+          await page.getByRole('option', { name: 'To the lake' }).click();
+          await form.getByRole('radio', { name: 'By car' }).click();
+
+          await send.click();
+          assert.equal(await focused(), 'plate');
+          await form.getByRole('textbox', { name: 'Number plate' }).fill('AB 12');
+          await send.click();
+          const rules = form.getByRole('checkbox');
+          assert.ok(await focusIn(rules), 'the box has the focus');
+          await rules.click();
+
+          await send.click();
+          await form.getByText('We could not reach the house').waitFor();
+          assert.equal(await form.getByRole('textbox', { name: 'Name' }).inputValue(), 'Ana');
+          await send.click();
+          const end = form.getByRole('heading', { name: 'See you soon, Ana' });
+          await end.waitFor();
+          assert.ok(await focusIn(end));
+          assert.deepEqual(page.errors, []);
+        });
+
+      if (name === 'ui')
         test('the other blocks work too, and the focus is never lost', async () => {
           const page = await open('/docs/blocks/');
           const block = (at) => page.locator('[data-live]').nth(at);

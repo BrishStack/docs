@@ -348,3 +348,13 @@
   .guide li:has(> a > img) { margin: 0; } .guide li > a:has(> img) { display: block; margin-bottom: .625rem; }
   .guide li > a > img { display: block; width: 100%; height: auto; border: 1px solid var(--color-line); border-radius: var(--radius-panel); border-end-end-radius: var(--radius-corner); } .guide li > a:hover > img { border-color: var(--site-2, var(--color-ink)); }
 }
+
+/* In a frame, an example that is as high as the window is a whole page: it gets all of the window. */
+body > .run:has(> [class*="h-dvh"]) {
+  padding: 0;
+  align-items: stretch;
+  background: none;
+}
+body > .run > [class*="h-dvh"] {
+  flex: 1;
+}
