@@ -63,7 +63,7 @@ const literalTags = () => {
   const found = [];
   const walker = document.createTreeWalker(document.querySelector('main') ?? document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode())
-    if (/<\/?[a-z][a-z0-9]*\s*\/?>/.test(walker.currentNode.data) && !walker.currentNode.parentElement.closest('pre, code, script, style, textarea, [data-live]'))
+    if (/<\/?[a-z][a-z0-9]*\s*\/?>/.test(walker.currentNode.data) && !walker.currentNode.parentElement.closest('pre, code, script, style, noscript, textarea, [data-live]'))
       found.push(walker.currentNode.data);
   return found;
 };

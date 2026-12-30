@@ -48,7 +48,7 @@ for (const id of ['js', 'css', 'primitives', 'icons', 'ui', 'router', 'press', '
   let optional = [];
   if (id !== 'cli') {
     for (const name of comes) for (const other of Object.keys(read(name).dependencies ?? {})) if (other.startsWith('@brishstack/')) comes.add(short([other])[0]);
-    optional = short(Object.entries(read(main).peerDependenciesMeta ?? {}).flatMap(([name, { optional }]) => (optional ? [name] : [])));
+    optional = short(Object.entries(read(main).peerDependenciesMeta ?? {}).flatMap(([name, { optional }]) => (optional && name.startsWith('@brishstack/') ? [name] : [])));
   }
   comes.delete(id);
   facts[id] = { install, start, comes: [...comes].sort(), optional: optional.sort() };
