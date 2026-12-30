@@ -3,14 +3,17 @@
 A route says which address shows what. Write a few, draw what is open, and link them.
 
 Nothing is installed yet? [Start](start.md) goes from an empty folder to a page that runs.
-There are two ways in. Take the one for your app:
+Take the import for your app:
 
 | Import | For |
 | --- | --- |
 | `@brishstack/router` | an app made with `@brishstack/js` |
+| `@brishstack/router/react`, `/vue`, `/solid`, `/svelte` | an app in [React](/docs/react), [Vue](/docs/vue), [Solid](/docs/solid) or [Svelte](/docs/svelte) |
 | `@brishstack/router/core` | everything else: a plain page, a server, another framework |
 
-This guide uses the first. For the second, go on with [a plain page, or any framework](/docs/any-framework) after the routes below.
+This guide uses the first. The routes are the same in all of them. For a page without a framework, go on with [a plain page, or any framework](/docs/any-framework) after the routes below.
+
+Would you rather write tags, such as `<Route path="/" view={Home} />`? [Routes as components](/docs/components) shows the same app that way.
 
 ## Write the routes
 

@@ -1684,6 +1684,14 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await press(0, '/teas/sencha');
           await says(0, 'A cup of sencha');
 
+          page = await open('/docs/components/');
+          ({ live, see, link, press, says } = examples(page));
+          await see(0);
+          await says(0, 'Tea, sorted.');
+          await link(0, 'Sencha');
+          await says(0, 'A cup of sencha.');
+          assert.deepEqual(page.errors, []);
+
           page = await open('/docs/after-a-move/');
           await examples(page).see(0);
           const inside = page.locator('iframe').first().contentFrame();

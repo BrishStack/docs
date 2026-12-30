@@ -66,7 +66,7 @@ The links are ordinary ones. `main` is the place for what is open:
 ## 4. Write the routes
 
 ```js src/main.js
-import { afterMove, createRouter, route } from '@brishstack/router/core';
+import { createRouter, route, show } from '@brishstack/router/core';
 
 const router = createRouter({
   routes: [
@@ -76,16 +76,8 @@ const router = createRouter({
   notFound: { view: () => 'There is no such page', title: 'Not found' },
 });
 
-/** The router says what is open. How to show it is up to you: here as a text. */
-function draw({ matches }) {
-  const page = matches.at(-1);
-  if (page) document.querySelector('main').textContent = page.view(page);
-}
-
-afterMove(router); // title, focus and scroll
-router.subscribe(draw); // after each change
-draw(router.state); // now
-router.listen(document); // the links open their pages here
+// Draws the page that is open, and the links open their pages here.
+show(router, document.querySelector('main'));
 ```
 
 `:id` stands for any word: `/teas/assam` and `/teas/sencha` are the same page with another name.
@@ -100,7 +92,7 @@ Open the address it prints, and press the links. The address changes, Back works
 
 `npx vite build` writes the finished site to `dist`. Your server must send `index.html` for each address: [why, and what to do](index.md#one-thing-for-the-server).
 
-[Any framework](/docs/any-framework) goes on from here, with whole pages in place of a text.
+[A plain page](/docs/any-framework) goes on from here, with whole pages in place of a text. Do you use a framework? Take the guide for [React](/docs/react), [Vue](/docs/vue), [Solid](/docs/solid) or [Svelte](/docs/svelte).
 
 ## With `@brishstack/js`
 

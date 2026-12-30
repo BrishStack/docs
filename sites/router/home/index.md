@@ -81,7 +81,7 @@ afterMove(router); // in a BrishStack app this is done for you
 
 ## Your framework, or none
 
-The core knows what is open, and tells you when that changes. You draw it. For BrishStack the components are ready. For React there is one file to copy, which our tests run. For others there is a guide.
+The core knows what is open, and tells you when that changes. You draw it. The components for BrishStack, React, Vue, Solid and Svelte are ready, with the same names everywhere. Without a framework, one line draws the page.
 
 [A plain page, or any framework](/docs/any-framework)
 
@@ -98,32 +98,66 @@ export const ToAssam = () => (
 ```
 
 ```ts tab="Plain page"
+import { show } from '@brishstack/router/core';
 import { router } from './router.js';
 
-const main = document.querySelector('main')!;
-const draw = () => {
-  const page = router.state.matches.at(-1);
-  main.replaceChildren(page ? (page.view as () => Node)() : '');
-};
-
-router.subscribe(draw);
-router.listen(document); // ordinary links open their pages
-draw();
+// Draws what is open, and ordinary links open their pages.
+show(router, document.querySelector('main')!);
 ```
 
 ```tsx tab=React check=no
+import { Route, Router } from '@brishstack/router/react';
 import { createRoot } from 'react-dom/client';
-import { RouterView } from './adapter.js'; // the file from the guide
-import { router } from './router.js';
+import { Home, Shell, Tea } from './pages';
 
 createRoot(document.getElementById('app')).render(
-  <RouterView router={router} />,
+  <Router>
+    <Route path="/" view={Shell}>
+      <Route path="/" view={Home} />
+      <Route path="/teas/:id" view={Tea} />
+    </Route>
+  </Router>,
 );
+```
+
+```vue tab=Vue check=no
+<template>
+  <Router>
+    <Route path="/" :view="Shell">
+      <Route path="/" :view="Home" />
+      <Route path="/teas/:id" :view="Tea" />
+    </Route>
+  </Router>
+</template>
+```
+
+```tsx tab=Solid check=no
+import { Route, Router } from '@brishstack/router/solid';
+import { render } from '@solidjs/web';
+import { Home, Shell, Tea } from './pages';
+
+render(() => (
+  <Router>
+    <Route path="/" view={Shell}>
+      <Route path="/" view={Home} />
+      <Route path="/teas/:id" view={Tea} />
+    </Route>
+  </Router>
+), document.body);
+```
+
+```svelte tab=Svelte check=no
+<Router>
+  <Route path="/" view={Shell}>
+    <Route path="/" view={Home} />
+    <Route path="/teas/:id" view={Tea} />
+  </Route>
+</Router>
 ```
 
 ## What it weighs, and what is missing
 
-Minified and compressed, without the framework beside it. A test fails when one of them grows past its limit. Not there yet: ready packages for other frameworks, and routes made from the names of files.
+Minified and compressed, without the framework beside it. A test fails when one of them grows past its limit. Not there yet: routes made from the names of files, and pages that a server sends in parts.
 
 [Every part of it](https://github.com/BrishStack/router#size)
 
@@ -131,7 +165,8 @@ Minified and compressed, without the framework beside it. A test fails when one 
 | --- | ---: |
 | The core | 5.3 kB |
 | with focus, title and scroll | 6.5 kB |
-| In BrishStack, with its components | 7.7 kB |
+| In BrishStack, with its components | 7.8 kB |
+| In React, Vue or Solid | 7.9 to 8.2 kB |
 
 ## Goes with
 

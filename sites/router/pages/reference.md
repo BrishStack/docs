@@ -2,11 +2,12 @@
 
 All that `@brishstack/router` gives you, with every option. The guides say when to use what. This page is for looking up.
 
-## Two ways in
+## Which import
 
 | Import | Brings | Needs |
 | --- | --- | --- |
 | `@brishstack/router` | everything on this page | an app with `@brishstack/web` |
+| `@brishstack/router/react`, `/vue`, `/solid`, `/svelte` | the same, for that framework | [React](/docs/react), [Vue](/docs/vue), [Solid](/docs/solid) or [Svelte](/docs/svelte) |
 | `@brishstack/router/core` | all but [the components](#components) | nothing |
 
 ## Making a router
@@ -150,9 +151,21 @@ A new object after each change. An old one never changes.
 
 `pageData(router)` gives what the page has loaded, as text for a `<script type="application/json">`. Call it on the server, after `ready()`. It throws for [data that JSON does not keep](/docs/server#the-data).
 
+### `show`
+
+`show(router, element, { afterMove }?)` draws the page that is open into an element, [without a framework](/docs/any-framework#on-a-plain-page). It gives a stop function. A view gets `PlainProps`: `data`, `params`, `search`, `outlet`, `error` and `retry`.
+
 ## Components
 
-Only from `@brishstack/router`.
+From every import but `/core`, with the same names.
+
+### `Router`
+
+`<Router>` makes a router from the `<Route>`s inside it, and draws the page that is open. It takes the [options of `createRouter`](#createrouter) without `routes`, and `afterMove`.
+
+### `Route`
+
+`<Route path="/teas/:id" view={Tea} />` is one route, inside `<Router>` or another `<Route>`. It takes the [options of `route()`](#route); what stands inside it are its `children`. [Routes as components](/docs/components)
 
 ### `RouterView`
 
@@ -192,6 +205,7 @@ On the page it leads to, it has `aria-current="page"`. There and on the pages be
 | --- | --- |
 | `ViewProps<Path, Data, Search>` | the props of a view |
 | `ErrorProps` | the props of an `error` view |
+| `PlainProps<Data>` | what a view gets from [`show`](#show) |
 | `Register` | an interface that you fill [once](/docs/pages#checked-paths), so that links know your routes |
 | `Router<Table>`, `RouterState`, `Match`, `Location` | the router and what is in its `state` |
 | `RouterOptions`, `RouteOptions`, `LazyOptions` | the options of `createRouter`, of `route`, and what a `lazy` file brings |
@@ -201,6 +215,6 @@ On the page it leads to, it has `aria-current="page"`. There and on the pages be
 | `Route`, `AnyRoute`, `RouteTable` | what `route()` gives, any route, and all paths of a router with their values |
 | `History` | what `browser()`, `hash()` and `memory()` give. Write your own to keep addresses elsewhere |
 | `Redirect`, `NotFound` | what `redirect()` and `notFound()` give |
-| `AfterMoveOptions`, `LinkProps`, `RouterViewProps` | the options and props above |
+| `AfterMoveOptions`, `LinkProps`, `RouterViewProps`, `RouterProps`, `RouteProps` | the options and props above |
 
 `version` is the version of the package, as text.
