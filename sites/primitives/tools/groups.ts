@@ -4,7 +4,8 @@ import type { SideGroup } from '@brishstack/press';
 import docs from '../../../press.config.ts';
 
 export const groups = (): SideGroup[] =>
-  (docs.side?.['/primitives'] ?? []).map(({ text, pages }) => ({
+  // The first are guides, and no components.
+  (docs.side?.['/primitives'] ?? []).slice(1).map(({ text, pages }) => ({
     text: typeof text === 'string' ? text : (text.en ?? ''),
     pages,
   }));

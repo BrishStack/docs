@@ -58,6 +58,16 @@ before(async () => {
 });
 after(() => servers.forEach((server) => server.close()));
 
+/** Tags such as <br> that people would read, outside code. */
+const literalTags = () => {
+  const found = [];
+  const walker = document.createTreeWalker(document.querySelector('main') ?? document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode())
+    if (/<\/?[a-z][a-z0-9]*\s*\/?>/.test(walker.currentNode.data) && !walker.currentNode.parentElement.closest('pre, code, script, style, textarea, [data-live]'))
+      found.push(walker.currentNode.data);
+  return found;
+};
+
 for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 'webkit'])
   for (const name of ready)
     describe(`${name} in ${engine}`, () => {
@@ -158,6 +168,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             const isFront = /^\/(bn\/)?$/.test(path);
             await toEnd(page, isFront);
             assert.ok(await page.locator('header').first().isVisible(), `${path} missing header`);
+            const tags = await page.evaluate(literalTags);
+            assert.deepEqual(tags, [], `${path} shows HTML as text`);
             if (hasFooter) {
               assert.ok(await page.locator('footer.foot').isVisible(), `${path} missing footer`);
               assert.equal(await page.locator('.rain').isVisible(), isFront, `${path}: the rain is for front pages only`);
@@ -1443,6 +1455,118 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await says(4, 'Sencha');
           assert.deepEqual(page.errors, []);
         });
+
+      if (name === 'primitives') {
+        const see = async (page, at, first = 'button, input') => {
+          const live = page.locator('[data-live]').nth(at);
+          await live.scrollIntoViewIfNeeded();
+          await live.locator(first).first().waitFor();
+          return live;
+        };
+
+        test('the keyboard view tells what each key changes, and what is read out', async () => {
+          const page = await open('/docs/keyboard/');
+          const live = await see(page, 0, '.view-stage button');
+          const choose = async (component) => {
+            await live.getByRole('combobox', { name: 'Component' }).click();
+            await page.getByRole('option', { name: component, exact: true }).click();
+            await live.getByText(`The keys of ${component}`, { exact: true }).waitFor();
+          };
+          const told = (text) => live.locator('.view-told').getByText(text, { exact: true }).waitFor();
+          const pressed = (text) => live.locator('.view-keys li').first().getByText(text, { exact: true }).waitFor();
+
+          await live.locator('.view-stage button').first().focus();
+          await told('Medium, closed, opens a list box');
+          await page.keyboard.press('ArrowDown');
+          await pressed('focus on Medium, option');
+          await pressed('aria-expanded="true" on combo box');
+          await page.keyboard.press('Escape');
+          await pressed('focus on Size, combo box');
+
+          await choose('Combobox');
+          await live.locator('.view-stage input').first().focus();
+          await page.keyboard.press('ArrowDown');
+          await told('Country');
+          await told('Bangladesh, option, not selected');
+
+          await choose('Dialog');
+          await live.locator('.view-stage button').focus();
+          await page.keyboard.press('Enter');
+          await pressed('focus on Name, text field');
+          await page.keyboard.press('Escape');
+          await pressed('focus on Edit profile, button');
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('each component of the keyboard view can be shown', async () => {
+          const page = await open('/docs/keyboard/');
+          const live = await see(page, 0, '.view-stage button');
+          const box = live.getByRole('combobox', { name: 'Component' });
+          await box.click();
+          const names = await page.getByRole('option').allTextContents();
+          await page.keyboard.press('Escape');
+          assert.ok(names.length > 30, `only ${names.length}`);
+          for (const each of names) {
+            await box.click();
+            await page.getByRole('option', { name: each, exact: true }).click();
+            await live.getByText(`The keys of ${each}`, { exact: true }).waitFor();
+            await live.locator('.view-stage > *').first().waitFor({ state: 'attached' });
+          }
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('the examples of the guides do what the text says', async () => {
+          let page = await open('/docs/forms/');
+          let live = await see(page, 0);
+          await live.getByRole('button', { name: 'Send' }).click();
+          await live.getByText('Nothing yet').waitFor();
+          await live.getByLabel('Your name').fill('Nadia');
+          await live.getByLabel('Sencha').click();
+          await live.getByLabel('As a gift').click();
+          await live.getByRole('button', { name: 'Send' }).click();
+          await live.getByText('who=Nadia bags=2 tea=sencha gift=on').waitFor();
+          await live.getByRole('button', { name: 'Start again' }).click();
+          await live.getByRole('radio', { name: 'Assam', checked: true }).waitFor();
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/movement/');
+          live = await see(page, 0);
+          await live.getByRole('button', { name: 'Send the order' }).click();
+          const window = page.getByRole('dialog', { name: 'Send it now?' });
+          await window.waitFor();
+          await page.waitForFunction(() => getComputedStyle(document.querySelector('[role=dialog]')).opacity === '1');
+          await page.keyboard.press('Escape');
+          // It is still there while it leaves.
+          assert.equal(await page.locator('[role=dialog][data-state=closed]').count(), 1);
+          await window.waitFor({ state: 'detached' });
+          live = await see(page, 1);
+          const body = live.getByText('It grows in the north east');
+          await live.getByRole('button', { name: 'About Assam' }).click();
+          await body.waitFor({ state: 'detached' });
+          await live.getByRole('button', { name: 'About Assam' }).click();
+          await body.waitFor();
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/languages/');
+          live = await see(page, 0);
+          const cups = live.getByRole('slider');
+          await cups.focus();
+          await page.keyboard.press('ArrowLeft');
+          assert.equal(await cups.getAttribute('aria-valuenow'), '31');
+          await live.getByRole('button', { name: 'English' }).click();
+          await live.getByRole('slider', { name: 'Cups' }).focus();
+          await page.keyboard.press('ArrowLeft');
+          assert.equal(await cups.getAttribute('aria-valuenow'), '29');
+          assert.deepEqual(page.errors, []);
+
+          page = await open('/docs/state/');
+          live = await see(page, 0);
+          await live.getByRole('switch', { name: 'You keep this one' }).click();
+          await live.getByRole('button', { name: 'Yours is on' }).click();
+          assert.equal(await live.getByRole('switch', { name: 'You keep this one' }).getAttribute('aria-checked'), 'false');
+          assert.deepEqual(page.errors, []);
+        });
+      }
 
       if (name === 'router') {
         const examples = (page) => {

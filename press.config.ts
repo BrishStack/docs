@@ -95,6 +95,7 @@ export default defineConfig({
       },
     ],
     '/primitives': [
+      { text: names.guides, pages: ['state', 'forms', 'movement', 'languages', 'testing', 'not-working'] },
       {
         text: names.forms,
         pages: [

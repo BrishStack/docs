@@ -36,7 +36,7 @@ The names you meet most:
 | `data-disabled` | what cannot be used now |
 | `data-invalid` | a field with a mistake |
 
-The guide of a component lists all of its own.
+The guide of a component lists all of its own, and [every name](reference.md#attributes-for-your-styles) has them in one table.
 
 ## Another element
 
@@ -57,18 +57,18 @@ export const Both = () => (
 
 ## In and out
 
-A part that closes stays on the page until its CSS animation has ended. So an animation for each state is enough:
+A part that closes stays on the page until its movement has ended. So a style for each state is enough:
 
 ```css
-.window[data-state="open"] {
-  animation: in 150ms;
+.window {
+  transition: opacity 200ms;
 }
 .window[data-state="closed"] {
-  animation: out 100ms;
+  opacity: 0;
 }
 ```
 
-For something of your own, [Presence](/docs/presence) does the same.
+[Movement](/docs/movement) has the rest: where something comes from, sections that grow, and what does not wait.
 
 ## Your handler goes first
 

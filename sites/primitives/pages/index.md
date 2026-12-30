@@ -44,7 +44,8 @@ import { Tooltip } from '@brishstack/primitives/tooltip';
 ## Next
 
 - [Styling](styling.md): states, and moving in and out
-- [Only the function](functions.md): the behaviour for your own markup
+- [Who keeps the state](/docs/state): the component, or you
+- [Forms](/docs/forms): what is sent, and what must be filled in
 - [All components](components.md): what each is for
 
 Do you want them with a finished look? That is [ui](https://ui.brishstack.com).

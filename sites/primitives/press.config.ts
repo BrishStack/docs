@@ -7,6 +7,16 @@ export default site('primitives', {
   nav: [
     { text: 'Docs', to: '/docs' },
     { text: 'Components', to: '/docs/components' },
+    { text: 'Keyboard view', to: '/docs/keyboard' },
+    { text: 'Reference', to: '/docs/reference' },
   ],
-  side: { '/docs': [{ text: 'First steps', pages: ['start', 'index', 'styling', 'functions', 'components'] }, ...groups()] },
+  side: {
+    '/docs': [
+      { text: 'First steps', pages: ['start', 'index', 'styling', 'components'] },
+      { text: 'Building with it', pages: ['state', 'forms', 'movement', 'languages', 'functions', 'testing'] },
+      { text: 'Help', pages: ['not-working'] },
+      { text: 'Look it up', pages: ['keyboard', 'reference'] },
+      ...groups(),
+    ],
+  },
 });

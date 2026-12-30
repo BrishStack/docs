@@ -1,0 +1,33 @@
+// From the guide, by `make.mjs`.
+import { createToaster, Toast } from '@brishstack/primitives/toast';
+
+const toaster = createToaster({ duration: 5000, max: 5 });
+
+export default () => (
+  <>
+    <button
+      type="button"
+      class="btn"
+      onClick={() => toaster.add({ title: 'Saved' })}
+    >
+      Save
+    </button>
+    <Toast.Viewport
+      toaster={toaster}
+      label="Notifications"
+      class="fixed end-4 bottom-4 z-10"
+    >
+      {(toast) => (
+        <Toast.Root
+          toast={toast}
+          class="card mt-2 flex-row items-center gap-4 p-3"
+        >
+          <Toast.Title>{toast.title}</Toast.Title>
+          <Toast.Close aria-label="Dismiss" class="btn btn-sm">
+            ×
+          </Toast.Close>
+        </Toast.Root>
+      )}
+    </Toast.Viewport>
+  </>
+);
