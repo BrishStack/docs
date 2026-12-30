@@ -1496,7 +1496,7 @@
     background: light-dark(rgb(255 255 255 / .4), rgb(255 255 255 / .04));
   }
   dialog.press-search .field svg { width: 1.25rem; height: 1.25rem; color: var(--color-quiet); }
-  dialog.press-search input { min-height: 4rem !important; font-size: 1.15rem !important; color: var(--color-ink); }
+  dialog.press-search .field input { min-height: 4rem !important; font-size: 1.15rem !important; color: var(--color-ink); }
   dialog.press-search .hits { padding: .5rem; max-height: 22rem; overflow-y: auto; display: flex; flex-direction: column; gap: .18rem; }
   dialog.press-search .hits[hidden] { display: none !important; }
   dialog.press-search .spot-hit {
