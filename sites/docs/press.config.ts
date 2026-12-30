@@ -62,7 +62,7 @@ export default site('docs', {
   ],
   side: {
     '/': [
-      { text: { en: 'Begin', bn: 'শুরু' }, pages: ['start', 'from-react', 'packages', 'cli', 'playground', 'examples'] },
+      { text: { en: 'First steps', bn: 'শুরু' }, pages: ['start', 'from-react', 'packages', 'cli', 'playground', 'examples'] },
       course,
       { text: { en: 'Together', bn: 'Guides' }, pages: ['guides/forms', 'guides/sign-in', 'guides/data', 'guides/theme', 'guides/server', 'guides/testing'] },
       { text: { en: 'The project', bn: 'Project' }, pages: ['project', 'words'] },

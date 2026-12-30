@@ -12,7 +12,7 @@ export default site('icons', {
       { text: 'First steps', pages: ['start', 'index', 'look', 'names'] },
       { text: 'Ways to use them', pages: ['jsx', 'element', 'server', 'files'] },
       { text: 'Your own', pages: ['own', 'drawing'] },
-      { text: 'Look up', pages: ['all', 'brands'] },
+      { text: 'Look it up', pages: ['all', 'brands'] },
     ],
   },
 });

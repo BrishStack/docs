@@ -188,6 +188,33 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           }
         });
 
+      test('the list of pages is one line for each, marks the page in the colour of the site, and keeps its place', async () => {
+        const guides = pages.filter((path) => /^\/docs\/[a-z-]+\/$|^\/(start|project)\/$/.test(path));
+        const page = await open(guides.at(-1));
+        const rows = page.locator('.side a.row');
+        await page.waitForFunction(() => document.documentElement.dataset.js);
+        const seen = () =>
+          page.evaluate(() => {
+            const row = document.querySelector('.side .row[aria-current="page"]');
+            const box = row.getBoundingClientRect();
+            const probe = document.body.appendChild(Object.assign(document.createElement('i'), { style: 'background: var(--brand-soft)' }));
+            const soft = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            return { marked: getComputedStyle(row).backgroundColor === soft, inSight: box.top > 0 && box.bottom <= innerHeight };
+          });
+        assert.deepEqual(await seen(), { marked: true, inSight: true });
+        assert.deepEqual(await rows.evaluateAll((all) => all.filter((row) => row.offsetHeight > 36).map((row) => row.textContent)), []);
+        const isLong = (await rows.count()) > 40;
+        assert.equal(await page.locator('.side .find').count(), isLong ? 1 : 0);
+        const counts = await page.locator('.side .group').evaluateAll((all) => all.map((each) => [each.querySelector('.count')?.textContent, String(each.querySelectorAll('li').length)]));
+        if (isLong) for (const [told, real] of counts) assert.equal(told, real);
+        await page.evaluate(() => (window.kept = true));
+        await rows.nth(-2).click();
+        await page.waitForTimeout(300);
+        assert.deepEqual(await seen(), { marked: true, inSight: true });
+        assert.equal(await page.evaluate(() => window.kept), true);
+      });
+
       test('the way to a front page and out of it needs no reload, and only the front page has the rain', async () => {
         const page = await open('/');
         await page.evaluate(() => (window.stays = true));
