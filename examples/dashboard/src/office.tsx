@@ -19,6 +19,9 @@ import { live } from './live.ts';
 import { isDark, setMode } from './look.ts';
 import { toaster } from './toaster.ts';
 
+/** In the docs there is a page to go back to. */
+const inDocs = import.meta.env.BASE_URL.startsWith('/examples/');
+
 /** The parts of the office, at the side of a wide window and in the menu of a phone. */
 const Menu = (props: { class: string; onChoose?: () => void }) => (
   <Sidebar.Root aria-label="Office" class={props.class}>
@@ -61,7 +64,11 @@ const Menu = (props: { class: string; onChoose?: () => void }) => (
       >
         {isDark() ? <SunIcon /> : <MoonIcon />}
       </IconButton>
-      <span class="text-quiet">A made-up shop</span>
+      <Show when={inDocs} fallback={<span class="text-quiet">A made-up shop</span>}>
+        <a href="/examples/" class="text-primary-text underline">
+          Back to the docs
+        </a>
+      </Show>
     </Sidebar.Footer>
   </Sidebar.Root>
 );

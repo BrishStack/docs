@@ -8,11 +8,22 @@ import { toaster } from '../toaster.ts';
 const link =
   'rounded-control px-3 py-2 outline-none hover:bg-soft focus-visible:outline-2 focus-visible:outline-ring data-active:font-semibold data-active:text-primary-text';
 
+/** In the docs there is a page to go back to. */
+const inDocs = import.meta.env.BASE_URL.startsWith('/examples/');
+
 /** What stands around every page. */
 export function Shop() {
   onMount(openBasket);
   return (
     <div class="flex min-h-dvh flex-col bg-canvas text-ink">
+      <Show when={inDocs}>
+        <p class="bg-soft px-4 py-2 text-center text-sm">
+          An example.{' '}
+          <a href="/examples/" class="text-primary-text underline">
+            Back to the docs
+          </a>
+        </p>
+      </Show>
       <header class="sticky top-0 z-10 border-b border-line bg-canvas">
         <nav aria-label="Shop" class="mx-auto flex h-16 w-full max-w-5xl items-center gap-1 px-4">
           <Link to="/" class="me-auto flex items-center gap-2 rounded-control py-2 font-heading text-lg font-semibold outline-none focus-visible:outline-2 focus-visible:outline-ring">

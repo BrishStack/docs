@@ -42,7 +42,8 @@ for (const name of chosen.length ? chosen : ready) {
     const examples = join(here, '../examples');
     const app = (name) => join(out, 'examples', name);
     const vite = join(here, '../node_modules/vite/bin/vite.js');
-    run([vite, 'build', '--outDir', app('dashboard'), '--emptyOutDir', '--logLevel', 'warn'], join(examples, 'dashboard'));
+    const base = '/examples/dashboard/';
+    run([vite, 'build', '--base', base, '--outDir', app('dashboard'), '--emptyOutDir', '--logLevel', 'warn'], join(examples, 'dashboard'));
     run([join(examples, 'shop/make-pages.mjs'), app('shop'), '/examples/shop/'], siteDir);
   }
   // The theme builder is an app of its own. It comes along as it is.

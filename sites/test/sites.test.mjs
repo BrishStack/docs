@@ -1885,11 +1885,42 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         });
 
       // The apps have tests of their own, in `examples/*/test`. The shop is another build here: pages without a server.
-      if (name === 'docs')
-        test('the example apps open from their page, also at an address inside them', async () => {
+      if (name === 'docs') {
+        test('the example apps open with a click, and Back and a link of their own return to the docs', async () => {
+          const page = await open('/');
+          const at = async (path, heading) => {
+            await page.waitForURL((url) => path.test(url.pathname + url.hash));
+            await page.getByRole('heading', { level: 1, name: heading, exact: true }).waitFor();
+            // Never an app inside the frame of the docs, nor the other way round.
+            assert.equal(await page.locator('a.brand').count(), heading === 'Examples' ? 1 : 0);
+          };
+          const click = (name) => page.getByRole('link', { name, exact: true }).first().click();
+          const docs = [/^\/examples\/$/, 'Examples'];
+          // From the home page, without a reload.
+          await page.evaluate(() => document.querySelector('a[href$="/examples/"]').click());
+          for (const [open, first, inside, second] of [
+            ['Open the office', [/^\/examples\/dashboard\/(#\/)?$/, 'Overview'], 'Customers', [/#\/customers$/, 'Customers']],
+            ['Open the shop', [/^\/examples\/shop\/$/, 'Tea from near and far'], 'Teas', [/shop\/teas\/?$/, 'All teas']],
+          ]) {
+            await at(...docs);
+            await click(open);
+            await at(...first);
+            await click(inside);
+            await at(...second);
+            await page.goBack();
+            await at(...first);
+            await page.goBack();
+            await at(...docs);
+            await page.goForward();
+            await at(...first);
+            await click('Back to the docs');
+          }
+          await at(...docs);
+          assert.deepEqual(page.errors, []);
+        });
+
+        test('the example apps open at an address inside them', async () => {
           const page = await open('/examples/');
-          for (const [link, path] of [['Open the office', '/examples/dashboard/'], ['Open the shop', '/examples/shop/']])
-            assert.equal(new URL(await page.getByRole('link', { name: link }).getAttribute('href')).pathname, path);
           const heading = (text) => page.getByRole('heading', { level: 1, name: text }).waitFor();
           const start = new URL('/examples/', page.url());
           await page.goto(new URL('dashboard/#/stock', start).href);
@@ -1909,6 +1940,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await page.getByText('3 teas').waitFor();
           assert.deepEqual(page.errors, []);
         });
+      }
 
       test('without a script the page can be read, and the footer shows the name', async () => {
         const page = await open('/', { javaScriptEnabled: false });

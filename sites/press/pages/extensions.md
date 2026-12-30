@@ -31,7 +31,7 @@ On each internal link click, `assets/soft.js`:
 
 A link to the same page in another language works the same way. The reader stays at the same place when both pages have the same sections. If a page has something that must go on running, such as a scene or a game, mark it with `data-soft-keep` in every language. Then only its words change.
 
-It falls back to a normal browser load for external links, modified or non-primary clicks, `download`, `rel="external"`, `data-no-soft-nav`, same-page `#hash` links, non-HTML/error responses, or pages without `<main>`.
+It falls back to a normal browser load for external links, modified or non-primary clicks, `download`, `rel="external"`, `data-no-soft-nav`, same-page `#hash` links, non-HTML/error responses, and pages that press did not make, such as an app in a folder beside the docs.
 
 ## View transitions
 
