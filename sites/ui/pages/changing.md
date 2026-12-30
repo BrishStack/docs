@@ -30,6 +30,24 @@ export default () => (
 );
 ```
 
+A class can also set a value of the theme, for this one component and all that is inside it. That reaches parts that `class` does not, such as the box of a checkbox:
+
+```tsx live
+import { Checkbox } from '@brishstack/ui/checkbox';
+import { NumberInput } from '@brishstack/ui/number-input';
+
+export default () => (
+  <>
+    <Checkbox defaultChecked class="[--color-on-primary:white] [--color-primary:#0f766e]">
+      Another colour
+    </Checkbox>
+    <NumberInput aria-label="Tickets" defaultValue={2} class="w-32 [--radius-control:0px]" />
+  </>
+);
+```
+
+Each guide lists the values its component uses, under "Change its look".
+
 Do you use the same change in many places? Make a component of it:
 
 ```tsx

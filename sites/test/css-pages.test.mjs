@@ -56,7 +56,7 @@ test('the dark theme to copy has a value for each colour with a job', () => {
 
 test('every class in the guides exists', () => {
   /** Names of the guides' own, names for `group-` and `peer-`, and the wrong ones in the guide about them. */
-  const own = new Set(['group', 'peer', 'group/row', 'ticket', 'content-auto', 'flexx', 'hocus:underline', 'on', 'finder', 'colours', 'kit-chip', 'kit-chip-sm', 'dark', 'light', 'bg-brand', '…', 'group-of-classes', 'tile', 'line', 'stage', 'large', 'looking', 'kit-glass-dialog']);
+  const own = new Set(['group', 'peer', 'group/row', 'ticket', 'content-auto', 'flexx', 'hocus:underline', 'on', 'finder', 'colours', 'kit-chip', 'kit-chip-sm', 'dark', 'light', 'bg-brand', '…', '...', 'group-of-classes', 'tile', 'line', 'stage', 'large', 'looking', 'kit-glass-dialog']);
   const wrong = [];
   let found = 0;
   for (const file of [...globSync('docs/*.md', { cwd: css }).filter((name) => !/engine|releasing/.test(name)).map((name) => join(css, name)), ...globSync('*.{md,tsx}', { cwd: pages }).map((name) => join(pages, name))]) {
