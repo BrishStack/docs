@@ -7,7 +7,7 @@ All that `@brishstack/router` gives you, with every option. The guides say when 
 | Import | Brings | Needs |
 | --- | --- | --- |
 | `@brishstack/router` | everything on this page | an app with `@brishstack/web` |
-| `@brishstack/router/react`, `/vue`, `/solid`, `/svelte` | the same, for that framework | [React](/docs/react), [Vue](/docs/vue), [Solid](/docs/solid) or [Svelte](/docs/svelte) |
+| `@brishstack/router/react`, `/preact`, `/vue`, `/solid`, `/svelte`, `/angular` | the same, for that framework | [React](/docs/react), [Preact](/docs/preact), [Vue](/docs/vue), [Solid](/docs/solid), [Svelte](/docs/svelte) or [Angular](/docs/angular) |
 | `@brishstack/router/core` | all but [the components](#components) | nothing |
 
 ## Making a router

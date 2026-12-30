@@ -4,7 +4,7 @@ home: true
 
 # The hard part of every component, done
 
-Menus, dialogs, date fields and 42 others with their keyboard, focus and screen reader behaviour, and with no look at all. You bring the design. For BrishStack, React and Vue, or a page without any of them.
+Menus, dialogs, date fields and 42 others with their keyboard, focus and screen reader behaviour, and with no look at all. You bring the design. For BrishStack, React, Preact, Vue, Solid, Svelte and Angular, or a page without any of them.
 
 ```sh tab=npm
 npm install @brishstack/primitives
@@ -65,6 +65,22 @@ export const App = () => (
 );
 ```
 
+```tsx tab=Preact check=no
+import { Dialog } from '@brishstack/primitives/preact';
+
+export const App = () => (
+  <Dialog.Root>
+    <Dialog.Trigger>Send the order</Dialog.Trigger>
+    <Dialog.Overlay className="behind" />
+    <Dialog.Content className="panel">
+      <Dialog.Title>Send it now?</Dialog.Title>
+      <Dialog.Description>Assam, for Nadia.</Dialog.Description>
+      <Dialog.Close>Send</Dialog.Close>
+    </Dialog.Content>
+  </Dialog.Root>
+);
+```
+
 ```vue tab=Vue check=no
 <script setup lang="ts">
 import { Dialog } from '@brishstack/primitives/vue';
@@ -81,6 +97,60 @@ import { Dialog } from '@brishstack/primitives/vue';
     </Dialog.Content>
   </Dialog.Root>
 </template>
+```
+
+```tsx tab=Solid check=no
+import { Dialog } from '@brishstack/primitives/solid';
+
+export const App = () => (
+  <Dialog.Root>
+    <Dialog.Trigger>Send the order</Dialog.Trigger>
+    <Dialog.Overlay class="behind" />
+    <Dialog.Content class="panel">
+      <Dialog.Title>Send it now?</Dialog.Title>
+      <Dialog.Description>Assam, for Nadia.</Dialog.Description>
+      <Dialog.Close>Send</Dialog.Close>
+    </Dialog.Content>
+  </Dialog.Root>
+);
+```
+
+```svelte tab=Svelte check=no
+<script lang="ts">
+import { Dialog } from '@brishstack/primitives/svelte';
+</script>
+
+<Dialog.Root>
+  <Dialog.Trigger>Send the order</Dialog.Trigger>
+  <Dialog.Overlay class="behind" />
+  <Dialog.Content class="panel">
+    <Dialog.Title>Send it now?</Dialog.Title>
+    <Dialog.Description>Assam, for Nadia.</Dialog.Description>
+    <Dialog.Close>Send</Dialog.Close>
+  </Dialog.Content>
+</Dialog.Root>
+```
+
+```ts tab=Angular check=no
+import { Component } from '@angular/core';
+import { Dialog } from '@brishstack/primitives/angular';
+
+@Component({
+  selector: 'app-root',
+  imports: [Dialog],
+  template: `
+    <ng-container bsDialog>
+      <button bsDialogTrigger>Send the order</button>
+      <div *bsDialogOverlay class="behind"></div>
+      <div *bsDialogContent class="panel">
+        <h2 bsDialogTitle>Send it now?</h2>
+        <p bsDialogDescription>Assam, for Nadia.</p>
+        <button bsDialogClose>Send</button>
+      </div>
+    </ng-container>
+  `,
+})
+export class App {}
 ```
 
 ## You write the markup
@@ -162,7 +232,7 @@ Each component runs in Chromium, Firefox and WebKit, with real keys and real foc
 
 ## Goes with
 
-In React and Vue, primitives is all you need. In BrishStack it goes with these.
+In another framework, primitives is all you need. In BrishStack it goes with these.
 
 - [The signals it is made of](https://js.brishstack.com) `js`
 - [Classes that follow the state of a part](https://css.brishstack.com) `css`

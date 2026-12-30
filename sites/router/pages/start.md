@@ -92,7 +92,7 @@ Open the address it prints, and press the links. The address changes, Back works
 
 `npx vite build` writes the finished site to `dist`. Your server must send `index.html` for each address: [why, and what to do](index.md#one-thing-for-the-server).
 
-[A page without a framework](/docs/plain-page) goes on from here, with whole pages in place of a text. Do you use a framework? Take the guide for [React](/docs/react), [Vue](/docs/vue), [Solid](/docs/solid) or [Svelte](/docs/svelte).
+[A page without a framework](/docs/plain-page) goes on from here, with whole pages in place of a text. Do you use a framework? Take the guide for [React](/docs/react), [Preact](/docs/preact), [Vue](/docs/vue), [Solid](/docs/solid), [Svelte](/docs/svelte) or [Angular](/docs/angular).
 
 ## With `@brishstack/js`
 

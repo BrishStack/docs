@@ -8,7 +8,7 @@ Take the import for your app:
 | Import | For |
 | --- | --- |
 | `@brishstack/router` | an app made with `@brishstack/js` |
-| `@brishstack/router/react`, `/vue`, `/solid`, `/svelte` | an app in [React](/docs/react), [Vue](/docs/vue), [Solid](/docs/solid) or [Svelte](/docs/svelte) |
+| `@brishstack/router/react`, `/preact`, `/vue`, `/solid`, `/svelte`, `/angular` | an app in [React](/docs/react), [Preact](/docs/preact), [Vue](/docs/vue), [Solid](/docs/solid), [Svelte](/docs/svelte) or [Angular](/docs/angular) |
 | `@brishstack/router/core` | everything else: a plain page, a server, another framework |
 
 This guide uses the first. The routes are the same in all of them. For a page without a framework, go on with [a page without a framework](/docs/plain-page) after the routes below.

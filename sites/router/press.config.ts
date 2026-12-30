@@ -12,7 +12,7 @@ export default site('router', {
   side: {
     '/docs': [
       { text: 'First steps', pages: ['start', 'index', 'routes', 'components', 'pages', 'from-react-router'] },
-      { text: 'Your framework', pages: ['any-framework', 'react', 'vue', 'solid', 'svelte', 'plain-page'] },
+      { text: 'Your framework', pages: ['any-framework', 'react', 'preact', 'vue', 'solid', 'svelte', 'angular', 'plain-page'] },
       { text: 'Building an app', pages: ['loading', 'moving', 'sign-in', 'recipes', 'after-a-move'] },
       { text: 'Your setup', pages: ['server', 'testing'] },
       { text: 'Help', pages: ['not-working'] },

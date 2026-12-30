@@ -55,7 +55,7 @@ Only these two are in the finished page, not all of them.
 
 ## 4. Draw them
 
-`<bs-icon>` is an HTML tag, so you can write it in HTML, and in React, Vue or Svelte:
+`<bs-icon>` is an HTML tag, so you can write it in HTML, and in React, Preact, Vue, Solid, Svelte or Angular:
 
 ```html index.html
 <!doctype html>

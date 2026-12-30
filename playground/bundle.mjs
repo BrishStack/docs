@@ -13,7 +13,7 @@ const modules = join(root, '../node_modules/@brishstack');
 /** The parts of a package that work in a browser, without those for other frameworks. */
 const parts = (name) =>
   Object.keys(JSON.parse(readFileSync(join(modules, name, 'package.json'), 'utf8')).exports)
-    .filter((part) => !/css|package\.json|internal|server|vite|cli|react|vue|solid|svelte/.test(part))
+    .filter((part) => !/css|package\.json|internal|server|vite|cli|react|vue|solid|svelte|angular/.test(part))
     .map((part) => `@brishstack/${name}${part.slice(1)}`);
 export const names = [...['js', 'signals', 'store', 'web', 'ui', 'primitives', 'router'].flatMap(parts), '@brishstack/icons/jsx'];
 

@@ -13,7 +13,7 @@ export default site('primitives', {
   side: {
     '/docs': [
       { text: 'First steps', pages: ['start', 'index', 'styling', 'components'] },
-      { text: 'Your framework', pages: ['any-library', 'react', 'vue'] },
+      { text: 'Your framework', pages: ['any-library', 'react', 'preact', 'vue', 'solid', 'svelte', 'angular'] },
       { text: 'Building with it', pages: ['state', 'forms', 'movement', 'languages', 'functions', 'server', 'testing'] },
       { text: 'Help', pages: ['not-working'] },
       { text: 'Look it up', pages: ['keyboard', 'reference'] },

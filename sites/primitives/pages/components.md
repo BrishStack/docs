@@ -1,6 +1,6 @@
 # All components
 
-45 components and a few building blocks. Each has its behaviour and no look. The guides show BrishStack. In [React](/docs/react) and [Vue](/docs/vue) the parts and options are the same.
+45 components and a few building blocks. Each has its behaviour and no look. The guides show BrishStack. The parts and options are the same in [React](/docs/react), [Preact](/docs/preact), [Vue](/docs/vue), [Solid](/docs/solid), [Svelte](/docs/svelte) and [Angular](/docs/angular).
 
 ## Forms
 

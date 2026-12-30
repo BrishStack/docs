@@ -34,9 +34,9 @@ Required runtime dependencies install automatically with `npm`, `pnpm`, `yarn`, 
 
 **primitives or ui?** With ui you start with something finished and change its [colours, corners and font](https://ui.brishstack.com/docs/theming). With primitives you start with no look at all. The two mix: ui is made of primitives, and the parts have the same names.
 
-**Can I use this with React or Vue?** css and icons work anywhere, and router comes ready for [React](https://router.brishstack.com/docs/react), [Vue](https://router.brishstack.com/docs/vue), Solid and Svelte. Together, js, primitives and ui are a framework of their own. They do not go inside a React tree. [Coming from React or Vue](from-react.md)
+**Can I use this with React or Vue?** css and icons work anywhere. [router](https://router.brishstack.com/docs/any-framework) and [primitives](https://primitives.brishstack.com/docs/any-library) come ready for React, Preact, Vue, Solid, Svelte and Angular. js and ui are a framework of their own, and do not go inside a React tree. [Coming from React or Vue](from-react.md)
 
-**Can a server draw the pages?** Yes, with js, router, icons and css. The components of primitives and ui are made for the browser, and are drawn there. [How to put both together](guides/server.md)
+**Can a server draw the pages?** Yes, with every package. [How to put them together](guides/server.md)
 
 ## When another tool is the better choice
 

@@ -91,12 +91,12 @@ const right = () => cups() * 2;
 | Tailwind CSS | [css](https://css.brishstack.com/docs/from-tailwind) | the same class names |
 | Radix, Headless UI, Reka | [primitives](https://primitives.brishstack.com) | behaviour without a look |
 | shadcn/ui, Vuetify | [ui](https://ui.brishstack.com) | finished components |
-| React Router, Vue Router | [router](https://router.brishstack.com) | routes as tags; also made for [React](https://router.brishstack.com/docs/react) and [Vue](https://router.brishstack.com/docs/vue) |
+| React Router, Vue Router | [router](https://router.brishstack.com) | routes as tags; [also made for](https://router.brishstack.com/docs/any-framework) React, Preact, Vue, Solid, Svelte and Angular |
 | Zustand, Pinia | [the store](https://js.brishstack.com/docs/store) | part of js |
 | VitePress, Docusaurus | [press](https://press.brishstack.com) | guides from Markdown |
 
 ## Can you mix them?
 
-`css`, `icons` and `router` work in a React or Vue app today. Components made with `js` do not go inside of one: they are a framework of their own. To try it, begin with one page that stands alone.
+`css`, `icons`, `primitives` and `router` work in a React or Vue app today, and in Preact, Solid, Svelte and Angular. Components made with `js` do not go inside of one: they are a framework of their own. To try it, begin with one page that stands alone.
 
 And stay where you are if you need many ready parts from others, or people who know the tool already. React and Vue have both, and this is [new](project.md#status).

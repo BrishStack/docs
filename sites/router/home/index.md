@@ -4,7 +4,7 @@ home: true
 
 # Links that cannot be wrong
 
-A router whose paths TypeScript knows. For BrishStack, React, Vue, Solid and Svelte, or a page without any of them. Its core weighs 5.3 kB.
+A router whose paths TypeScript knows. For BrishStack, React, Preact, Vue, Solid, Svelte and Angular, or a page without any of them. Its core weighs 5.3 kB.
 
 ```sh tab=npm
 npm install @brishstack/router
@@ -29,7 +29,7 @@ bun add @brishstack/router
 
 ## The same app, in your framework
 
-A menu and two pages. The tags have the same names in BrishStack, React, Vue, Solid and Svelte, so what you learn once works in all of them. You install one package, and your app loads only the part for your framework.
+A menu and two pages. The tags have the same names in every framework, so what you learn once works in all of them. Only Angular writes them its own way: `<bs-route>`. You install one package, and your app loads only the part for your framework.
 
 [Find your framework](/docs/any-framework)
 
@@ -66,6 +66,34 @@ export const App = () => (
 
 ```tsx tab=React check=no
 import { Link, Outlet, Route, Router, type ViewProps } from '@brishstack/router/react';
+
+// Around every page. The page that is open stands where <Outlet /> is.
+const Layout = () => (
+  <>
+    <nav>
+      <Link to="/">Home</Link>{' '}
+      <Link to="/teas/:id" params={{ id: 'assam' }}>
+        Assam
+      </Link>
+    </nav>
+    <Outlet />
+  </>
+);
+const Home = () => <h1>Tea, sorted</h1>;
+const TeaPage = ({ params }: ViewProps<'/teas/:id'>) => <h1>A cup of {params.id}</h1>;
+
+export const App = () => (
+  <Router>
+    <Route path="/" view={Layout}>
+      <Route path="/" view={Home} title="Home" />
+      <Route path="/teas/:id" view={TeaPage} title="A tea" />
+    </Route>
+  </Router>
+);
+```
+
+```tsx tab=Preact check=no
+import { Link, Outlet, Route, Router, type ViewProps } from '@brishstack/router/preact';
 
 // Around every page. The page that is open stands where <Outlet /> is.
 const Layout = () => (
@@ -152,6 +180,51 @@ import TeaPage from './TeaPage.svelte';
     <Route path="/teas/:id" view={TeaPage} title="A tea" />
   </Route>
 </Router>
+```
+
+```ts tab=Angular check=no
+import { Component, input } from '@angular/core';
+import { Link, Outlet, Route, Router } from '@brishstack/router/angular';
+
+// Around every page. The page that is open stands where <bs-outlet /> is.
+@Component({
+  selector: 'app-layout',
+  imports: [Link, Outlet],
+  template: `
+    <nav>
+      <a bsLink="/">Home</a>
+      <a bsLink="/teas/:id" [params]="{ id: 'assam' }">Assam</a>
+    </nav>
+    <bs-outlet />
+  `,
+})
+export class Layout {}
+
+@Component({ selector: 'app-home', template: '<h1>Tea, sorted</h1>' })
+export class Home {}
+
+@Component({ selector: 'app-tea', template: '<h1>A cup of {{ params().id }}</h1>' })
+export class TeaPage {
+  params = input.required<{ id: string }>();
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [Route, Router],
+  template: `
+    <bs-router>
+      <bs-route path="/" [view]="layout">
+        <bs-route path="/" [view]="home" title="Home" />
+        <bs-route path="/teas/:id" [view]="teaPage" title="A tea" />
+      </bs-route>
+    </bs-router>
+  `,
+})
+export class App {
+  layout = Layout;
+  home = Home;
+  teaPage = TeaPage;
+}
 ```
 
 ```js tab="No framework"
