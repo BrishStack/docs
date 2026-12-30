@@ -101,10 +101,13 @@ This entry also has everything of `merge`, `tooling`, `prettier` and `tokens`. I
 
 | Name | Gives |
 | --- | --- |
-| `getDiagnostics(text)` | a list of the classes in HTML or JSX that do not exist: `{ className, start, end, message }` |
+| `getDiagnostics(text)` | a list of the classes in HTML or JSX that do not exist: `{ className, start, end, message }`, and `suggestion` when one is near |
 | `sortClasses(classes)` | the same classes in the order in which they win |
 | `getCompletions(start?, limit?)` | names that start so, 50 at most without a limit |
 | `getHover(name)` | `{ className, kind, css }`, or `null` when there is no such class |
+| `createTooling(css?)` | the same for your own stylesheet: `complete`, `hover`, `color`, `diagnose` and `sort`. [An example](/docs/editors#with-your-own-stylesheet) |
+
+`@brishstack/css/files` reads from the disk, for Node.js: `inlineImports(css, file)` gives `{ css, sources, files }`, your stylesheet with its imported files written in. `collectFiles(folder)` lists the files that may hold classes.
 
 `@brishstack/css/prettier` has `sortMarkupClasses(text)`, which sorts all classes in a file, and `prettierPlugin`, an object with both sorting functions. It is not a plugin that Prettier can load. [How to use them](/docs/editors).
 
