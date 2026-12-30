@@ -8,8 +8,9 @@ export default site('press', {
   ],
   side: {
     '/docs': [
-      { text: 'First steps', pages: ['getting-started', 'writing'] },
-      { text: 'Your site', pages: ['settings', 'extensions', 'online', 'limits'] },
+      { text: 'First steps', pages: ['getting-started', 'writing', 'compare'] },
+      { text: 'Your site', pages: ['look', 'languages', 'search', 'online'] },
+      { text: 'Look it up', pages: ['settings', 'extensions', 'limits'] },
     ],
   },
 });

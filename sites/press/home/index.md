@@ -66,7 +66,7 @@ export default () => {
 
 Press `/` on this page. The search finds the section, not only the page, and runs in the browser. What a reader types is sent to nobody. There is nothing to set up and nothing to pay.
 
-[Search](/docs/writing#search)
+[How the search works](/docs/search)
 
 | Press | |
 | --- | --- |
@@ -79,7 +79,7 @@ Press `/` on this page. The search finds the section, not only the page, and run
 
 Translate one guide after another. What is not translated yet shows the original, and says so. Arabic and Hebrew run from right to left. The words around the guides come in English and Bangla, and you can add others.
 
-[Languages](/docs/settings#languages)
+[Languages](/docs/languages)
 
 ```ts press.config.ts
 import { defineConfig } from '@brishstack/press';
@@ -96,7 +96,7 @@ export default defineConfig({
 
 It starts in black and white, light and dark. Change the values in one CSS file. When that is not enough, put your own header, footer or first page in place of ours. That is how these eight sites are made.
 
-[Theme](/docs/settings#theme)
+[Your own look](/docs/look)
 
 ```css tab="Your values"
 @theme {
@@ -119,9 +119,9 @@ export default defineConfig({
 
 ## Fast, and what it cannot do
 
-All eight BrishStack sites, 223 pages with their live examples, build in about 18 seconds sequentially (1.3 to 2.6 seconds per site). A page without an example loads 2.6 kB of script gzipped (`assets/press.js`, plus an optional 8.3 kB `assets/soft.js` when `softNav` is enabled). Every page ships static HTML with OpenGraph, Twitter Card, JSON-LD, and `llms.txt` — and press stays focused on guides: there are no versions side by side, no blog, and no components inside a sentence.
+All eight BrishStack sites, about 640 pages with their live examples, build in 25 seconds, one after another on a small laptop. A page without an example loads 3.1 kB of script. press stays with guides: there are no versions side by side, no blog, and no components inside a sentence.
 
-[Navigation, SEO, and hooks](/docs/extensions) [What press leaves out](/docs/limits)
+[Compared with VitePress and Docusaurus](/docs/compare) [What press leaves out](/docs/limits)
 
 | | press |
 | --- | --- |

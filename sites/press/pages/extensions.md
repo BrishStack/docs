@@ -18,7 +18,7 @@ export default defineConfig({
 });
 ```
 
-When enabled, press emits a separate module at `assets/soft.js` (8.3 kB gzipped). Sites that leave `softNav` off never load it and keep the 2.6 kB `assets/press.js` bundle.
+When enabled, press emits a separate module at `assets/soft.js` (8.5 kB gzipped). Sites that leave `softNav` off never load it and keep the 3.1 kB `assets/press.js` bundle.
 
 On each internal link click, `assets/soft.js`:
 

@@ -21,4 +21,4 @@ A guide should outlive its site. It is plain Markdown, reads the same on GitHub,
 
 ## Already with another tool?
 
-Guides in plain Markdown move as they are. Tags for components, and boxes written with `:::`, have to be rewritten as [notes](/docs/writing#notes) and code blocks. `bspress build` then names every link that does not work any more.
+[Compared with VitePress and Docusaurus](compare.md) says when to stay there, and how your guides move here.

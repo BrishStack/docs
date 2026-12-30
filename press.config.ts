@@ -126,6 +126,6 @@ export default defineConfig({
     '/router': [
       { text: names.guides, pages: ['routes', 'components', 'pages', 'loading', 'moving', 'sign-in', 'recipes', 'after-a-move', 'react', 'vue', 'solid', 'svelte', 'plain-page', 'any-framework', 'server', 'testing', 'from-react-router', 'not-working'] },
     ],
-    '/press': [{ text: names.guides, pages: ['getting-started', 'writing', 'settings'] }],
+    '/press': [{ text: names.guides, pages: ['getting-started', 'writing', 'look', 'languages', 'search', 'settings'] }],
   },
 });
