@@ -4,7 +4,7 @@ home: true
 
 # The hard part of every component, done
 
-Menus, dialogs, date fields and 42 others with their keyboard, focus and screen reader behaviour, and with no look at all. You bring the design.
+Menus, dialogs, date fields and 42 others with their keyboard, focus and screen reader behaviour, and with no look at all. You bring the design. For BrishStack, React and Vue, or a page without any of them.
 
 ```sh tab=npm
 npm install @brishstack/primitives
@@ -22,9 +22,65 @@ yarn add @brishstack/primitives @brishstack/js @brishstack/signals @brishstack/w
 bun add @brishstack/primitives
 ```
 
-[Get started](/docs/start) [See all components](/docs/components)
+[Get started](/docs/start) [Use it with your framework](/docs/any-library)
 
 ```tsx live=only height=470 from=looks.tsx
+```
+
+## The same parts, in your framework
+
+`Dialog.Root` is `Dialog.Root` everywhere, with the same options and the same keys. You install one package, and your app gets only what you import.
+
+[Find your framework](/docs/any-library)
+
+```tsx tab=BrishStack check=no
+import { Dialog } from '@brishstack/primitives/dialog';
+
+export const App = () => (
+  <Dialog.Root>
+    <Dialog.Trigger>Send the order</Dialog.Trigger>
+    <Dialog.Overlay class="behind" />
+    <Dialog.Content class="panel">
+      <Dialog.Title>Send it now?</Dialog.Title>
+      <Dialog.Description>Assam, for Nadia.</Dialog.Description>
+      <Dialog.Close>Send</Dialog.Close>
+    </Dialog.Content>
+  </Dialog.Root>
+);
+```
+
+```tsx tab=React check=no
+import { Dialog } from '@brishstack/primitives/react';
+
+export const App = () => (
+  <Dialog.Root>
+    <Dialog.Trigger>Send the order</Dialog.Trigger>
+    <Dialog.Overlay className="behind" />
+    <Dialog.Content className="panel">
+      <Dialog.Title>Send it now?</Dialog.Title>
+      <Dialog.Description>Assam, for Nadia.</Dialog.Description>
+      <Dialog.Close>Send</Dialog.Close>
+    </Dialog.Content>
+  </Dialog.Root>
+);
+```
+
+```vue tab=Vue check=no
+<script setup lang="ts">
+import { Dialog } from '@brishstack/primitives/vue';
+</script>
+
+<template>
+  <Dialog.Root>
+    <Dialog.Trigger>Send the order</Dialog.Trigger>
+    <Dialog.Overlay class="behind" />
+    <Dialog.Content class="panel">
+      <Dialog.Title>Send it now?</Dialog.Title>
+      <Dialog.Description>Assam, for Nadia.</Dialog.Description>
+      <Dialog.Close>Send</Dialog.Close>
+    </Dialog.Content>
+  </Dialog.Root>
+</template>
 ```
 
 ## You write the markup
@@ -106,7 +162,7 @@ Each component runs in Chromium, Firefox and WebKit, with real keys and real foc
 
 ## Goes with
 
-primitives needs js. The other two are up to you.
+In React and Vue, primitives is all you need. In BrishStack it goes with these.
 
 - [The signals it is made of](https://js.brishstack.com) `js`
 - [Classes that follow the state of a part](https://css.brishstack.com) `css`

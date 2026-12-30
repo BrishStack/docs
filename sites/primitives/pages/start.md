@@ -2,6 +2,8 @@
 
 From an empty folder to a dialog that works by keyboard. You write the look yourself.
 
+This page is for BrishStack. Is your app made with something else? Take [React](/docs/react), [Vue](/docs/vue), or [another framework](/docs/any-library).
+
 > [!NOTE]
 > The packages are not on npm yet. Until the first release, build them yourself: [Start with a small app](https://docs.brishstack.com/start#get-the-packages) shows how for js and css, and the others go the same way. All else on this page stays the same.
 

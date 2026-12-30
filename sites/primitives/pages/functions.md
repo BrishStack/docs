@@ -30,9 +30,11 @@ Each component that has a state comes with one: `createCollapsible()`, `createTo
 
 - The state, as functions to read: `more.open()`.
 - What changes it: `more.setOpen(true)`.
-- Often the attributes for each element: `getTriggerProps()`. They hold the `aria-` attributes, the ids that belong together, and the handlers.
+- The attributes for each element: `getTriggerProps()`. They hold the `aria-` attributes, the ids that belong together, and the handlers.
 
-Some give only the state and the actions, because the rest depends on the elements. `createSelect()` is one: it knows the value and whether the list is open. Then the names and the keys are your work. The types tell which you have.
+For something that is there many times, such as an option or a day, you say which one: `getItemProps({ value: 'assam' })`, `getDayProps(date)`. The types tell what each needs.
+
+The parts are made of these same functions, so a page of yours can do all that they do.
 
 ## When to use it
 
