@@ -23,7 +23,8 @@ for (const name of names) {
   if (name === 'docs') continue;
   const other = read(name);
   if (!other) missing.push(name);
-  else for (const [title, href, ...rest] of other.pages) others.push([`${title} · ${name}`, address(name) + href, ...rest]);
+  // The icons have pages with names such as "menu". They would stand before the guides about menus.
+  else for (const [title, href, ...rest] of other.pages) if (!href.startsWith('/icon/')) others.push([`${title} · ${name}`, address(name) + href, ...rest]);
 }
 if (missing.length) console.warn(`Warning: the search of the docs has no pages of ${missing.join(', ')}. Build them first.`);
 

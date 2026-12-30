@@ -2,6 +2,7 @@ import { For, memo, Show, signal } from '@brishstack/js';
 import { createIcon, type IconData, renderIcon } from '@brishstack/icons';
 import * as set from '@brishstack/icons/set';
 import { groups } from './groups.js';
+import { also } from './words.js';
 
 const camel = (name: string) => name.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
 const icons = set as unknown as Record<string, IconData>;
@@ -10,18 +11,6 @@ const get = (name: string) => {
   return (icons[key] ?? icons[`${key}Icon`])!;
 };
 const all = Object.entries(groups).flatMap(([group, names]) => names.map((name) => ({ name, group })));
-/** Words that people type for something that has another name here. */
-const also: Record<string, string> = {
-  delete: 'trash', bin: 'trash', remove: 'trash', gear: 'settings', cog: 'settings', x: 'close', cross: 'close',
-  tick: 'check', pen: 'edit', pencil: 'edit', add: 'plus', magnifier: 'search', find: 'search', email: 'mail',
-  notification: 'bell', person: 'user', people: 'users', photo: 'image', picture: 'image', dark: 'moon',
-  light: 'sun', basket: 'shopping', like: 'heart', favourite: 'star',
-  usd: 'dollar', bdt: 'taka', eur: 'euro', gbp: 'pound', jpy: 'yen', cny: 'yen', inr: 'rupee', krw: 'won',
-  rub: 'ruble', try: 'lira', chf: 'franc', thb: 'baht', php: 'peso', vnd: 'dong', lak: 'kip', khr: 'riel',
-  mnt: 'tugrik', ils: 'shekel', sar: 'saudi-riyal', aed: 'dirham', uah: 'hryvnia', kzt: 'tenge', azn: 'manat',
-  gel: 'lari', amd: 'dram', kgs: 'som', ngn: 'naira', ghs: 'cedi', crc: 'colon', pyg: 'guarani',
-  btc: 'bitcoin', eth: 'ethereum', ltc: 'litecoin', money: 'dollar',
-};
 const colours = [['Ink', 'var(--color-ink)'], ['Turmeric', 'var(--brand-text)'], ['Cobalt', 'light-dark(oklch(53% .189 257), oklch(72% .14 257))'], ['Leaf', 'light-dark(oklch(53% .167 145), oklch(74% .16 145))']] as const;
 
 /** All icons, with what can be done to them. */
@@ -83,7 +72,7 @@ export const Gallery = (props: { tall?: boolean }) => {
               <div>{createIcon(get(chosen()), { variant: variant(), ...(fill() ? {} : { strokeWidth: line() }) })}</div>
               <div class="flex items-end gap-3 [&_svg]:size-auto"><For each={[16, 20, 24]}>{(each) => <span class="grid justify-items-center gap-1 text-sm text-quiet"><span class="text-(--tint)">{createIcon(get(chosen()), { variant: variant(), size: each, ...(fill() ? {} : { strokeWidth: line() }) })}</span>{each}</span>}</For></div>
             </div>
-            <p class="text-lg font-semibold">{chosen()}</p>
+            <p class="flex flex-wrap items-baseline justify-between gap-x-3"><span class="text-lg font-semibold">{chosen()}</span><a href={`/icon/${chosen()}/`} class="text-base underline underline-offset-4 hover:no-underline">Its page</a></p>
             <div class="grid gap-2">
               <For each={ways}>
                 {([name, make]) => (

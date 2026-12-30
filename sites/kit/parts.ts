@@ -6,6 +6,7 @@ import { Layout as BaseLayout, type View } from '@brishstack/press/theme';
 import { html } from '@brishstack/web/html';
 import { ssrRaw as raw } from '@brishstack/web/server';
 import { brish, colours, letters, mark, word } from './marks.ts';
+import { iconPage } from './icon-page.ts';
 import { appMark } from '../docs/dock-marks.ts';
 import { address, builder, inBangla, names, type Site, sites } from './sites.ts';
 
@@ -129,6 +130,11 @@ export const parts = (own: Site) => {
       view.kind === 'guide'
         ? `<p class="crumbs"><a href="${view.home}">${own}</a>${group?.text ? `<span aria-hidden="true">/</span>${group.text}` : ''}</p>`
         : '';
+    // Of the many icons, the list at the side has those of one group.
+    if (own === 'icons' && group?.links[0]?.href.startsWith('/icon/')) {
+      const way = `<p class="crumbs"><a href="${view.home}">icons</a><span aria-hidden="true">/</span><a href="/docs/all/">All icons</a><span aria-hidden="true">/</span>${group.text}</p>`;
+      return BaseLayout({ ...view, groups: [group], html: way + iconPage(view.html, { ...view, groups: [group] }) });
+    }
     const text = own === 'js' && group?.links[0]?.href === '/tutorial/' ? asTutorial(view.html, group.links) : crumbs + view.html;
     // The first page is a front, not a guide: the name at the top leads to it.
     const groups = view.groups.map((each) => ({ ...each, links: each.links.filter(({ href }) => href !== view.home) })).filter(({ links }) => links.length);

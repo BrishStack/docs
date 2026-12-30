@@ -73,7 +73,9 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
     describe(`${name} in ${engine}`, () => {
       const pages = globSync('**/*.html', { cwd: join(here, name, 'dist'), exclude: ['assets/**', 'builder/**', 'sample/**'] })
         .filter((file) => file.endsWith('index.html'))
-        .map((file) => `/${file.slice(0, -'index.html'.length)}`);
+        .map((file) => `/${file.slice(0, -'index.html'.length)}`)
+        // The pages of the icons are all made in one way: these stand for the others.
+        .filter((path) => !path.startsWith('/icon/') || ['/icon/arrow-left/', '/icon/trash/', '/icon/chevrons-up-down/', '/icon/brand-mastercard/'].includes(path));
       let browser;
       before(async () => {
         browser = await playwright[engine].launch();
@@ -1568,6 +1570,25 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         });
       }
 
+      if (name === 'icons') {
+        test('the gallery leads to the page of an icon, which has its files, its code and the others of its group', async () => {
+          const page = await open('/docs/all/');
+          await page.getByRole('searchbox', { name: 'Search the icons' }).fill('bin');
+          await page.getByRole('button', { name: 'trash', exact: true }).click();
+          await page.getByRole('link', { name: 'Its page' }).click();
+          await page.waitForURL('**/icon/trash/');
+          await page.getByRole('heading', { level: 1, name: 'trash' }).waitFor();
+          const file = page.getByRole('link', { name: 'Save the SVG in fill' });
+          assert.equal(await file.getAttribute('download'), 'trash-fill.svg');
+          assert.match(decodeURIComponent(await file.getAttribute('href')), /^data:image\/svg\+xml,<svg .*fill="currentColor".*<\/svg>$/);
+          await page.getByRole('tab', { name: 'SVG stroke' }).click();
+          await page.getByRole('tabpanel', { name: 'SVG stroke' }).getByText('M12 11.25v5.25').waitFor();
+          await page.locator('.ip-near').getByRole('link', { name: 'copy', exact: true }).click();
+          await page.waitForURL('**/icon/copy/');
+          await page.getByRole('heading', { level: 1, name: 'copy' }).waitFor();
+          assert.deepEqual(page.errors, []);
+        });
+      }
       if (name === 'router') {
         const examples = (page) => {
           const live = (at) => page.locator('[data-live]').nth(at);

@@ -2,3 +2,20 @@
 @theme { --brand: oklch(53% 0.108 88); --brand-deep: oklch(40% 0.086 88); --brand-text: oklch(50% 0.108 88); --brand-soft: oklch(95.5% 0.055 92); --brand-line: oklch(86% 0.09 90); --site-1: #fde047; --site-2: #fbab18; --site-3: #ea6a05; --site-btn: #8f4104; --site-btn-fg: #ffffff; }
 @theme dark { --brand-text: oklch(72% 0.122 88); --brand-soft: oklch(25% 0.04 88); --brand-line: oklch(38% 0.06 88); --site-1: #fde047; --site-2: #fbab18; --site-3: #ea6a05; --site-btn: #fbab18; --site-btn-fg: #140d02; }
 @theme (prefers-color-scheme: dark) { --brand-text: oklch(72% 0.122 88); --brand-soft: oklch(25% 0.04 88); --brand-line: oklch(38% 0.06 88); --site-1: #fde047; --site-2: #fbab18; --site-3: #ea6a05; --site-btn: #fbab18; --site-btn-fg: #140d02; }
+@layer components {
+  /* The page of an icon: both styles on the grid, five sizes, and the others of its group. */
+  .guide .ip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1.25rem; margin-block: 1.5rem 2rem; }
+  .guide .ip figure { margin: 0; padding: 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-panel); border-end-end-radius: var(--radius-corner); }
+  .ip-large { position: relative; aspect-ratio: 1; }
+  .ip-large svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ip-grid path { stroke: var(--color-line); stroke-width: .03; }
+  .ip-grid .ip-lines { stroke: var(--brand); stroke-width: .06; stroke-dasharray: .3 .3; }
+  .guide .ip figcaption { display: flex; justify-content: space-between; margin-top: .875rem; }
+  .guide .ip ul { display: flex; align-items: end; justify-content: space-between; margin: .875rem 0 0; padding: 0; list-style: none; }
+  .guide .ip li { display: grid; justify-items: center; gap: .25rem; margin: 0; }
+  .ip li span { font-size: .8125rem; color: var(--color-quiet); }
+  .guide .ip-near { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .5rem; margin: 1rem 0 0; padding: 0; max-width: none; list-style: none; }
+  .guide .ip-near li { margin: 0; }
+  .guide .ip-near a { display: grid; justify-items: center; align-content: center; gap: .5rem; height: 100%; min-height: 5.5rem; padding: .625rem .25rem; border: 1px solid var(--color-line); border-radius: var(--radius-row); font-size: .8125rem; line-height: 1.25; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+  .guide .ip-near a:hover { background: var(--color-soft); border-color: var(--color-ink); }
+}
