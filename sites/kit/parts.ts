@@ -44,17 +44,19 @@ const toSites = (text: string) =>
     .replace(/https:\/\/github\.com\/BrishStack\/(\w+)\/blob\/main\/docs\/([\w-]+)\.md/g, (all, name, page) =>
       name in sites && !['engine', 'releasing'].includes(page) ? `${address(name)}/docs/${page === 'index' ? '' : `${page}/`}` : all);
 
-/** The numbers of a table, each with a bar. Every row has a scale of its own, or all share one when a row has one number. */
+/** The numbers of a table, each with a bar. Every row has a scale of its own, or all share one when a row has one number. The first number is ours, or only
+ * that of the row with a name in bold. */
 const withBars = (text: string) =>
   text.replace(/<table>[\s\S]*?<\/table>/g, (table) => {
     if (!/<td[^>]*>[\d.,]+ (?:ms|µs|kB)<\/td>/.test(table)) return table;
     const of = (cell: string) => Number(cell.replace(/[^\d.]/g, ''));
     const cell = /<td[^>]*>([\d.,]+ (?:ms|µs|kB))<\/td>/g;
     const numbers = (text: string) => [...text.matchAll(cell)].map(([, number]) => of(number!));
+    const isMarked = /<td[^>]*><strong>/.test(table);
     return table
       .replace(/<tr>[\s\S]*?<\/tr>/g, (row) => {
         const most = Math.max(...numbers(numbers(row).length > 1 ? row : table));
-        let at = 0;
+        let at = isMarked && !row.includes('<strong>') ? 1 : 0;
         return row.replace(cell, (_, text) => `<td><span class="bar${at++ ? '' : ' ours'}"><i style="--part:${(of(text) / most).toFixed(3)}"></i>${text}</span></td>`);
       })
       .replace(/<th[^>]*align-right[^>]*>/g, '<th>');

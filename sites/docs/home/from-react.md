@@ -99,4 +99,6 @@ const right = () => cups() * 2;
 
 `css`, `icons`, `primitives` and `router` work in a React or Vue app today, and in Preact, Solid, Svelte and Angular. Components made with `js` do not go inside of one: they are a framework of their own. To try it, begin with one page that stands alone.
 
+How the two do beside each other, in size and speed: [compared with others](https://js.brishstack.com/docs/compare).
+
 And stay where you are if you need many ready parts from others, or people who know the tool already. React and Vue have both, and this is [new](project.md#status).

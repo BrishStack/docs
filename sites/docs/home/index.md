@@ -60,7 +60,7 @@ These are new packages by one person, and they are not released yet. We say what
 | --- | --- |
 | Browsers | The last two versions of Chrome, Edge, Firefox and Safari |
 | Checked by hand on an iPhone | Not yet |
-| Compared with | SolidJS and Tailwind CSS. React, Vue and Svelte are still missing |
+| Compared with | [React, Preact, Vue, Svelte, Solid and Angular](https://js.brishstack.com/docs/compare), and Tailwind CSS |
 | Licence | MIT, for all of it |
 
 ## Learn it by making something

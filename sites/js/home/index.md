@@ -126,18 +126,19 @@ hydrate(() => <App />, document.getElementById('app')!);
 
 ## Measured, with the weak spot
 
-Next to SolidJS 2, which works in the same way. Shorter is better, and each line has its own scale. The first three are the engine alone, the others are rows of a table in a browser. Whole apps, and other frameworks, we have not measured.
+The same small app in seven libraries: a table whose rows you add, change and remove. This is the script that a visitor loads for it, compressed. Shorter is better. The updates are close in most of them, and there Solid is a little faster than js.
 
-[How we measured](https://github.com/BrishStack/js/blob/main/BENCHMARKS.md)
+[See all the numbers](/docs/compare)
 
-| | js | SolidJS 2 |
-| --- | ---: | ---: |
-| 1 signal, 1,000 effects | 22.3 µs | 145 µs |
-| Chain of 1,000 memos | 54.6 µs | 181 µs |
-| Make and end 10,000 | 704 µs | 1,796 µs |
-| Create 1,000 rows | 16.9 ms | 16.6 ms |
-| Select one of 1,000 | 0.11 ms | 0.23 ms |
-| Remove one of 1,000 | 2.13 ms | 1.93 ms |
+| | The whole script |
+| --- | ---: |
+| **js** | 7.0 kB |
+| Preact | 7.5 kB |
+| Solid | 14.4 kB |
+| Svelte | 15.3 kB |
+| Vue | 25.0 kB |
+| Angular | 37.9 kB |
+| React | 67.8 kB |
 
 ## Goes with
 

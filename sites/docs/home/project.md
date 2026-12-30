@@ -74,12 +74,15 @@ Measured on one Apple M1, by us, with cases we chose. Take them as a hint, and r
 | What | Ours | The other | |
 | --- | ---: | ---: | --- |
 | js: one signal that a thousand effects read | 22.3 µs | 145 µs | SolidJS 2.0.5 |
-| js: draw 1,000 rows of a table | 16.9 ms | 16.6 ms | SolidJS 2.0.5 |
-| js: swap two of 1,000 rows | 1.38 ms | 1.37 ms | SolidJS 2.0.5 |
+| js: the script of a small app | 7.0 kB | 67.8 kB | React 19.3.1 |
+| | | 7.5 kB | Preact 11.3.0 |
+| js: draw 1,000 rows of a table | 15.8 ms | 18.4 ms | React 19.3.1 |
+| | | 15.8 ms | Solid 2.0.6 |
+| js: remove one of 1,000 rows | 1.91 ms | 1.76 ms | Solid 2.0.6 |
 | css: a build with 2,767 classes | 13.1 ms | 20.2 ms | Tailwind CSS 4.3.5, its JavaScript package |
 | css: a build with mostly unknown classes | 226 ms | 133 ms | Tailwind CSS 4.3.5, its JavaScript package |
 
-The engine of js is fast, but drawing is most of the work in a real page, and there the two are level. Where we are slower, the pages below say so. We have not compared with React, Vue or Svelte yet.
+The engine of js is fast, but drawing is most of the work in a real page, and there most libraries are close: Solid is a little ahead of us, and our apps are the smallest. [All seven beside each other](https://js.brishstack.com/docs/compare), with Vue, Svelte and Angular too.
 
 How each number was made, and how to repeat it: [js](https://github.com/BrishStack/js/blob/main/BENCHMARKS.md) and [css](https://github.com/BrishStack/css/blob/main/BENCHMARKS.md).
 

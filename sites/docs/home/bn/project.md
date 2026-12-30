@@ -79,7 +79,7 @@ Package ধরে ধরে বাড়তি কথা: [js](https://github.co
 | css: ২,৭৬৭টা class-এর build | 13.1 ms | 20.2 ms | Tailwind CSS 4.3.5, এর JavaScript package |
 | css: বেশির ভাগ class-ই unknown, এমন build | 226 ms | 133 ms | Tailwind CSS 4.3.5, এর JavaScript package |
 
-js-এর signal engine fast ঠিকই, কিন্তু আসল page-এ বেশির ভাগ সময় যায় rendering-এ, আর সেখানে দুটোর performance প্রায় সমান। কোথায় আমরা পিছিয়ে, সেটাও নিচের link-এ লেখা আছে। React, Vue বা Svelte-এর সঙ্গে এখনো তুলনা করিনি।
+js-এর signal engine fast ঠিকই, কিন্তু আসল page-এ বেশির ভাগ সময় যায় rendering-এ, আর সেখানে দুটোর performance প্রায় সমান। কোথায় আমরা পিছিয়ে, সেটাও নিচের link-এ লেখা আছে।
 
 প্রতিটা সংখ্যা কীভাবে এল, আর আপনি নিজে কীভাবে মাপবেন: [js](https://github.com/BrishStack/js/blob/main/BENCHMARKS.md) আর [css](https://github.com/BrishStack/css/blob/main/BENCHMARKS.md)।
 
