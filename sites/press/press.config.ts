@@ -1,6 +1,7 @@
 import { site } from '../kit/site.ts';
 
 export default site('press', {
+  without: ['releasing'],
   sources: [{ from: 'pages', at: '/docs', edit: 'https://github.com/BrishStack/docs/edit/main/sites/press/pages/:path' }],
   nav: [
     { text: 'Docs', to: '/docs/getting-started' },
