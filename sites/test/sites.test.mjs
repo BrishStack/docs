@@ -116,7 +116,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             const page = await open(path, { viewport: { width, height: 800 }, reducedMotion: 'reduce' });
             if (name === 'docs' && path === '/') await page.waitForFunction(() => window.__macos);
             const button = page.locator('header [data-search-button]');
-            const input = page.locator('.press-search input');
+            const input = page.locator('.press-search .field input');
             // Nothing in the bar stands over something else.
             const over = await page.evaluate(() => {
               const all = [...document.querySelectorAll('.brand, .family > summary, .tools > *, .press-bar > .side summary')].map((each) => each.getBoundingClientRect()).filter((box) => box.width);
@@ -720,7 +720,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             await button.click();
             await page.locator(`[data-theme-pick=${time === 1 ? 'dark' : 'device'}]`).click();
             await page.keyboard.press('/');
-            await page.locator('.press-search input').fill('doctor');
+            await page.locator('.press-search .field input').fill('doctor');
             await page.locator('.spot-hit').first().waitFor();
             await page.keyboard.press('Escape');
             if (time === 1) await page.locator('.top-nav a').first().click();
@@ -732,7 +732,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             await page.locator('[data-theme-pick=light]').click();
             assert.equal(await theme(), 'light');
             await page.keyboard.press('/');
-            await page.locator('.press-search input').fill('ui button');
+            await page.locator('.press-search .field input').fill('ui button');
             await page.locator('.press-search .hit').first().waitFor();
             assert.equal(await page.locator('.spot-hit').count(), 0);
             await page.keyboard.press('Escape');
@@ -783,7 +783,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           const page = await open('/start/');
           await page.keyboard.press('/');
           const first = async (words) => {
-            await page.locator('.press-search input').fill(words);
+            await page.locator('.press-search .field input').fill(words);
             const hit = page.locator('.press-search .hit').first();
             await hit.locator('b', { hasText: / · / }).waitFor();
             return [await hit.locator('b').textContent(), await hit.getAttribute('href')];
@@ -791,10 +791,10 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(await first('ui button'), ['Button · ui', 'http://localhost:4436/docs/button/']);
           assert.deepEqual(await first('from tailwind css'), ['Coming from Tailwind · css', 'http://localhost:4432/docs/from-tailwind/']);
           // A message of js leads to what it means.
-          await page.locator('.press-search input').fill('Maximum update depth');
+          await page.locator('.press-search .field input').fill('Maximum update depth');
           await page.locator('.press-search .hit[href*=":4433/docs/errors/"]').first().waitFor();
           // Our own pages are still there.
-          await page.locator('.press-search input').fill('order desk');
+          await page.locator('.press-search .field input').fill('order desk');
           await page.locator('.press-search .hit', { hasText: 'Build an order desk' }).first().waitFor();
           assert.deepEqual(page.errors, []);
         });
@@ -814,9 +814,9 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await page.locator('header nav a[href="/bn/packages/"]').click();
           await page.locator('main h1', { hasText: 'কোন package-টা নেবেন' }).waitFor();
           await page.keyboard.press('/');
-          await page.locator('.press-search input').fill('ছোট app');
+          await page.locator('.press-search .field input').fill('ছোট app');
           await page.locator('.press-search .hit[href="/bn/start/"]').first().waitFor();
-          await page.locator('.press-search input').fill('ui button');
+          await page.locator('.press-search .field input').fill('ui button');
           await page.locator('.press-search .hit', { hasText: 'Button · ui' }).first().waitFor();
           await page.keyboard.press('Escape');
           await page.locator('a.brand').click();
@@ -911,9 +911,9 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await page.waitForTimeout(50);
           await inBangla('windows');
           await page.evaluate(() => window.__macos.openSearch());
-          await page.locator('.press-search input').fill('auth');
+          await page.locator('.press-search .field input').fill('auth');
           await page.locator('.spot-hit').first().waitFor();
-          await page.locator('.press-search input').fill('doctor');
+          await page.locator('.press-search .field input').fill('doctor');
           await page.locator('.spot-hit').first().waitFor();
           await inBangla('search');
           await page.keyboard.press('Escape');
@@ -976,21 +976,21 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             ['not change', 'When the page does not change · js', '/docs/not-updating/'],
             ['words we use', 'Words we use', '/words/'],
           ]) {
-            await page.locator('.press-search input').fill(words);
+            await page.locator('.press-search .field input').fill(words);
             const hit = page.locator('.spot-hit', { has: page.getByText(title, { exact: true }) }).first();
             await hit.waitFor();
             assert.ok((await hit.getAttribute('data-href')).endsWith(to), title);
           }
           // What fits best comes first, not what only says the word somewhere.
-          await page.locator('.press-search input').fill('signal');
+          await page.locator('.press-search .field input').fill('signal');
           await page.locator('.spot-hit mark').first().waitFor();
           assert.match(await page.locator('.spot-hit').first().textContent(), /signals?\b/i);
-          await page.locator('.press-search input').fill('ui');
+          await page.locator('.press-search .field input').fill('ui');
           await page.locator('.spot-hit[aria-selected=true]', { hasText: '@brishstack/ui' }).waitFor();
-          await page.locator('.press-search input').fill('zzqqxx');
+          await page.locator('.press-search .field input').fill('zzqqxx');
           await page.locator('.press-search [role=status]', { hasText: 'No guide has all of these words' }).waitFor();
           assert.equal(await page.locator('.spot-hit').count(), 0);
-          await page.locator('.press-search input').fill('words we use');
+          await page.locator('.press-search .field input').fill('words we use');
           await page.locator('.spot-hit', { hasText: 'Words we use' }).first().click();
           await page.waitForURL('**/words/');
           assert.deepEqual(page.errors, []);
@@ -1025,7 +1025,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             }
             // The search reads the pages of the new language.
             await page.locator(path === '/' ? '[data-dock-action=search]' : '[data-search-button]').first().click();
-            await page.locator('.press-search input').fill(path === '/' ? 'playground' : 'ছোট app');
+            await page.locator('.press-search .field input').fill(path === '/' ? 'playground' : 'ছোট app');
             await page.locator(path === '/' ? '.press-search .spot-hit' : '.press-search .hit[href="/bn/start/"]').first().waitFor();
             await page.keyboard.press('Escape');
             await change('en', path);
