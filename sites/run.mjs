@@ -38,6 +38,10 @@ for (const name of chosen.length ? chosen : ready) {
     run([join(here, '../playground/build.mjs'), out, ...(existsSync(style) ? [style] : [])], siteDir);
     const makeDock = join(siteDir, 'make-dock.mjs');
     if (existsSync(makeDock)) run([makeDock], siteDir);
+    // The example apps, to try beside their page.
+    const vite = join(here, '../node_modules/vite/bin/vite.js');
+    for (const app of ['dashboard'])
+      run([vite, 'build', '--outDir', join(out, 'examples', app), '--emptyOutDir', '--logLevel', 'warn'], join(here, '../examples', app));
   }
   // The theme builder is an app of its own. It comes along as it is.
   if (name === 'ui') {

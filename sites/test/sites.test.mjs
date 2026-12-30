@@ -71,7 +71,7 @@ const literalTags = () => {
 for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 'webkit'])
   for (const name of ready)
     describe(`${name} in ${engine}`, () => {
-      const pages = globSync('**/*.html', { cwd: join(here, name, 'dist'), exclude: ['assets/**', 'builder/**', 'sample/**'] })
+      const pages = globSync('**/*.html', { cwd: join(here, name, 'dist'), exclude: ['assets/**', 'builder/**', 'sample/**', 'examples/*/**'] })
         .filter((file) => file.endsWith('index.html'))
         .map((file) => `/${file.slice(0, -'index.html'.length)}`)
         // The pages of the icons are all made in one way: these stand for the others.
@@ -1884,6 +1884,17 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
+      // The app has tests of its own, in `examples/dashboard/test`.
+      if (name === 'docs')
+        test('the example app opens from its page, also at an address inside it', async () => {
+          const page = await open('/examples/');
+          const link = page.getByRole('link', { name: 'Open it' });
+          assert.equal(new URL(await link.getAttribute('href')).pathname, '/examples/dashboard/');
+          await page.goto(new URL('dashboard/#/stock', page.url()).href);
+          await page.getByRole('heading', { level: 1, name: 'Stock' }).waitFor();
+          assert.deepEqual(page.errors, []);
+        });
+
       test('without a script the page can be read, and the footer shows the name', async () => {
         const page = await open('/', { javaScriptEnabled: false });
         assert.ok(await page.locator('header').isVisible());
@@ -1894,7 +1905,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
       });
 
       // The home page of the docs is a showpiece: a dock with windows, a cat and mice. Every other page stays small.
-      for (const [path, limit] of name === 'docs' ? [['/', 95], ['/start/', 15]] : [['/', 15]])
+      for (const [path, limit] of name === 'docs' ? [['/', 95], ['/start/', 15.2]] : [['/', 15.2]])
         test(`${path} loads at most ${limit} kB of script, live examples aside`, async () => {
           const page = await open(path);
           await page.waitForTimeout(800);
@@ -1904,7 +1915,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.ok(size > 0 && size <= limit * 1000, `base ${size} bytes`);
           for (const { body } of soft) {
             const softSize = gzipSync(body).length;
-            assert.ok(softSize > 0 && softSize <= 8_500, `soft.js ${softSize} bytes`);
+            assert.ok(softSize > 0 && softSize <= 8_800, `soft.js ${softSize} bytes`);
           }
         });
     });

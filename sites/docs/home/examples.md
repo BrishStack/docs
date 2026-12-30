@@ -2,7 +2,24 @@
 
 Whole things to read, copy and change. Each is a folder in a repository, and runs by itself.
 
-## Apps
+## A whole app
+
+[![The office of Leaf & Co, with the sales of the week](shots/dashboard.jpg)](https://docs.brishstack.com/examples/dashboard/)
+
+**The office of a tea shop.** Made with js, ui, css, icons, router and store, from nothing but what you would install. [Open it](https://docs.brishstack.com/examples/dashboard/), or [read the source](https://github.com/BrishStack/docs/tree/main/examples/dashboard).
+
+| Page | Look at |
+| --- | --- |
+| Overview | numbers that change by themselves, and a chart made of plain elements |
+| Orders | a filter that stays in the address, and several orders sent at once |
+| One order | a note that is not lost, and a question before money goes back |
+| Customers | ten thousand people, and only those in sight on the page |
+| Stock | changes that save themselves, with Undo |
+| Settings | light, dark and five colours. Make the server slow, or let it fail, and see what the app does |
+
+The server is made up and lives in the page. A reload brings everything back.
+
+## Small apps
 
 Made with js. Five are there twice: in JSX, and in `html` templates that need no build.
 

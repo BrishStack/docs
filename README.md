@@ -46,6 +46,7 @@ Links between the sites lead to ports of this computer. With `ONLINE=1` they lea
 
 - `press.config.ts`: which guides the site has, and their order. A new guide shows by itself, at the end of its list.
 - `guide/`: the first page and the guide to start with. `guide/bn/` is in Bangla.
+- `examples/`: whole apps, such as the office of a tea shop. `npm run sites -- build docs` puts them beside the page about them. `npm run test:examples` tries them.
 - `playground/`: the page where people write code and see what it makes. `npm run build` puts it into the page that `guide/playground.md` makes, and adds "Open in playground" to the live examples. `npm run dev` does not show it: use `build` and `preview`.
 - `theme/`: the BrishStack code theme, light and dark, as VS Code and Shiki read it. The guides and the playground have their colours from there. Change `theme/make.mjs`, then run `npm run theme`.
 - `examples.ts` in the `docs` folder of a package: names that its examples use without explaining them.

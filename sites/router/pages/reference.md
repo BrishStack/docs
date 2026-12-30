@@ -119,6 +119,7 @@ A new object after each change. An old one never changes.
 | `code` | `200`, `404` when the page is not there, `500` when a part of it failed |
 | `redirected` | where the first page was sent by `redirect()`, or `undefined`. [For a server](/docs/server#what-to-answer) |
 | `position` | the place of this page in the history of this visit, from 0 |
+| `next` | the address that is on its way, while the old page still shows |
 | `fresh` | `false` after Back, Forward and `reload()` |
 
 ### `matches`

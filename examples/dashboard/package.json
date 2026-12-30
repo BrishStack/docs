@@ -1,0 +1,27 @@
+{
+  "name": "brishstack-example-dashboard",
+  "private": true,
+  "description": "The office of a tea shop: an example of a whole app with BrishStack.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@brishstack/icons": "*",
+    "@brishstack/js": "*",
+    "@brishstack/router": "*",
+    "@brishstack/store": "*",
+    "@brishstack/ui": "*",
+    "@brishstack/web": "*"
+  },
+  "devDependencies": {
+    "@brishstack/compiler": "*",
+    "@brishstack/css": "*",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}
