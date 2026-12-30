@@ -1,0 +1,7 @@
+@import "@brishstack/css";
+@import "@brishstack/ui/theme.css";
+@import "./theme.css";
+
+h1:focus {
+  outline: none;
+}

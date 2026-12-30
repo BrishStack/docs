@@ -188,6 +188,8 @@ npx vite build --ssr src/server.tsx --outDir dist/server
 node server.js
 ```
 
+This server sends files as they are. Before people use it, let something make them smaller on the way, such as nginx in front with `gzip on`. The scripts and styles of a page then take about a quarter. The [shop among the examples](../examples.md#the-shop) does it by itself.
+
 Keep the `try`. In Node, one error that nobody catches ends the server for all people.
 
 While you work on the app, plain `npx vite` is easier. It has no server part: write `render` from `@brishstack/web` in place of `hydrate` for that time, or use the [server of the shop example](https://github.com/BrishStack/router/tree/main/examples/shop), which does both.

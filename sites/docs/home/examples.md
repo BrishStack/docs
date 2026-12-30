@@ -2,11 +2,15 @@
 
 Whole things to read, copy and change. Each is a folder in a repository, and runs by itself.
 
-## A whole app
+## Whole apps
+
+Two sides of one tea shop. Each is made from nothing but what you would install.
+
+### The office
 
 [![The office of Leaf & Co, with the sales of the week](shots/dashboard.jpg)](https://docs.brishstack.com/examples/dashboard/)
 
-**The office of a tea shop.** Made with js, ui, css, icons, router and store, from nothing but what you would install. [Open it](https://docs.brishstack.com/examples/dashboard/), or [read the source](https://github.com/BrishStack/docs/tree/main/examples/dashboard).
+For the people who work there. [Open the office](https://docs.brishstack.com/examples/dashboard/), or [read the source](https://github.com/BrishStack/docs/tree/main/examples/dashboard).
 
 | Page | Look at |
 | --- | --- |
@@ -18,6 +22,21 @@ Whole things to read, copy and change. Each is a folder in a repository, and run
 | Settings | light, dark and five colours. Make the server slow, or let it fail, and see what the app does |
 
 The server is made up and lives in the page. A reload brings everything back.
+
+### The shop
+
+[![The first page of the shop of Leaf & Co, with four teas](shots/shop.jpg)](https://docs.brishstack.com/examples/shop/)
+
+For the people who buy. The pages are drawn on a server, so they show before any script runs. [Open the shop](https://docs.brishstack.com/examples/shop/), or [read the source](https://github.com/BrishStack/docs/tree/main/examples/shop).
+
+| Page | Look at |
+| --- | --- |
+| All teas | kinds and search, which are links and a form: they also work without a script |
+| One tea | sizes and packs, with the price on the button |
+| Basket | still there tomorrow, with Undo |
+| Checkout | says what is missing and goes there. A failed order loses nothing |
+
+The source has a small Node server that checks every order and works out the price itself. Here in the docs the pages are ready-made, and an order goes nowhere.
 
 ## Small apps
 

@@ -1884,14 +1884,29 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           assert.deepEqual(page.errors, []);
         });
 
-      // The app has tests of its own, in `examples/dashboard/test`.
+      // The apps have tests of their own, in `examples/*/test`. The shop is another build here: pages without a server.
       if (name === 'docs')
-        test('the example app opens from its page, also at an address inside it', async () => {
+        test('the example apps open from their page, also at an address inside them', async () => {
           const page = await open('/examples/');
-          const link = page.getByRole('link', { name: 'Open it' });
-          assert.equal(new URL(await link.getAttribute('href')).pathname, '/examples/dashboard/');
-          await page.goto(new URL('dashboard/#/stock', page.url()).href);
-          await page.getByRole('heading', { level: 1, name: 'Stock' }).waitFor();
+          for (const [link, path] of [['Open the office', '/examples/dashboard/'], ['Open the shop', '/examples/shop/']])
+            assert.equal(new URL(await page.getByRole('link', { name: link }).getAttribute('href')).pathname, path);
+          const heading = (text) => page.getByRole('heading', { level: 1, name: text }).waitFor();
+          const start = new URL('/examples/', page.url());
+          await page.goto(new URL('dashboard/#/stock', start).href);
+          await heading('Stock');
+
+          await page.goto(new URL('shop/teas/assam/', start).href);
+          await page.getByRole('button', { name: 'Add for ৳450' }).click();
+          await page.getByRole('link', { name: /Basket/ }).click();
+          await page.getByRole('link', { name: 'Check out' }).click();
+          await page.getByLabel('Name').fill('Nadia');
+          await page.getByLabel('Mobile number').fill('01712345678');
+          await page.getByRole('radio', { name: /Pick it up/ }).click();
+          await page.getByRole('button', { name: 'Order for ৳450' }).click();
+          await heading('Thank you, Nadia');
+          // Filters are in the address, and the ready-made page has none in it.
+          await page.goto(new URL('shop/teas/?kind=Green', start).href);
+          await page.getByText('3 teas').waitFor();
           assert.deepEqual(page.errors, []);
         });
 
