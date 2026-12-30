@@ -10,8 +10,8 @@ HTML server-এই render হলে JavaScript load হওয়ার আগে
 | SEO দরকার, যেমন online shop বা magazine | SSR |
 | Guide বা handbook | [press](https://press.brishstack.com), Markdown থেকেই static page generate করে |
 
-> [!IMPORTANT]
-> `js`, `router`, `icons` আর `css`-এর class server-এ render করা যায়। **কিন্তু `ui` আর `primitives`-এর component browser-এর জন্য বানানো।** Server-এ কোনোটা চলে, কোনোটা error দেয়। তাই [ওগুলো browser-এই render করুন](#client-only-component)।
+> [!NOTE]
+> `js`, `router`, `icons`, `ui`, `primitives` আর `css`-এর class, সবই server-এ render করা যায়। শুধু dialog, menu আর list browser-এ render হয়।
 
 ## প্রতি request-এ নতুন router
 

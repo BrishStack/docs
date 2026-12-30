@@ -14,7 +14,7 @@ export default site('primitives', {
     '/docs': [
       { text: 'First steps', pages: ['start', 'index', 'styling', 'components'] },
       { text: 'Your framework', pages: ['any-library', 'react', 'vue'] },
-      { text: 'Building with it', pages: ['state', 'forms', 'movement', 'languages', 'functions', 'testing'] },
+      { text: 'Building with it', pages: ['state', 'forms', 'movement', 'languages', 'functions', 'server', 'testing'] },
       { text: 'Help', pages: ['not-working'] },
       { text: 'Look it up', pages: ['keyboard', 'reference'] },
       ...groups(),

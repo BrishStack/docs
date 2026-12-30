@@ -56,7 +56,7 @@ export default defineConfig({
       },
     ],
     '/ui': [
-      { text: names.look, pages: ['theming', 'commands'] },
+      { text: names.look, pages: ['theming', 'commands', 'server'] },
       {
         text: names.buttons,
         pages: ['button', 'icon-button', 'button-group', 'split-button', 'toggle', 'toggle-group', 'toolbar', 'link'],
@@ -95,7 +95,7 @@ export default defineConfig({
       },
     ],
     '/primitives': [
-      { text: names.guides, pages: ['state', 'forms', 'movement', 'languages', 'testing', 'not-working'] },
+      { text: names.guides, pages: ['state', 'forms', 'movement', 'languages', 'server', 'testing', 'not-working'] },
       {
         text: names.forms,
         pages: [

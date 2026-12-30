@@ -10,8 +10,8 @@ A page that is drawn on a server shows before any script has run. Search engines
 | is found by search engines, such as a shop or a magazine | a server |
 | is a guide or a handbook | [press](https://press.brishstack.com), which makes finished pages from Markdown |
 
-> [!IMPORTANT]
-> `js`, `router`, `icons` and the classes of `css` can be drawn on a server. **The components of `ui` and `primitives` are made for the browser.** Some of them work on a server and others throw an error. [Draw them in the browser](#parts-that-need-the-browser).
+> [!NOTE]
+> Everything of BrishStack can be drawn on a server: `js`, `router`, `icons`, `ui`, `primitives` and the classes of `css`. Dialogs, menus and lists that open follow in the browser. [What looks different until then](https://ui.brishstack.com/docs/server#before-the-script-runs).
 
 ## One router for each request
 
@@ -194,7 +194,7 @@ While you work on the app, plain `npx vite` is easier. It has no server part: wr
 
 ## Parts that need the browser
 
-`onMount` does not run on a server. So this draws what is inside it in the browser only:
+Some code from others uses the page at once, such as a map or a chart. `onMount` does not run on a server, so this draws what is inside it in the browser only:
 
 ```tsx src/in-browser.tsx
 import { onMount, type Renderable, Show, signal } from '@brishstack/js';
@@ -210,11 +210,11 @@ export function InBrowser(props: { children: Renderable }) {
 
 ```tsx
 <InBrowser>
-  <OrderForm send={send} />
+  <Map place="Dhaka" />
 </InBrowser>
 ```
 
-Text, prices and links come from the server, and the form a moment later. Leave room for it, so that nothing jumps.
+Text, prices and links come from the server, and the map a moment later. Leave room for it, so that nothing jumps.
 
 ## More
 
