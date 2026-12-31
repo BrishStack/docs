@@ -13,7 +13,7 @@ Where it stands, what comes next, what a version promises, where it runs, how fa
 
 All eight packages are built and tested, and each has its guides. Every check passes on GitHub, from clean copies. Still to do:
 
-- try them by hand on real phones, with screen readers, and on Windows.
+- try them by hand on an iPhone, on more of Android than three components, with screen readers, and on Windows.
 
 They have been tried in [three larger apps](/examples), and js was [compared with six other libraries](https://js.brishstack.com/docs/compare).
 

@@ -59,7 +59,7 @@ These are new packages by one person, first released on 31 December 2026. We say
 | | |
 | --- | --- |
 | Browsers | The last two versions of Chrome, Edge, Firefox and Safari |
-| Checked by hand on an iPhone | Not yet |
+| Checked by hand on a phone | Three components on Android. Not yet on an iPhone |
 | Compared with | [React, Preact, Vue, Svelte, Solid and Angular](https://js.brishstack.com/docs/compare), and Tailwind CSS |
 | Licence | MIT, for all of it |
 

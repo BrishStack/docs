@@ -219,7 +219,7 @@ export const Bold = () => {
 
 ## Tested, and not tested yet
 
-Each component runs in Chromium, Firefox and WebKit, with real keys and real focus, and passes the automatic check of axe. Screen readers and touch screens have not been tried by hand yet.
+Each component runs in Chromium, Firefox and WebKit, with real keys and real focus, and passes the automatic check of axe. On a real phone, only three have been tried by hand so far, and none with a screen reader.
 
 [What we run](https://github.com/BrishStack/primitives/tree/main/test/browser)
 
@@ -228,7 +228,8 @@ Each component runs in Chromium, Firefox and WebKit, with real keys and real foc
 | Chromium, Firefox, WebKit | in every test run |
 | Automatic accessibility check (axe) | in every test run |
 | VoiceOver, NVDA, TalkBack by hand | not yet |
-| Phones and tablets by hand | not yet |
+| Android phone, Chrome, by hand | combobox, dialog and slider |
+| iPhone and tablets by hand | not yet |
 
 ## Goes with
 
