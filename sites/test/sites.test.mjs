@@ -46,7 +46,8 @@ before(async () => {
         try {
           const body = readFileSync(join(root, candidate));
           response.setHeader('content-type', TYPES[extname(candidate)] ?? 'application/octet-stream');
-          response.end(body);
+          // The links to the example apps name the port of `npm run sites -- preview docs`. Here this server answers.
+          response.end(name === 'docs' && candidate.endsWith('.html') ? body.toString().replaceAll('http://localhost:4431/examples/', '/examples/') : body);
           return;
         } catch {}
       }
