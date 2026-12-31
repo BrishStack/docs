@@ -115,7 +115,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: aminbabu/deploy-kit
-          ref: e138e9278e812a5be4e1a911f2f8408a2dda464b
+          ref: 7141d1cf387aac26293f3422579308fe6684da3f
           path: kit
           persist-credentials: false
       - uses: actions/download-artifact@v8
@@ -140,6 +140,7 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           printf '%s\n\nHost *\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' "$SSH_CONFIG" > ~/.ssh/config
-          { grep -v '^FROM=' <<< "$SITES_CONF"; echo "FROM=$GITHUB_WORKSPACE/docs"; } > sites.conf
+          # Five versions stay on the server: this one, and four to look back at.
+          { grep -vE '^(FROM|KEEP)=' <<< "$SITES_CONF"; echo "FROM=$GITHUB_WORKSPACE/docs"; echo KEEP=5; } > sites.conf
       - run: bash kit/sites.sh -c sites.conf push --no-build
       - run: bash kit/sites.sh -c sites.conf status
