@@ -51,7 +51,7 @@ before(async () => {
           return;
         } catch {}
       }
-      response.writeHead(404).end();
+      response.writeHead(404, { 'content-type': TYPES['.html'] }).end(readFileSync(join(root, '404.html')));
     });
     await new Promise((done) => server.listen(0, '127.0.0.1', done));
     servers.set(name, server);
@@ -110,6 +110,27 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
         if (waitForRain) await page.waitForFunction(() => document.querySelector('.rain')?.classList.contains('ready'));
       };
+
+      if (name === 'router')
+        test('a link of a live example, opened in a new tab, tells where it belongs and leads back', async () => {
+          const start = '/docs/components/';
+          const page = await open(start);
+          const link = page.locator('[data-live] a[href]').last();
+          await link.scrollIntoViewIfNeeded();
+          const inTab = page.context().waitForEvent('page');
+          if (engine !== 'webkit') await link.click({ button: 'middle' });
+          // Playwright's WebKit opens no tab for the middle button.
+          else await (await page.context().newPage()).goto(await link.evaluate((a) => a.href), { referer: page.url() });
+          const tab = await inTab;
+          await tab.getByRole('heading', { level: 1, name: 'Page not found' }).waitFor();
+          await tab.getByText('only inside that example').waitFor();
+          await tab.getByRole('link', { name: 'Back to the example' }).click();
+          await tab.waitForURL((url) => url.pathname === start);
+          // Someone who types a wrong address reads nothing about examples.
+          await page.goto(new URL('/teas/assam', page.url()).href);
+          await page.getByRole('heading', { level: 1, name: 'Page not found' }).waitFor();
+          assert.equal(await page.getByText('only inside that example').count(), 0);
+        });
 
       test('the search of the header opens in the middle, finds, and gives the focus back, at every width', async () => {
         const guide = pages.find((path) => /^\/(docs\/)?[a-z-]+\/$/.test(path) && !/playground|tutorial/.test(path));
