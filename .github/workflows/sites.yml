@@ -56,7 +56,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: .github/beside.sh
+      - run: .github/beside.sh tests
       - run: npm ci
       # The start pages are always tried in Chromium.
       - run: npx playwright install --with-deps chromium ${{ matrix.browser }}

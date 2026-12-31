@@ -8,3 +8,8 @@ done
 # The site of primitives reads the types from the source, and the one of ui shows the Theme Builder.
 (cd primitives && npm ci)
 (cd ui && npm ci && npm run builder:build)
+# Only the tests need these two.
+if [[ "${1:-}" == tests ]]; then
+  (cd js && npm ci)
+  (cd css && npm ci && npm run build)
+fi

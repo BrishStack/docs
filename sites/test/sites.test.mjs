@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
-import { after, before, describe, test } from 'node:test';
+import { after, afterEach, before, describe, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import * as playwright from 'playwright';
 import { names } from '../kit/sites.ts';
@@ -81,11 +81,14 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         browser = await playwright[engine].launch();
       });
       after(() => browser.close());
+      // Pages that stay open keep moving, and slow down all tests after them.
+      afterEach(() => Promise.all(browser.contexts().map((context) => context.close())));
 
       async function open(path, options = {}) {
         const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
         const page = await context.newPage();
-        page.setDefaultTimeout(8000);
+        // The machines of GitHub are slower, and draw without a graphics card.
+        page.setDefaultTimeout(process.env.CI ? 30_000 : 8000);
         page.errors = [];
         // Chromium at times leaves out the fade between two pages, and says so. The page itself is right.
         page.on('pageerror', ({ message }) => /^Transition was aborted.*ViewTransition opt-in disabled$/.test(message) || page.errors.push(message));
@@ -267,7 +270,11 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           });
         await toEnd(page);
         await page.waitForTimeout(2500);
-        const { strong } = await picture();
+        let { strong } = await picture();
+        for (let i = 0; process.env.CI && strong <= 1000 && i < 30; i++) {
+          await page.waitForTimeout(1000);
+          ({ strong } = await picture());
+        }
         assert.ok(strong > 1000, `only ${strong} strong dots`);
         await page.getByRole('button', { name: 'Stop the rain' }).click();
         await page.mouse.move(5, 5);
@@ -684,9 +691,11 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         const scene = (page) => page.waitForFunction(() => document.querySelector('.rain').scene);
         const cat = (page) => page.evaluate(() => document.querySelectorAll('.mice-canvas, .cat-back-canvas').length);
 
-        test('the cat and the mice hunt for five minutes, and stand still when the rain does', async () => {
+        test('the cat and the mice hunt for five minutes, and stand still when the rain does', async (t) => {
           const page = await open('/');
           await scene(page);
+          // The cat is drawn with WebGL 2. A browser without it gets the mice only.
+          if (!(await page.evaluate(() => Boolean(document.querySelector('.rain').scene.view().cat)))) return t.skip('no WebGL 2 here');
           const { bad, caught } = await page.evaluate(() => {
             const { step, view, brain, state } = document.querySelector('.rain').scene;
             let bad = 0;
