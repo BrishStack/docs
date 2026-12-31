@@ -8,21 +8,6 @@ const pen = canvas?.getContext('2d');
 const home = () => document.querySelector('.front-docs-minimal');
 if (pen) start();
 themes();
-fromExample();
-
-/** Links of a live example have addresses that only the example knows. In a new tab they end at the page that is not there. */
-function fromExample() {
-  const heading = document.querySelector('main h1');
-  const from = document.referrer;
-  if (heading?.textContent !== 'Page not found' || !from.startsWith(`${location.origin}/`) || from === location.href) return;
-  const text = document.createElement('p');
-  text.textContent = 'Was it a link of a live example? Its pages are only inside that example. ';
-  const back = document.createElement('a');
-  back.href = from;
-  back.textContent = 'Back to the example';
-  text.append(back);
-  heading.nextElementSibling.after(text);
-}
 
 /** The menu for light, dark or device in the header. press reads the choice on the next page, and keeps it there too. */
 function themes() {

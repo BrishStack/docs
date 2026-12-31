@@ -1,6 +1,6 @@
 // Runs the sites: `npm run sites -- dev css`, `build css`, `preview css`. `build` without a name builds all.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { names, sites } from './kit/sites.ts';
@@ -30,8 +30,12 @@ for (const name of chosen.length ? chosen : ready) {
   if (command !== 'preview' && existsSync(make)) await import(pathToFileURL(make).href);
   // The playground changes what press wrote, and press does not touch files that changed.
   if (command === 'build' && name === 'docs') rmSync(join(siteDir, 'dist'), { recursive: true, force: true });
+  const missing = join(siteDir, 'dist/404.html');
+  if (command === 'build') rmSync(missing, { force: true });
   run([bspress, command, ...options], siteDir);
   if (command !== 'build') continue;
+  cpSync(join(here, 'kit/not-found.js'), join(siteDir, 'dist/assets/not-found.js'));
+  writeFileSync(missing, readFileSync(missing, 'utf8').replace('</body>', '<script type="module" src="/assets/not-found.js"></script></body>'));
   if (name === 'docs') {
     const out = join(siteDir, 'dist');
     const style = join(siteDir, 'playground.css');
