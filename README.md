@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/BrishStack/docs/main/logo/docs-icon.svg" alt="" width="72" height="72">
+
 # BrishStack docs
 
 The documentation site of the BrishStack packages, made with [`@brishstack/press`](https://github.com/BrishStack/press). You can read it at [docs.brishstack.com](https://docs.brishstack.com).
