@@ -25,6 +25,7 @@ pnpm add --save-dev @brishstack/css vite
 ```
 
 ```sh tab=yarn
+yarn config set nodeLinker node-modules
 yarn add --dev @brishstack/css vite
 ```
 

@@ -27,6 +27,7 @@ pnpm add --save-dev vite
 ```
 
 ```sh tab=yarn
+yarn config set nodeLinker node-modules
 yarn add @brishstack/icons
 yarn add --dev vite
 ```

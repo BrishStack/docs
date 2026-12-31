@@ -47,7 +47,7 @@ npm install --save-dev @brishstack/compiler @brishstack/css vite
 
 ```sh tab=pnpm
 mkdir tea && cd tea
-pnpm init
+npm init -y
 npm pkg set type=module
 pnpm add @brishstack/js @brishstack/signals @brishstack/web
 pnpm add --save-dev @brishstack/compiler @brishstack/css vite
@@ -57,6 +57,7 @@ pnpm add --save-dev @brishstack/compiler @brishstack/css vite
 mkdir tea && cd tea
 yarn init -y
 npm pkg set type=module
+yarn config set nodeLinker node-modules
 yarn add @brishstack/js @brishstack/signals @brishstack/web
 yarn add --dev @brishstack/compiler @brishstack/css vite
 ```
@@ -67,6 +68,8 @@ bun init -y
 bun add @brishstack/web
 bun add --dev @brishstack/compiler @brishstack/css vite
 ```
+
+With Yarn, `nodeLinker` gives the project a `node_modules` folder, where `npx` and TypeScript look for packages.
 
 In a hurry? [`npm create brishstack@latest`](cli.md) asks a few questions and makes a whole project, these files included.
 

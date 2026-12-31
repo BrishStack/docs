@@ -27,6 +27,7 @@ pnpm add --save-dev vite
 ```
 
 ```sh tab=yarn
+yarn config set nodeLinker node-modules
 yarn add @brishstack/router
 yarn add --dev vite
 ```

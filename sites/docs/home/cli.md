@@ -20,6 +20,8 @@ yarn create brishstack
 bun create brishstack
 ```
 
+Yarn 4 does not take a version in its first day. If it says that ours is "quarantined", wait a day or use another package manager.
+
 The wizard lets you choose a starter template (`app`, `minimal`, `docs`, `html`, or `library`), add extras to an app (`router`, `ui`, `primitives`, `icons`, `store`), and pick the corners and, with `ui`, the colour. It then installs everything with your package manager and starts a git repository.
 
 In CI or scripts, pass flags directly:
