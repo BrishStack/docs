@@ -49,6 +49,19 @@ Each package gets a site of its own in `sites/`. They are at `https://<name>.bri
 
 Links between the sites lead to ports of this computer. With `ONLINE=1` they lead to `https://<name>.brishstack.com`.
 
+## Put online
+
+`.github/workflows/sites.yml` builds and tests all sites. On `main` it also puts them online, all at the same moment, with [deploy-kit](https://github.com/aminbabu/deploy-kit). Once a day it looks whether a guide in one of the other repositories changed. To start it by hand: Actions, Sites, Run workflow.
+
+It needs an environment called `production` that only `main` may use, with these secrets:
+
+| Secret | What it is |
+| --- | --- |
+| `SSH_KEY` | a private key made only for this, without a passphrase |
+| `SSH_CONFIG` | the server's part of `~/.ssh/config`: `Host`, `HostName`, `Port`, `User` |
+| `SSH_KNOWN_HOSTS` | the server's line in `~/.ssh/known_hosts` |
+| `SITES_CONF` | the settings of `sites.sh` |
+
 ## What is where
 
 - `press.config.ts`: which guides the site has, and their order. A new guide shows by itself, at the end of its list.

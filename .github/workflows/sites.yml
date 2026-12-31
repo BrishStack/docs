@@ -1,0 +1,134 @@
+name: Sites
+
+# Checks and builds the eight sites, and puts them online from `main`. The guides are in the repositories of the
+# packages, so it also looks once a day whether one of those changed. See "Put online" in README.md.
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  schedule:
+    - cron: '20 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sites-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  changed:
+    name: Is there something new?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      yes: ${{ steps.look.outputs.yes }}
+    steps:
+      - id: look
+        run: |
+          if [ "${{ github.event_name }}" = schedule ]; then
+            for repo in docs js css icons primitives ui router press cli; do
+              echo "$repo $(git ls-remote "https://github.com/BrishStack/$repo.git" refs/heads/main | cut -f1)"
+            done > now.txt
+            curl -fsS --max-time 30 https://docs.brishstack.com/built-from.txt -o online.txt || true
+            if cmp -s now.txt online.txt; then echo "Nothing changed."; echo yes=false >> "$GITHUB_OUTPUT"; exit; fi
+          fi
+          echo yes=true >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test (${{ matrix.browser }})
+    needs: changed
+    if: needs.changed.outputs.yes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: .github/beside.sh
+      - run: npm ci
+      # The start pages are always tried in Chromium.
+      - run: npx playwright install --with-deps chromium ${{ matrix.browser }}
+      - run: npm run sites -- build
+      - run: npm run test:sites
+
+  build:
+    name: Build for the internet
+    needs: changed
+    if: needs.changed.outputs.yes == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: .github/beside.sh
+      - run: npm ci
+      - run: npm run sites -- build
+        env:
+          ONLINE: 1
+      - name: Write down what it was built from
+        run: |
+          for repo in docs js css icons primitives ui router press cli; do
+            echo "$repo $(git -C "../$repo" rev-parse HEAD)"
+          done | tee sites/docs/dist/built-from.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sites
+          path: sites/*/dist
+          retention-days: 7
+
+  # Nothing from npm runs here: this is the only job that has the key of the server.
+  deploy:
+    name: Put online
+    needs: [test, build]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://docs.brishstack.com
+    concurrency: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: aminbabu/deploy-kit
+          ref: e138e9278e812a5be4e1a911f2f8408a2dda464b
+          path: kit
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: sites
+          path: docs/sites
+      - name: Prepare the connection
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_CONFIG: ${{ secrets.SSH_CONFIG }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SITES_CONF: ${{ secrets.SITES_CONF }}
+        run: |
+          for name in SSH_KEY SSH_CONFIG SSH_KNOWN_HOSTS SITES_CONF; do
+            [ -n "${!name}" ] || { echo "::error::The secret $name is missing in the environment production."; exit 1; }
+          done
+          # The log is public: where the server is stays out of it.
+          awk 'tolower($1) == "hostname" || tolower($1) == "user" { print "::add-mask::" $2 }' <<< "$SSH_CONFIG"
+          sed -n 's/^REMOTE_DIR=/::add-mask::/p' <<< "$SITES_CONF"
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n\nHost *\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' "$SSH_CONFIG" > ~/.ssh/config
+          { grep -v '^FROM=' <<< "$SITES_CONF"; echo "FROM=$GITHUB_WORKSPACE/docs"; } > sites.conf
+      - run: bash kit/sites.sh -c sites.conf push --no-build
+      - run: bash kit/sites.sh -c sites.conf status
