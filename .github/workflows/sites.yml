@@ -37,7 +37,7 @@ jobs:
           echo yes=true >> "$GITHUB_OUTPUT"
 
   test:
-    name: Test (${{ matrix.browser }})
+    name: Test (${{ matrix.browser }}, ${{ matrix.sites }})
     needs: changed
     if: needs.changed.outputs.yes == 'true'
     runs-on: ubuntu-latest
@@ -46,8 +46,10 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
+        sites: ["docs,js", "css,icons,primitives", "router,ui,press"]
     env:
       BROWSER: ${{ matrix.browser }}
+      SITES: ${{ matrix.sites }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -59,7 +61,16 @@ jobs:
       # The start pages are always tried in Chromium.
       - run: npx playwright install --with-deps chromium ${{ matrix.browser }}
       - run: npm run sites -- build
-      - run: npm run test:sites
+      - run: npm run test:sites 2>&1 | tee test.log
+        shell: bash # with pipefail
+      # On the page of the run, so nobody has to search the log.
+      - name: What failed
+        if: failure()
+        run: |
+          [ -f test.log ] || exit 0
+          text="$(sed -n '/failing tests:/,$p' test.log | cut -c1-300 | head -c 60000)"
+          text="${text//'%'/%25}"
+          echo "::error title=Failing tests::${text//$'\n'/%0A}"
 
   build:
     name: Build for the internet

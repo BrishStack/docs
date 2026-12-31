@@ -1,4 +1,4 @@
-// Tries every built site: `npm run sites -- build`, then `npm run test:sites`. BROWSER=webkit tries one browser only.
+// Tries every built site: `npm run sites -- build`, then `npm run test:sites`. BROWSER=webkit tries one browser only, SITES=js,css only these sites.
 import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -69,7 +69,7 @@ const literalTags = () => {
 };
 
 for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 'webkit'])
-  for (const name of ready)
+  for (const name of process.env.SITES?.split(',') ?? ready)
     describe(`${name} in ${engine}`, () => {
       const pages = globSync('**/*.html', { cwd: join(here, name, 'dist'), exclude: ['assets/**', 'builder/**', 'sample/**', 'examples/*/**'] })
         .filter((file) => file.endsWith('index.html'))
