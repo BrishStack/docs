@@ -21,7 +21,7 @@ Required runtime dependencies install automatically with `npm`, `pnpm`, `yarn`, 
 
 | Package | What it is | Needs |
 | --- | --- | --- |
-| cli | interactive `brishstack` / `bstack` CLI and `create-brishstack` wizard | nothing (delegates to installed package CLIs) |
+| cli | interactive `brishstack` / `bstack` CLI and `create-brishstack` wizard | nothing: it runs the commands of the packages you installed |
 | css | classes, and a compiler for them | nothing |
 | js | signals, components, a store, and the DOM | nothing. JSX needs its compiler while you build |
 | icons | 304 icons and 32 brand logos | nothing. The JSX components need js |
