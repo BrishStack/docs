@@ -97,7 +97,7 @@ npx bsui add button date-picker
 
 ## Tested, and not tested yet
 
-All 84 run in Chromium, Firefox and WebKit, in light and dark, and pass the automatic check of axe. Screen readers and touch screens have not been tried by hand yet. That comes before the first release.
+All 84 run in Chromium, Firefox and WebKit, in light and dark, and pass the automatic check of axe. Screen readers and touch screens have not been tried by hand yet.
 
 [What we run](https://github.com/BrishStack/ui/tree/main/test/browser)
 

@@ -16,7 +16,7 @@ export default site('js', {
       { text: 'Building pages', pages: ['forms', 'async', 'sharing', 'store', 'dom', 'recipes', 'examples'] },
       { text: 'Whole apps', pages: ['typescript', 'testing', 'server', 'security', 'compiler'] },
       { text: 'Help', pages: ['not-updating', 'errors', 'from-solid-or-vue', 'compare'] },
-      { text: 'Look it up', pages: ['reference', 'reference-web', 'reference-store'] },
+      { text: 'Look it up', pages: ['reference', 'reference-web', 'reference-store', 'details'] },
     ],
   },
 });

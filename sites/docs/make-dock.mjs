@@ -11,7 +11,7 @@ const here = import.meta.dirname;
 const distDir = path.join(here, 'dist');
 const assetsDir = path.join(distDir, 'assets');
 const playgroundDistDir = path.join(assetsDir, 'playground');
-const iconsRoot = path.join(here, '../../../icons');
+const iconsRoot = path.join(here, '../../node_modules/@brishstack/icons');
 const svgStrokeDir = path.join(iconsRoot, 'dist/svg/stroke');
 const svgFillDir = path.join(iconsRoot, 'dist/svg/fill');
 

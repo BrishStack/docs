@@ -182,13 +182,14 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
             // Groups of classes out of sight have no layout, and axe then sees one over the other.
             await page.addStyleTag({ content: '.group-of-classes { content-visibility: visible !important; }' });
             await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-            // Known WAI-ARIA / live-demo overlaps on two package-owned guide pages:
+            // Known WAI-ARIA / live-demo overlaps on three package-owned guide pages:
             // - tree-view: a treeitem's aria-label names the branch, not its nested children (see primitives/test/browser/widgets4.test.tsx).
             // - pagination: the live <Pagination> demo defaults to aria-label="Pages", matching Press's sidebar nav.
+            // - breadcrumb: its live demos are all called "Breadcrumb", and an app has only one on a page.
             const axeRules =
               path === '/docs/tree-view/'
                 ? { 'label-content-name-mismatch': { enabled: false } }
-                : path === '/docs/pagination/'
+                : ['/docs/pagination/', '/docs/breadcrumb/'].includes(path)
                   ? { 'landmark-unique': { enabled: false } }
                   : undefined;
             const axeOptions = axeRules ? { rules: axeRules } : {};

@@ -18,17 +18,17 @@
     "test:sites": "tsc -p sites && node --test sites/test/js-reference.test.mjs sites/test/router-reference.test.mjs sites/test/css-pages.test.mjs sites/test/icon-pages.test.mjs sites/test/press-numbers.test.mjs sites/test/compare-numbers.test.mjs sites/test/start.test.mjs sites/test/sites.test.mjs"
   },
   "devDependencies": {
-    "@brishstack/compiler": "file:../js/packages/compiler",
-    "@brishstack/css": "file:../css",
-    "@brishstack/icons": "file:../icons",
-    "@brishstack/js": "file:../js/packages/core",
-    "@brishstack/press": "file:../press",
-    "@brishstack/primitives": "file:../primitives",
-    "@brishstack/router": "file:../router",
-    "@brishstack/signals": "file:../js/packages/signals",
-    "@brishstack/store": "file:../js/packages/store",
-    "@brishstack/ui": "file:../ui",
-    "@brishstack/web": "file:../js/packages/web",
+    "@brishstack/compiler": "^0.1.1",
+    "@brishstack/css": "^0.1.1",
+    "@brishstack/icons": "^0.1.1",
+    "@brishstack/js": "^0.1.1",
+    "@brishstack/press": "^0.1.1",
+    "@brishstack/primitives": "^0.1.1",
+    "@brishstack/router": "^0.1.1",
+    "@brishstack/signals": "^0.1.1",
+    "@brishstack/store": "^0.1.1",
+    "@brishstack/ui": "^0.1.1",
+    "@brishstack/web": "^0.1.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -37,6 +37,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
   }
 }

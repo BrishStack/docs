@@ -219,7 +219,7 @@ export const Bold = () => {
 
 ## Tested, and not tested yet
 
-Each component runs in Chromium, Firefox and WebKit, with real keys and real focus, and passes the automatic check of axe. Screen readers and touch screens have not been tried by hand yet. That comes before the first release.
+Each component runs in Chromium, Firefox and WebKit, with real keys and real focus, and passes the automatic check of axe. Screen readers and touch screens have not been tried by hand yet.
 
 [What we run](https://github.com/BrishStack/primitives/tree/main/test/browser)
 

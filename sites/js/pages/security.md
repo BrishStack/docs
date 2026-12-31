@@ -34,7 +34,7 @@ Each `renderToStringAsync` and `renderToStream` call captures its own `{ pending
 
 URL attributes and properties (`href`, `src`, `action`, `formAction`, `xlink:href`) are passed through `sanitizeUrl`:
 
-- **`javascript:` and `vbscript:`** URLs (including obfuscated forms) are replaced with `#`.
+- **`javascript:` and `vbscript:`** URLs (including obfuscated forms) are replaced with `#`. In `src` and `data`, which load something, a blocked address becomes `about:blank`.
 - **`data:`** URLs are replaced with `#` except for safe raster images (`image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/avif`, `image/x-icon`, `image/bmp`) and empty `data:,`.
 - **`classList` and `style` objects** iterate own enumerable keys only (`Object.keys` / `Object.hasOwn`), so inherited prototype properties are never toggled as class names or written as CSS properties.
 

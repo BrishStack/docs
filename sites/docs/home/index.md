@@ -52,7 +52,7 @@ export default () => {
 
 ## You can read where it is weak
 
-These are new packages by one person, and they are not released yet. We say what has been tested, what has not, and where another tool is faster.
+These are new packages by one person, first released on 31 December 2026. We say what has been tested, what has not, and where another tool is faster.
 
 [Where the project stands](project.md)
 

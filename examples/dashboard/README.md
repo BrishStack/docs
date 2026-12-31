@@ -12,7 +12,7 @@ A whole app made with BrishStack: numbers that change by themselves, orders to f
 | `src/look.ts` | light, dark and the colour, kept for the next visit |
 | `src/unsaved.tsx` | the question before someone leaves with work that is not saved |
 
-BrishStack is not on npm yet. To run it now, put this repository and those of the packages beside each other, build the packages, and run `npm install` in `docs`. Then, in this folder:
+To run it, clone this repository and run `npm ci` in its first folder. Then, in this folder:
 
 ```sh
 npx vite                                 # while you work on it

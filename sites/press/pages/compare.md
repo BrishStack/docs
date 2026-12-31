@@ -10,7 +10,7 @@ VitePress and Docusaurus are good, free, and used by many large projects. Here i
 | **VitePress** | your project uses Vue, you want Vue components in the text, or many ready plugins |
 | **press** | you want guides that read the same on GitHub, examples that are checked, and pages with very little script |
 
-press is new, and not released yet. The other two have years of use, large communities, and an answer to most questions on the web. If that matters most to you, take one of them.
+press is new: its first release was on 31 December 2026. The other two have years of use, large communities, and an answer to most questions on the web. If that matters most to you, take one of them.
 
 ## What each one does
 

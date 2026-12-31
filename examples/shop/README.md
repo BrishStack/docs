@@ -13,7 +13,7 @@ A shop whose pages are drawn on a server: teas to find, a basket that stays, and
 | `src/theme.css` | the colours, made with `createTheme` |
 | `make-pages.mjs` | makes the shop as files, for a site without a server |
 
-BrishStack is not on npm yet. To run it now, put this repository and those of the packages beside each other, build the packages, and run `npm install` in `docs`. Then, in this folder:
+To run it, clone this repository and run `npm ci` in its first folder. Then, in this folder:
 
 ```sh
 npx vite                            # while you work on it, without the server part

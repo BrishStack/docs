@@ -9,12 +9,11 @@ Where it stands, what comes next, what a version promises, where it runs, how fa
 ## Status
 
 > [!NOTE]
-> Nothing here is on npm yet, apart from `@brishstack/tsconfig`. Names and details can still change until the first release, `0.1.0`.
+> All packages are on npm since 31 December 2026, as `0.1`. Names and details can still change until `1.0.0`.
 
-All eight packages are built and tested, and each has its guides. Before the first release we still want to:
+All eight packages are built and tested, and each has its guides. Every check passes on GitHub, from clean copies. Still to do:
 
-- try them on real phones, with screen readers, and on Windows;
-- see every check pass from clean copies.
+- try them by hand on real phones, with screen readers, and on Windows.
 
 They have been tried in [three larger apps](/examples), and js was [compared with six other libraries](https://js.brishstack.com/docs/compare).
 
@@ -26,7 +25,7 @@ A plan, and no promise. It has no dates, because dates for a small project are g
 
 | When | What |
 | --- | --- |
-| Before `0.1.0` | the checks above, then all packages on npm |
+| Next | the checks above |
 | Until `1.0.0` | real use, which is expected to change some names. A product made with these packages has to run on them for at least a month |
 | After it | an editor for text made of blocks |
 

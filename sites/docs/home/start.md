@@ -35,26 +35,40 @@ export default function App() {
 
 ## Get the packages
 
-Once published, the fastest way to start any BrishStack project is the interactive [BrishStack CLI](/cli) (`npm create brishstack`), which picks your template, theme, and packages and drops you straight into `brishstack dev`.
+You need Node 22.12 or newer.
 
-> [!NOTE]
-> They are not on npm yet, so build the two you need yourself. You need Node 22.12 or newer. After the first release, one `npm install` takes the place of this part.
-
-```sh
-git clone https://github.com/BrishStack/js.git
-git clone https://github.com/BrishStack/css.git
-(cd js && npm ci && npm run build)
-(cd css && npm ci && npm run build)
-```
-
-Then make a folder for the app beside them:
-
-```sh
+```sh tab=npm
 mkdir tea && cd tea
 npm init -y
-npm install ../js/packages/signals ../js/packages/core ../js/packages/web ../css
-npm install --save-dev ../js/packages/compiler vite
+npm pkg set type=module
+npm install @brishstack/web
+npm install --save-dev @brishstack/compiler @brishstack/css vite
 ```
+
+```sh tab=pnpm
+mkdir tea && cd tea
+pnpm init
+npm pkg set type=module
+pnpm add @brishstack/js @brishstack/signals @brishstack/web
+pnpm add --save-dev @brishstack/compiler @brishstack/css vite
+```
+
+```sh tab=yarn
+mkdir tea && cd tea
+yarn init -y
+npm pkg set type=module
+yarn add @brishstack/js @brishstack/signals @brishstack/web
+yarn add --dev @brishstack/compiler @brishstack/css vite
+```
+
+```sh tab=bun
+mkdir tea && cd tea
+bun init -y
+bun add @brishstack/web
+bun add --dev @brishstack/compiler @brishstack/css vite
+```
+
+In a hurry? [`npm create brishstack@latest`](cli.md) asks a few questions and makes a whole project, these files included.
 
 ## Write the app
 

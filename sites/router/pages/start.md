@@ -2,9 +2,6 @@
 
 From an empty folder to a site whose pages change without a reload. You need one package. It works with any framework, and with none, as here.
 
-> [!NOTE]
-> The packages are not on npm yet. Until the first release, build them yourself: [Start with a small app](https://docs.brishstack.com/start#get-the-packages) shows how for js and css, and the others go the same way. All else on this page stays the same.
-
 ## 1. Make a project
 
 You need Node 22.12 or newer.

@@ -40,6 +40,6 @@ Required runtime dependencies install automatically with `npm`, `pnpm`, `yarn`, 
 
 ## When another tool is the better choice
 
-- You need something that many teams have used for years. All of this is new, and [not released yet](project.md#status).
+- You need something that many teams have used for years. All of this is new, and [names can still change](project.md#status).
 - You need ready parts from others, such as charts or maps. There are none for js yet.
 - You must support browsers older than the [last two versions](project.md#browsers).

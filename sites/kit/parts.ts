@@ -94,7 +94,7 @@ export const parts = (own: Site) => {
   const Header = (view: View) => {
     const { SearchButton, Languages } = view.parts;
     const t = say(view);
-    return html`<header class="contents"><p class="press-notice">${view.notice}</p><div class="top">
+    return html`<header class="contents">${view.notice ? html`<p class="press-notice">${view.notice}</p>` : null}<div class="top">
       <div class="top-in">
         <nav class="flex items-center gap-1" aria-label=${t('BrishStack sites', 'BrishStack-এর site')}><a class="brand" href=${view.home} aria-label=${`BrishStack ${own}, ${t('home', 'home')}`}>${raw(mark(own, 32))}${raw(word(own, 15))}</a>
         <details class="menu family">

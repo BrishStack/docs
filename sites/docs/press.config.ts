@@ -52,7 +52,6 @@ const bangla = {
 
 export default site('docs', {
   languages: { en: { name: 'English' }, bn: { name: 'বাংলা', from: 'bn', texts: bangla } },
-  notice: { en: 'Not released yet. Names can still change.', bn: 'এখনো release হয়নি, নাম বদলাতে পারে।' },
   nav: [
     { text: { en: 'Start', bn: 'শুরু' }, to: '/start' },
     { text: { en: 'Learn', bn: 'শিখুন' }, to: '/learn' },

@@ -13,7 +13,7 @@ A whole app made with BrishStack: signing in with a code, people and what they m
 | `src/session.ts` | who is signed in |
 | `src/server.ts` | a pretend server. It checks each right again, as yours must |
 
-BrishStack is not on npm yet. To run it now, put this repository and those of the packages beside each other, build the packages, and run `npm install` in `docs`. Then, in this folder:
+To run it, clone this repository and run `npm ci` in its first folder. Then, in this folder:
 
 ```sh
 npx vite                             # while you work on it

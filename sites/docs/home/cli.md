@@ -2,9 +2,6 @@
 
 `@brishstack/cli` gives you one interactive entry point — `brishstack` (short alias: `bstack`) — to create projects, run a live dev hub, add packages and UI components, search icons, tune themes, run diagnostics, and upgrade in lockstep.
 
-> [!NOTE]
-> It is not on npm yet. Until the first release, the commands on this page find nothing. [Start](start.md) shows how to build the packages yourself.
-
 ## Start a new project
 
 ```sh tab=npm

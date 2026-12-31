@@ -83,9 +83,9 @@ export default () => (
   css: {
     name: 'Only css',
     code: `export default () => (
-  <article class="max-w-sm rounded-3xl bg-linear-to-br from-emerald-700 to-teal-950 p-8 text-white shadow-xl">
+  <article class="max-w-sm rounded-3xl bg-linear-to-br from-jade-700 to-lagoon-950 p-8 text-white shadow-xl">
     <h2 class="text-2xl font-semibold tracking-tight">First flush</h2>
-    <p class="mt-2 text-emerald-50">
+    <p class="mt-2 text-jade-50">
       Picked in March, light and a little flowery. Two minutes in water that no longer boils.
     </p>
   </article>

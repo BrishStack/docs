@@ -13,7 +13,7 @@ React, Preact, Vue, Svelte, Solid and Angular are good, free, and used in real p
 | **Solid** | you like how js works, and want it with years of use behind it |
 | **js** | you want small pages where only the changed place is written again, and packages for styles, components and pages that fit together |
 
-js is not released yet. If that matters to you, take one of the others: they have years of use, and an answer to most questions on the web.
+js is new: its first release was on 31 December 2026. If that matters to you, take one of the others: they have years of use, and an answer to most questions on the web.
 
 ## Size, start and memory
 

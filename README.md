@@ -1,18 +1,23 @@
 # BrishStack docs
 
-The documentation site of the BrishStack packages, made with [`@brishstack/press`](https://github.com/BrishStack/press). It is not on the internet yet.
+The documentation site of the BrishStack packages, made with [`@brishstack/press`](https://github.com/BrishStack/press). You can read it at [docs.brishstack.com](https://docs.brishstack.com).
 
 This repository holds only the first page, a guide to start with, and the settings. The guides of a package are in the `docs` folder of its own repository. Change them there.
 
 ## Run it
 
-You need Node 22.18 or newer. The packages are not on npm yet, so their repositories must be beside this one:
+You need Node 22.18 or newer. The packages come from npm. Their guides and logos come from their repositories, which must be beside this one:
 
 ```text
-js  css  icons  primitives  ui  router  press  docs
+js  css  icons  primitives  ui  router  press  cli  docs
 ```
 
-Build them first, in that order, with `npm ci && npm run build` in each. Then, here:
+Two of them need a step of their own:
+
+- `primitives`: `npm ci`, because its site reads the types from the source.
+- `ui`: `npm ci && npm run builder:build`, for the Theme Builder on its site.
+
+Then, here:
 
 ```sh
 npm ci
@@ -28,7 +33,7 @@ npm run dev
 
 ## The sites of the packages
 
-Each package gets a site of its own in `sites/`. `css` is the first.
+Each package gets a site of its own in `sites/`. They are at `https://<name>.brishstack.com`.
 
 | Command | Does |
 | --- | --- |
@@ -57,7 +62,7 @@ The code of the playground runs in a locked frame, which cannot reach the site. 
 default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'
 ```
 
-There are no checks on GitHub yet: they need the other repositories, which are private until their first release.
+There are no checks on GitHub yet, so run them here before you push.
 
 ## Licence
 

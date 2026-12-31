@@ -17,4 +17,4 @@ Small packages that fit together, or work alone. Pick the job.
 - [Find an icon](https://github.com/BrishStack/icons#readme) `@brishstack/icons`
 - [Write guides like these](/press/getting-started) `@brishstack/press`
 
-Nothing is released yet: none of these packages is on npm, their repositories are private, and names can still change. [How to try them](start.md#get-the-packages).
+The packages are new: until `1.0.0`, names can still change. [How to start](start.md#get-the-packages).

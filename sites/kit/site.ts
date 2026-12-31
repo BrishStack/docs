@@ -10,7 +10,6 @@ export const site = (own: Site, { without = [], sources = [], nav = [], ...rest 
     theme: './theme.css',
     icon: `../../../${own}/logo/${own}.svg`,
     script: '../kit/rain.js',
-    notice: 'Not released yet. Names can still change.',
     updated: true,
     softNav: true,
     codeTheme: {
