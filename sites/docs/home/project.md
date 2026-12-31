@@ -94,11 +94,13 @@ Tried something? Tell us how it went, also when nothing broke. A guide that was 
 
 | Choose | When |
 | --- | --- |
-| Feedback | you tried a package, or you have a question the guides do not answer |
+| Feedback | you tried a package, and want to say how it went |
 | Bug report | something does not do what its guide says |
 | Feature request | something is missing |
 
-It needs a GitHub account, and everyone can read it. A maintainer reads every issue, but there is only one, so an answer can take a while. [What happens with it](https://github.com/BrishStack/.github/blob/main/SUPPORT.md)
+For a question the guides do not answer, use [Q&A](https://github.com/BrishStack/docs/discussions/categories/q-a). To show what you made, use [Show and tell](https://github.com/BrishStack/docs/discussions/categories/show-and-tell).
+
+Both need a GitHub account, and everyone can read them. A maintainer reads everything, but there is only one, so an answer can take a while. [What happens with it](https://github.com/BrishStack/.github/blob/main/SUPPORT.md)
 
 ## Security
 
