@@ -27,7 +27,7 @@ fs.copyFileSync(path.join(here, '../../node_modules/@brishstack/press/dist/searc
 // The dock says about each package what its guide and its package.json say.
 const repos = path.join(here, '../../..');
 const facts = {};
-for (const id of ['js', 'css', 'primitives', 'icons', 'ui', 'router', 'press', 'cli']) {
+for (const id of ['js', 'css', 'primitives', 'icons', 'ui', 'router', 'press', 'editor', 'cli']) {
   const [guide, start] = {
     js: ['js/docs/start.md', 'docs/start/'],
     press: ['press/docs/getting-started.md', 'docs/getting-started/'],
@@ -51,7 +51,7 @@ for (const id of ['js', 'css', 'primitives', 'icons', 'ui', 'router', 'press', '
     optional = short(Object.entries(read(main).peerDependenciesMeta ?? {}).flatMap(([name, { optional }]) => (optional && name.startsWith('@brishstack/') ? [name] : [])));
   }
   comes.delete(id);
-  facts[id] = { install, start, comes: [...comes].sort(), optional: optional.sort() };
+  facts[id] = { install, start, comes: [...comes].sort(), optional: optional.filter((name) => !comes.has(name)).sort() };
 }
 const dock = fs.readFileSync(path.join(here, 'dock.js'), 'utf8');
 if (dock.split('const FACTS = {};').length !== 2) throw new Error('dock.js has no place for the facts of the packages');

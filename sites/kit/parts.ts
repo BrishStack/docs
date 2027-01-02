@@ -160,8 +160,8 @@ export const parts = (own: Site) => {
       <link rel="stylesheet" href="/assets/mice/home.css">
       <div class="front-docs-minimal mac-stage" data-soft-keep="">
         <div class="sr-only">
-          <h1>${t('BrishStack — Eight packages made for each other', 'BrishStack — আটটা package, একটার সঙ্গে আরেকটা মিলিয়ে বানানো')}</h1>
-          <p>${t('Eight MIT-licensed TypeScript packages built to work together or standalone:', 'আটটা TypeScript package, license MIT। সব একসঙ্গে নিন, বা যেটা লাগে সেটা:')} @brishstack/js, @brishstack/css, @brishstack/primitives, @brishstack/icons, @brishstack/ui, @brishstack/router, @brishstack/press, ${t('and ', '')}@brishstack/cli.</p>
+          <h1>${t('BrishStack — Nine packages made for each other', 'BrishStack — নয়টা package, একটার সঙ্গে আরেকটা মিলিয়ে বানানো')}</h1>
+          <p>${t('Nine MIT-licensed TypeScript packages built to work together or standalone:', 'নয়টা TypeScript package, license MIT। সব একসঙ্গে নিন, বা যেটা লাগে সেটা:')} @brishstack/js, @brishstack/css, @brishstack/primitives, @brishstack/icons, @brishstack/ui, @brishstack/router, @brishstack/press, @brishstack/editor, ${t('and ', '')}@brishstack/cli.</p>
           <nav aria-label=${t('Ecosystem summary', 'এক নজরে')}>
             <ul>
               <li><a href=${`${to}/start/`}>${t('Start with a small app', 'ছোট একটা app দিয়ে শুরু করুন')}</a></li>

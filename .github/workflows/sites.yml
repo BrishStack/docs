@@ -1,6 +1,6 @@
 name: Sites
 
-# Checks and builds the eight sites, and puts them online from `main`. The guides are in the repositories of the
+# Checks and builds the nine sites, and puts them online from `main`. The guides are in the repositories of the
 # packages, so it also looks once a day whether one of those changed. See "Put online" in README.md.
 on:
   pull_request:

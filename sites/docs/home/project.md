@@ -11,7 +11,7 @@ Where it stands, what comes next, what a version promises, where it runs, how fa
 > [!NOTE]
 > All packages are on npm since 31 December 2026, as `0.1`. Names and details can still change until `1.0.0`.
 
-All eight packages are built and tested, and each has its guides. Every check passes on GitHub, from clean copies. Still to do:
+All nine packages are built and tested, and each has its guides. Every check passes on GitHub, from clean copies. Still to do:
 
 - try them by hand on an iPhone, on more of Android than three components, with screen readers, and on Windows.
 
@@ -25,9 +25,8 @@ A plan, and no promise. It has no dates, because dates for a small project are g
 
 | When | What |
 | --- | --- |
-| Next | the checks above |
+| Next | the checks above, and tables in the editor |
 | Until `1.0.0` | real use, which is expected to change some names. A product made with these packages has to run on them for at least a month |
-| After it | an editor for text made of blocks |
 
 Some things we do not plan, so that you need not wait for them:
 

@@ -8,7 +8,7 @@ const WORDS = {
   'Open interactive brishstack / bstack terminal': 'Terminal-এ brishstack / bstack command চালিয়ে দেখুন',
   'Browse all 336 icons (stroke & fill) with live inspector': '৩৩৬টা icon, search করে সোজা copy করুন',
   'Appearance, Desktop & Dock, Rain, Shell, Accessibility & Shortcuts': 'Theme, dock, বৃষ্টি, terminal আর shortcut',
-  'Packages Directory': 'সব package', 'Compare all 8 BrishStack packages & verified stats': 'আটটা package পাশাপাশি compare করুন',
+  'Packages Directory': 'সব package', 'Compare all 9 BrishStack packages & verified stats': 'নয়টা package পাশাপাশি compare করুন',
   'Sweep a wave of rain across BRISHSTACK': 'BRISHSTACK-এর ওপর দিয়ে এক পশলা বৃষ্টি',
   'Toggle Light / Dark': 'Light / dark mode বদলান', 'Switch desktop appearance mode': 'চোখে যেটা আরাম লাগে',
   'Start Guide': 'শুরু করুন', 'Start with a small app using BrishStack': 'পাঁচ মিনিটে ছোট একটা app',
@@ -26,7 +26,7 @@ const WORDS = {
   'Which package?': 'কোন package-টা নেবেন?', 'Guide to picking the right BrishStack package': 'কাজ বুঝে package বেছে নিন',
   'Status, roadmap, versions, browsers, benchmarks & security': 'Project এখন কোথায় আছে, সামনে কী আসছে, কোথায় কোথায় চলে',
   // Packages
-  'Packages · 8 in ecosystem': 'Packages · মোট ৮টা', '8 packages · MIT': '৮টা package · MIT',
+  'Packages · 9 in ecosystem': 'Packages · মোট ৯টা', '9 packages · MIT': '৯টা package · MIT',
   'Filter packages…': 'Package filter করুন…', 'Filter packages': 'Package filter করুন', 'All Packages': 'সব package', 'No matching packages': 'এমন কোনো package নেই',
   '62 classes · safe': '৬২টা class · safe', '45 primitives': '৪৫টা primitive', '84 components': '৮৪টা component', '304 · 32 logos': '৩০৪টা · ৩২টা logo', 
   'Fine-grained reactivity, stores, streaming SSR, and hydration.': 'State-এর যেটুকু বদলায়, DOM-এর শুধু সেটুকুই update হয়। সঙ্গে store, streaming SSR আর hydration।',
@@ -72,7 +72,7 @@ const WORDS = {
   'Cancel line / exit raw dev mode': 'Line cancel, বা dev mode থেকে বের হওয়া', 'Line start / end · kill before / after': 'Line-এর শুরু / শেষ · আগের / পরের অংশ delete',
   // About
   'MIT Licensed · Zero Cookies & Trackers': 'MIT license · cookie নেই, tracker নেই', 'Verified Ecosystem Specifications': 'এক নজরে',
-  '8 (js, css, primitives, icons, ui, router, press, cli)': '৮টা (js, css, primitives, icons, ui, router, press, cli)', '84 components + Theme Builder': '৮৪টা component, সঙ্গে Theme Builder',
+  '9 (js, css, primitives, icons, ui, router, press, editor, cli)': '৯টা (js, css, primitives, icons, ui, router, press, editor, cli)', '84 components + Theme Builder': '৮৪টা component, সঙ্গে Theme Builder',
   '45 unstyled accessible behaviors': '৪৫টা unstyled, accessible component', '304 UI icons (18 sets) + 32 brand logos': '৩০৪টা icon (১৮টা set), ৩২টা brand logo',
   '62 classes · safe by default': '৬২টা class · safe by default', 'Markdown sites · 3.3 kB runtime JS': 'Markdown থেকে site · browser-এ JS মাত্র 3.3 kB', 'bsh 1.0 (BrishOS in-house shell)': 'bsh 1.0 (নিজেদের বানানো shell)',
   // Messages

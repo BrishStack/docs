@@ -1,6 +1,6 @@
 # Which package
 
-Eight packages, each with one job. Take the one you need.
+Nine packages, each with one job. Take the one you need.
 
 ## By what you want to do
 
@@ -12,6 +12,7 @@ Eight packages, each with one job. Take the one you need.
 | keep your own look, and get the behaviour | [primitives](https://primitives.brishstack.com) | js |
 | draw icons | [icons](https://icons.brishstack.com) | anything that has HTML |
 | move between pages without a reload | [router](https://router.brishstack.com) | js, a plain page, or another framework |
+| let people write, with headings, pictures and columns | [editor](https://editor.brishstack.com) | js, a plain page, or another framework |
 | make a site from Markdown | [press](https://press.brishstack.com) | no app needed |
 | start a project, add parts and check it from the terminal | [cli](cli.md) | all of them |
 
@@ -28,13 +29,14 @@ Required runtime dependencies install automatically with `npm`, `pnpm`, `yarn`, 
 | router | addresses, pages and their data | nothing. The JSX components need js |
 | primitives | menus, dialogs, dates and more, 45 in all, without a look | js |
 | ui | 84 components with a look | js, css, primitives, icons |
-| press | a generator for sites like this one | all the others (with router optional for `softNav`), plus Vite and TypeScript |
+| editor | a place to write, made of blocks | primitives, icons. The component needs js |
+| press | a generator for sites like this one | all the others but editor (with router optional for `softNav`), plus Vite and TypeScript |
 
 ## Three questions that come up
 
 **primitives or ui?** With ui you start with something finished and change its [colours, corners and font](https://ui.brishstack.com/docs/theming). With primitives you start with no look at all. The two mix: ui is made of primitives, and the parts have the same names.
 
-**Can I use this with React or Vue?** css and icons work anywhere. [router](https://router.brishstack.com/docs/any-framework) and [primitives](https://primitives.brishstack.com/docs/any-library) come ready for React, Preact, Vue, Solid, Svelte and Angular. js and ui are a framework of their own, and do not go inside a React tree. [Coming from React or Vue](from-react.md)
+**Can I use this with React or Vue?** css and icons work anywhere. [router](https://router.brishstack.com/docs/any-framework), [primitives](https://primitives.brishstack.com/docs/any-library) and [editor](https://editor.brishstack.com/docs/any-framework) come ready for React, Preact, Vue, Solid, Svelte and Angular. js and ui are a framework of their own, and do not go inside a React tree. [Coming from React or Vue](from-react.md)
 
 **Can a server draw the pages?** Yes, with every package. [How to put them together](guides/server.md)
 
