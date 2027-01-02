@@ -92,7 +92,13 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         page.setDefaultTimeout(process.env.CI ? 30_000 : 8000);
         page.errors = [];
         // Chromium at times leaves out the fade between two pages, and says so. The page itself is right.
-        page.on('pageerror', ({ message }) => /^Transition was aborted.*ViewTransition opt-in disabled$/.test(message) || page.errors.push(message));
+        // A slow browser may finish a change of size in the next frame, and says so. Again and again is a real loop.
+        let late = 0;
+        page.on('pageerror', ({ message }) => {
+          if (/^Transition was aborted.*ViewTransition opt-in disabled$/.test(message)) return;
+          if (/^ResizeObserver loop completed/.test(message) && ++late <= 3) return;
+          page.errors.push(message);
+        });
         page.on('console', (message) => {
           // Safari does not load links ahead without HTTPS, and this server has none.
           // Firefox tells when a page moves on in a tab that is not in front.
