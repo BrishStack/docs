@@ -28,7 +28,7 @@ jobs:
       - id: look
         run: |
           if [ "${{ github.event_name }}" = schedule ]; then
-            for repo in docs js css icons primitives ui router press cli; do
+            for repo in docs js css icons primitives ui router press editor cli; do
               echo "$repo $(git ls-remote "https://github.com/BrishStack/$repo.git" refs/heads/main | cut -f1)"
             done > now.txt
             curl -fsS --max-time 30 https://docs.brishstack.com/built-from.txt -o online.txt || true
@@ -46,7 +46,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
-        sites: ["docs,js", "css,icons,primitives", "router,ui,press"]
+        sites: ["docs,js", "css,icons,primitives", "router,ui,press,editor"]
     env:
       BROWSER: ${{ matrix.browser }}
       SITES: ${{ matrix.sites }}
@@ -91,7 +91,7 @@ jobs:
           ONLINE: 1
       - name: Write down what it was built from
         run: |
-          for repo in docs js css icons primitives ui router press cli; do
+          for repo in docs js css icons primitives ui router press editor cli; do
             echo "$repo $(git -C "../$repo" rev-parse HEAD)"
           done | tee sites/docs/dist/built-from.txt
       - uses: actions/upload-artifact@v7

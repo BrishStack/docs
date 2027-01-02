@@ -2,7 +2,7 @@ import { type Config, defineConfig } from '@brishstack/press';
 import { parts } from './parts.ts';
 import { address, type Site } from './sites.ts';
 
-/** The settings that all eight sites share. */
+/** The settings that all sites share. */
 export const site = (own: Site, { without = [], sources = [], nav = [], ...rest }: Config & { without?: string[] }) =>
   defineConfig({
     title: own === 'docs' ? 'BrishStack' : own,

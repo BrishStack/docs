@@ -86,11 +86,11 @@ function start() {
     const size = canvas.getBoundingClientRect(); if (!size.width) return;
     wide = size.width; tall = size.height; scale = Math.min(devicePixelRatio || 1, wide > 1600 ? 1.5 : 2, sharp);
     ink = getComputedStyle(canvas).color; dark = Number(/[\d.]+/.exec(ink.replace('oklch(', ''))[0]) > (ink.startsWith('rgb') ? 128 : ink.includes('%') ? 50 : 0.5);
-    // On the home page of the docs a cat walks around the word: free floor on both sides, and two lines on a high, narrow page.
-    const front = home(); const two = front && tall > wide * 0.85 && wide < 1200; const flat = front && tall < 400; const dock = flat ? 58 : 84;
+    // Free floor on both sides of the word, and two lines on a high, narrow page. On the home page of the docs a cat walks there, and a dock stands below.
+    const two = tall > wide * 0.85 && wide < 1200; const flat = tall < 400; const dock = home() ? (flat ? 58 : 84) : flat ? 8 : 40;
     const lines = two ? [[0, 5], [5, 10]] : [[0, 10]]; const widths = lines.map(([a, b]) => letters[b - 1].x + letters[b - 1].w - letters[a].x);
-    const room = wide - 2 * (!front ? clamp(wide * 0.035, 16, 64) : two ? clamp(wide * 0.15, 42, 190) : clamp(wide * 0.125, 60, 230));
-    k = Math.min(room / Math.max(...widths), front ? ((tall - dock) * (two ? 0.21 : flat ? 0.4 : 0.32)) / HIGH : Infinity); high = HIGH * k; floor = Math.round(tall - high * (flat ? 0.22 : 0.5) - dock - (front ? clamp((tall - 560) * 0.14, 0, 96) : 0)); // On a high window the word comes up a little, and home.css brings the clouds down.
+    const room = wide - 2 * (two ? clamp(wide * 0.15, 42, 190) : clamp(wide * 0.125, 60, 230));
+    k = Math.min(room / Math.max(...widths), ((tall - dock) * (two ? 0.21 : flat ? 0.4 : 0.32)) / HIGH); high = HIGH * k; floor = Math.round(tall - high * (flat ? 0.22 : 0.5) - dock - clamp((tall - 560) * 0.14, 0, 96)); // On a high window the word comes up a little, and kit.css brings the clouds down.
     const line = two ? high * 1.2 : 0; top = Math.floor(floor - high * 1.75 - line);
     // Where each letter stands. `base` is above the floor for the upper line. The cat needs this too.
     const place = letters.map((letter, i) => { const at = lines.findIndex(([, b]) => i < b); return { x: (wide - widths[at] * k) / 2 + (letter.x - letters[lines[at][0]].x) * k, w: letter.w * k, base: at < lines.length - 1 ? -line : 0 }; });
@@ -274,10 +274,10 @@ function start() {
     drawDrops(1.01, 9, 26);
   }
 
-  // The small drops below the word: how full each letter is, up to where they burst.
+  // The small drops in the settings of the docs home: how full each letter is, up to where they burst.
   const small = [...box.querySelectorAll('.drops li')]; let turn = 0;
   const tell = () => {
-    glasses.forEach((g, i) => { const full = Math.min(1, level(g) / 0.8); small[i].style.setProperty('--full', full === 1 ? '100%' : `${Math.round(14 + 72 * full ** 1.6)}%`); small[i].classList.toggle('full', full === 1); });
+    if (small.length) glasses.forEach((g, i) => { const full = Math.min(1, level(g) / 0.8); small[i].style.setProperty('--full', full === 1 ? '100%' : `${Math.round(14 + 72 * full ** 1.6)}%`); small[i].classList.toggle('full', full === 1); });
     box.style.setProperty('--tint', grade > 0.02 ? css(mix(rgb.primitives[1], tint, grade)) : css(rgb.primitives[1]));
   };
   const still = () => !raining && !hold && !cloud && !drops.length && !sparks.length && !rings.length && (risen < 0 || risen > 2) && glasses.every((g) => Math.abs(g.offSpeed) < 2 && Math.abs(g.tiltSpeed) < 0.02 && g.speed.every((v) => Math.abs(v) < 3));

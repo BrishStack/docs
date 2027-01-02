@@ -303,32 +303,33 @@
   .word-ui { --w1: #ff9ad5; --w2: light-dark(#f0419b, #f050ab); --w3: light-dark(#6d1fc9, #a064ff); }
   .word-router { --w1: light-dark(#a3e635, #b8ef5a); --w2: light-dark(#22b455, #35d673); --w3: light-dark(#047a55, #12a87c); }
   .word-press { --w1: light-dark(#ffb199, #ffc4b0); --w2: light-dark(#ff6a3d, #ff7d55); --w3: light-dark(#a3123a, #f0506c); }
+  .word-editor { --w1: light-dark(#fda4af, #fecdd3); --w2: light-dark(#f43f5e, #fb7185); --w3: light-dark(#9f1239, #e11d48); }
   .word-brishstack { --w1: light-dark(#7dbfe0, #c9e8f3); --w2: light-dark(#2f86bd, #6cc0ea); --w3: light-dark(#24425f, #5f8fc0); }
   .foot p:not(.foot-logo) { color: var(--color-quiet); } .foot p a { text-decoration: underline; }
   @media (width >= 48rem) { .foot-in { grid-template-columns: 2fr 1fr 1fr; } .foot-own { grid-column: auto; } }
 
   /* The rain: a stage as wide as the window. rain.js draws on the canvas behind the logos. */
-  .rain { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: clamp(26rem, 19rem + 22vw, 88svh); margin-top: 1rem; isolation: isolate; }
+  /* On every site as high as the window. A high one has much empty sky: the clouds come down a little, as rain.js brings the word up. */
+  .rain { --near: clamp(0rem, (100svh - 40rem) * .14, 6rem); position: relative; display: flex; flex-direction: column; justify-content: space-between; height: calc(100svh - var(--press-top)); margin-top: 1rem; isolation: isolate; }
   .rain canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; color: var(--color-ink); cursor: crosshair; touch-action: pan-y; }
   .rain > :is(nav, .rain-end) { pointer-events: none; } .rain :is(a, button) { pointer-events: auto; }
-  .clouds { display: flex; justify-content: space-between; max-width: 80rem; margin: auto; padding: 1.5rem clamp(1rem, 3.5vw, 1.75rem) 0; }
+  .clouds { display: flex; justify-content: space-between; max-width: 80rem; margin: var(--near) auto 0; padding: 1.5rem clamp(1rem, 3.5vw, 1.75rem) 0; }
   .clouds li { translate: calc(var(--eye-x, 0) * (1.25rem + var(--at) * .3rem)) calc(var(--eye-y, 0) * 1rem); }
   .clouds a { display: grid; justify-items: center; gap: .625rem; padding: .5rem; font-weight: 600; }
   .clouds svg { width: clamp(2rem, 4.6vw, 4rem); height: auto; filter: drop-shadow(0 .75rem .875rem color-mix(in oklab, var(--glow) 45%, transparent)); transition: translate .5s cubic-bezier(.3, 1.8, .5, 1), scale .5s cubic-bezier(.3, 1.8, .5, 1), filter .3s; }
   .clouds a:is(:hover, :focus-visible) svg { translate: 0 -.375rem; scale: 1.14; filter: drop-shadow(0 1.25rem 1.25rem color-mix(in oklab, var(--glow) 70%, transparent)); } .clouds a:hover span { text-decoration: underline; }
-  .dry { position: absolute; inset: auto 3.5% 5.5rem; } .dry svg { display: block; width: 100%; height: auto; } .rain.ready .dry { display: none; }
-  /* What to do, how full each letter is, and the button: one piece of glass on the wet floor. */
+  .dry { position: absolute; inset: auto 12.5% calc(5.5rem + var(--near)); } .dry svg { display: block; width: 100%; height: auto; } .rain.ready .dry { display: none; }
+  /* What a package is, under its logo. */
+  .clouds a { position: relative; }
+  .cloud-card { position: absolute; top: calc(100% + .375rem); left: 50%; width: max-content; max-width: 15.5rem; padding: .625rem .875rem; translate: -50% 0; border: 1px solid var(--glass-border); border-radius: .875rem; border-end-end-radius: .1875rem; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-rim), 0 1rem 2rem -.75rem rgb(15 23 42 / .3); font-size: .8125rem; font-weight: 500; line-height: 1.4; text-align: center; pointer-events: none; opacity: 0; transform: translateY(-6px) scale(.97); transition: opacity .15s, transform .18s cubic-bezier(.2, 1.3, .4, 1); }
+  .clouds li:first-child .cloud-card { left: 0; translate: none; } .clouds li:last-child .cloud-card { left: auto; right: 0; translate: none; }
+  .clouds a:focus-visible .cloud-card { opacity: 1; transform: none; }
+  @media (hover: hover) { .clouds a:hover .cloud-card { opacity: 1; transform: none; } .clouds a:hover .cloud-card.cloud-card { text-decoration: none; } }
+  @media (width < 48rem), (height < 30rem) { .cloud-card { display: none; } }
+  /* The button that stops it all. On the home page of the docs it is in the settings. */
   .rain:not(.ready) .rain-end { visibility: hidden; }
-  .rain-end { display: grid; place-items: center; padding: 0 1rem 1.25rem; }
-  .pour { display: flex; align-items: center; gap: .625rem 1.25rem; padding: .375rem .375rem .375rem 1.5rem; border-radius: 2rem; border-end-end-radius: .375rem;
-    background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-rim), 0 1rem 2rem -.75rem color-mix(in oklab, var(--tint, #8b5cf6) 55%, transparent); }
-  .foot .pour p { color: var(--color-ink); font-weight: 600; white-space: nowrap; }
-  .drops { display: flex; gap: .5rem; }
-  /* The drop of the logos, with its tip up. Its water is as high as that of its letter. */
-  .drops li { width: .9375rem; height: .9375rem; border-radius: 50% 0 50% 50%; rotate: -45deg; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--hue) 70%, var(--color-ink)); background: linear-gradient(45deg, var(--hue) var(--full, 0%), color-mix(in oklab, var(--hue) 16%, transparent) 0); transition: scale .4s cubic-bezier(.3, 1.8, .5, 1), filter .4s; }
-  .drops li.full { scale: 1.25; filter: drop-shadow(0 0 .375rem var(--hue)); }
+  .rain-end { display: flex; justify-content: flex-end; padding: 0 clamp(1rem, 2vw, 1.75rem) 1.25rem; }
+  .drops { display: none; }
   .pour button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border-end-end-radius: .25rem; cursor: pointer; color: #fff; background: linear-gradient(135deg, color-mix(in oklab, var(--tint, #8b5cf6) 70%, #fff), color-mix(in oklab, var(--tint, #8b5cf6) 72%, #000)); box-shadow: inset 0 1.5px 1px rgb(255 255 255 / .55); transition: scale .4s cubic-bezier(.3, 1.8, .5, 1); }
   .pour button[hidden] { display: none; } .pour button:hover { scale: 1.08; } .pour button:active { scale: .94; }
   .pour svg { fill: currentColor; }
@@ -336,8 +337,18 @@
   @media (prefers-reduced-motion: no-preference) { .clouds svg { animation: cloud 7s ease-in-out calc(var(--at) * -1.3s) infinite; } .rain.dryer .clouds svg, .rain:not(.ready) .clouds svg { animation: none; } }
   @keyframes cloud { 50% { transform: translateY(.5rem); } }
   @media (width < 48rem) { .clouds a { padding: .25rem 0; font-size: .75rem; } }
-  @media (width < 30rem) { .pour { display: grid; grid-template-columns: auto auto; column-gap: 1.5rem; } .pour button { grid-area: 1 / 2 / 3; } .drops { gap: .375rem; } .drops li { width: .8125rem; height: .8125rem; } .foot .pour p { font-size: .9375rem; } }
-  @media (prefers-reduced-motion: reduce) { .clouds svg, .drops li, .pour button { transition: none; } }
+  /* High and narrow: the packages get rows with names that can be read and tapped. */
+  @media (width < 40rem) and (orientation: portrait) {
+    .clouds { flex-wrap: wrap; justify-content: center; gap: .25rem 0; width: 100%; padding: .75rem .75rem 0; } .clouds li { flex: 0 0 20%; min-width: 0; translate: none; }
+    .clouds a { gap: .375rem; padding: .375rem 0; } .clouds svg { width: clamp(2rem, 9vw, 2.75rem); }
+  }
+  @media (40rem <= width < 64rem) and (orientation: portrait) { .clouds { width: 100%; padding: 1.5rem 1.75rem 0; } .clouds svg { width: 3.4rem; } }
+  /* Low, as a phone on its side: one row of small signs. */
+  @media (height < 30rem) {
+    .clouds { width: 100%; margin: 0 auto; padding: .25rem 5vw 0; } .clouds li { translate: none; } .clouds a { padding: .25rem .5rem; } .clouds svg { width: 1.9rem; }
+    .clouds a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .clouds svg, .cloud-card, .pour button { transition: none; } }
   @media print { .rain { display: none; } }
 
   @media (width < 25rem) { .theme > summary { width: 2.375rem; } .theme > summary > svg { display: none; } }

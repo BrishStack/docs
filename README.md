@@ -11,7 +11,7 @@ This repository holds only the first page, a guide to start with, and the settin
 You need Node 22.18 or newer. The packages come from npm. Their guides and logos come from their repositories, which must be beside this one:
 
 ```text
-js  css  icons  primitives  ui  router  press  cli  docs
+js  css  icons  primitives  ui  router  press  editor  cli  docs
 ```
 
 Two of them need a step of their own:

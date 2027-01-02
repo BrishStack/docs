@@ -13,7 +13,7 @@ import { address, builder, inBangla, names, type Site, sites } from './sites.ts'
 const icon = (of: Parameters<typeof renderIcon>[0], variant?: 'stroke' | 'fill') =>
   raw(renderIcon(of, { variant, size: '1.125rem', class: 'shrink-0' }));
 // In the order of the rainbow, from left to right.
-const clouds = ['icons', 'press', 'ui', 'primitives', 'js', 'css', 'router', 'cli'] as const;
+const clouds = ['icons', 'press', 'editor', 'ui', 'primitives', 'js', 'css', 'router', 'cli'] as const;
 const rain = JSON.stringify({ row: letters('brishstack'), colours: Object.fromEntries(clouds.map((name) => [name, colours[name]])) });
 /** A colour of that rainbow, from 0 to 1. */
 const hue = (part: number) => {
@@ -100,7 +100,7 @@ export const parts = (own: Site) => {
         <details class="menu family">
           <summary><span class="sr-only">${t('All BrishStack sites', 'BrishStack-এর সব site')}</span>${icon(chevronDown)}</summary>
           <ul>${names.map(
-            (id) => html`<li><a href=${id === 'docs' ? `${hub}${inDocs(view)}/` : address(id)} aria-current=${id === own ? 'true' : undefined}>${raw(mark(id, 36))}<span><b>${id}</b><small>${about(view, id)}</small></span></a></li>`,
+            (id) => html`<li><a href=${id === 'docs' ? `${hub}${inDocs(view)}/` : address(id)} aria-current=${id === own ? 'true' : undefined}>${raw(mark(id, 36))}<span><b>${id}</b>${about(view, id) ? html`<small>${about(view, id)}</small>` : null}</span></a></li>`,
           )}<li class="family-cli"><a href=${`${hub}${inDocs(view)}/cli/`}>${raw(mark('cli', 36))}<span><b>cli</b><small>${t('Create, run & check everything (brishstack · bstack)', 'Create, run আর check, সব এখানে (brishstack · bstack)')}</small></span></a></li></ul>
         </details></nav>
         <nav aria-label=${view.texts.main} class="top-nav">${view.nav.map((link) => html`<a class="nav" href=${link.href} aria-current=${link.current}>${link.text}</a>`)}</nav>
@@ -118,10 +118,9 @@ export const parts = (own: Site) => {
     <div class="rain" data-rain=${rain}>
       <canvas aria-hidden="true"></canvas>
       <div class="dry" aria-hidden="true">${raw(word('brishstack', 190, 'var(--color-line)'))}</div>
-      <nav aria-label=${t('Packages', 'Package')}><ul class="clouds">${clouds.map((id, i) => html`<li style=${`--at:${i};--glow:${colours[id][1]}`}><a href=${id === 'cli' ? `${hub}${inDocs(view)}/cli/` : address(id)} data-cloud=${id}>${raw(mark(id, 64))}<span>${id}</span></a></li>`)}</ul></nav>
+      <nav aria-label=${t('Packages', 'Package')}><ul class="clouds">${clouds.map((id, i) => html`<li style=${`--at:${i};--glow:${colours[id][1]}`}><a href=${id === 'cli' ? `${hub}${inDocs(view)}/cli/` : address(id)} data-cloud=${id}>${raw(mark(id, 64))}<span>${id}</span>${own === 'docs' ? null : html`<span class="cloud-card" aria-hidden="true">${id === 'cli' ? 'Create, run & check everything' : about(view, id)}</span>`}</a></li>`)}</ul></nav>
       <div class="rain-end"><div class="pour">
-        <p>${t('Hold to pour', 'বৃষ্টি চাইলে চেপে ধরুন')}</p>
-        <ul class="drops" aria-hidden="true">${[...'brishstack'].map((_, i) => html`<li style=${`--hue:${hue(i / 9)}`}></li>`)}</ul>
+        ${own === 'docs' ? html`<ul class="drops" aria-hidden="true">${[...'brishstack'].map((_, i) => html`<li style=${`--hue:${hue(i / 9)}`}></li>`)}</ul>` : null}
         <button type="button" data-rain-toggle="" hidden>${icon(pause)}${icon(play)}</button>
       </div></div>
     </div>
@@ -170,7 +169,7 @@ export const parts = (own: Site) => {
               <li><a href=${`${to}/playground/`}>${t('Playground', 'Playground')}</a></li>
               <li><a href=${`${to}/examples/`}>${t('Examples', 'উদাহরণ')}</a></li>
               <li><a href=${`${to}/cli/`}>${t('One CLI for the ecosystem', 'এক CLI-তেই সব')}</a></li>
-              ${names.filter((n) => n !== 'docs').map((n) => html`<li><a href=${address(n)}>@brishstack/${n} — ${about(view, n)}</a></li>`)}
+              ${names.filter((n) => n !== 'docs').map((n) => html`<li><a href=${address(n)}>@brishstack/${n}${about(view, n) ? ` — ${about(view, n)}` : ''}</a></li>`)}
               <li><a href=${`${to}/cli/`}>@brishstack/cli — ${t('Interactive wizard, live dev hub, doctor, and lockstep upgrades.', 'Project create, dev server, health check আর upgrade, সব এক command-এ।')}</a></li>
             </ul>
           </nav>

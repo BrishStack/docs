@@ -134,7 +134,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
 
       test('the search of the header opens in the middle, finds, and gives the focus back, at every width', async () => {
         const guide = pages.find((path) => /^\/(docs\/)?[a-z-]+\/$/.test(path) && !/playground|tutorial/.test(path));
-        const word = { docs: 'signal', js: 'signal', css: 'colour', primitives: 'dialog', icons: 'icon', ui: 'button', router: 'route', press: 'search' }[name];
+        const word = { docs: 'signal', js: 'signal', css: 'colour', primitives: 'dialog', icons: 'icon', ui: 'button', router: 'route', press: 'search', editor: 'block' }[name];
         for (const path of ['/', guide])
           for (const width of [1280, 820, 390, 320]) {
             const where = `${path} at ${width}`;
@@ -273,6 +273,38 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         await page.goForward();
         await rain(true);
       });
+
+      if (name !== 'docs')
+        test('the footer is the stage of the docs home: a whole window, free floor beside the word, and a card for each logo', async () => {
+          for (const [width, height, lines] of [[1280, 800, 1], [390, 844, 2]]) {
+            const page = await open('/', { viewport: { width, height } });
+            await toEnd(page);
+            await page.waitForFunction(() => document.querySelector('.rain').row);
+            const seen = await page.evaluate(() => {
+              const box = document.querySelector('.rain');
+              const { letters, floor } = box.row;
+              const high = box.getBoundingClientRect().height;
+              const clouds = [...box.querySelectorAll('.clouds a')].map((a) => a.getBoundingClientRect());
+              const over = clouds.some((a, at) => clouds.slice(at + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+              return { high, bar: document.querySelector('.top').getBoundingClientRect().height, lines: new Set(letters.map(({ base }) => base)).size, left: Math.min(...letters.map(({ x }) => x)), floor, over, inside: clouds.every(({ left, right }) => left >= 0 && right <= innerWidth) };
+            });
+            assert.ok(Math.abs(seen.high + seen.bar - height) < 60, `${width}: the stage is ${seen.high} high`);
+            assert.equal(seen.lines, lines, `${width}: lines`);
+            assert.ok(seen.left >= 42, `${width}: the word begins at ${seen.left}`);
+            assert.ok(seen.floor < seen.high, `${width}: the floor is out of sight`);
+            assert.deepEqual([seen.over, seen.inside], [false, true], `${width}: the logos have no room`);
+            assert.equal(await page.getByText('Hold to pour').count(), 0);
+            if (lines === 1)
+              for (const at of ['icons', 'cli']) {
+                await page.locator(`[data-cloud=${at}]`).hover();
+                const card = page.locator(`[data-cloud=${at}] .cloud-card`);
+                await page.waitForFunction((at) => getComputedStyle(document.querySelector(`[data-cloud=${at}] .cloud-card`)).opacity === '1', at);
+                const box = await card.boundingBox();
+                assert.ok(box.x >= 0 && box.x + box.width <= width, `${at}: the card is cut`);
+              }
+            assert.deepEqual(page.errors, []);
+          }
+        });
 
       // The home page of the docs has the button of the rain in its settings.
       if (name !== 'docs') test('the letters of the footer rise, and the rain stops when asked', async () => {

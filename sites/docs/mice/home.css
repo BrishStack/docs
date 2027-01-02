@@ -1,8 +1,4 @@
 /* The canvases of the cat and the mice. */
-/* A high window has much empty sky. The clouds come down a little, as rain.js brings the word up. */
-.rain { --near: clamp(0rem, (100svh - 40rem) * .14, 6rem); }
-.rain .dry { inset: auto 12.5% calc(5.5rem + var(--near)); }
-.rain .clouds { margin-top: var(--near); }
 .rain canvas:is(.cat-back-canvas, .mice-canvas) { pointer-events: none; }
 .rain canvas.cat-back-canvas { z-index: -2; }
 .rain canvas.mice-canvas { z-index: 0; }
@@ -37,22 +33,8 @@
   body:has(.front-docs-minimal) .tools details.menu:not(.theme) > summary { padding-inline: .375rem; }
   body:has(.front-docs-minimal) .press-bar > .side summary { inset-inline-end: 7.6rem; }
 }
-/* High and narrow: the packages get rows with names that can be read and tapped. */
-@media (width < 40rem) and (orientation: portrait) {
-  .rain .clouds { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem 0; width: 100%; margin: var(--near) auto 0; padding: .75rem .75rem 0; }
-  .rain .clouds li { min-width: 0; translate: none; }
-  .rain .clouds a { gap: .375rem; padding: .375rem 0; font-size: .8125rem; }
-  .rain .clouds svg { width: clamp(2.1rem, 10vw, 2.75rem); }
-}
-@media (40rem <= width < 64rem) and (orientation: portrait) {
-  .rain .clouds { width: 100%; padding: 1.5rem 1.75rem 0; }
-  .rain .clouds svg { width: 3.4rem; }
-}
-/* Low: every line counts. The packages become one row of small signs, the dock gets thin. */
+/* Low: every line counts. The dock gets thin. */
 @media (height < 30rem) {
-  .rain .clouds { width: 100%; margin: 0 auto; padding: .25rem 5vw 0; }
-  .rain .clouds li { translate: none; } .rain .clouds a { padding: .25rem .5rem; } .rain .clouds a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .rain .clouds svg { width: 1.9rem; }
   .mac-dock.mac-dock { --dock-icon-size: 1.9rem !important; padding: 5px 10px 6px; height: calc(var(--dock-icon-size) + 12px); border-radius: 14px; border-end-end-radius: 5px; }
   .mac-dock-wrap { bottom: .35rem; }
 }

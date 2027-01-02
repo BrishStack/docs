@@ -1,4 +1,4 @@
-/** The eight sites: name, one line, port on this Mac, hue and chroma of their colour. */
+/** The nine sites: name, one line, port on this Mac, hue and chroma of their colour. */
 export const sites = {
   docs: ['Start here, and find anything', 4431, 0, 0],
   js: ['Update only what changed', 4433, 257, 0.189],
@@ -8,6 +8,7 @@ export const sites = {
   ui: ['84 finished components', 4436, 338, 0.224],
   router: ['Links that cannot be wrong', 4437, 145, 0.167],
   press: ['Markdown to a site like this', 4438, 43, 0.146],
+  editor: ['A text editor made of blocks', 4441, 12, 0.19],
 } as const;
 /** The same lines in Bangla. Only the docs have pages in it. */
 export const inBangla: Record<keyof typeof sites, string> = {
@@ -19,6 +20,8 @@ export const inBangla: Record<keyof typeof sites, string> = {
   ui: '৮৪টা ready-made component',
   router: 'Type-safe routing',
   press: 'Markdown থেকে docs site',
+  // Not in Bangla yet: the line is left out there.
+  editor: '',
 };
 export type Site = keyof typeof sites;
 export const names = Object.keys(sites) as Site[];

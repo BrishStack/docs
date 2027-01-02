@@ -15,11 +15,12 @@
     "theme": "node theme/make.mjs",
     "test": "tsc -p playground && node --test --test-concurrency=2 theme/make.test.mjs playground/test/page.test.mjs",
     "test:examples": "tsc -p examples/dashboard && vite build examples/dashboard && tsc -p examples/shop && npm --prefix examples/shop run build && tsc -p examples/admin && vite build examples/admin && node --test examples/dashboard/test/dashboard.test.mjs examples/shop/test/shop.test.mjs examples/admin/test/admin.test.mjs",
-    "test:sites": "tsc -p sites && node --test sites/test/js-reference.test.mjs sites/test/router-reference.test.mjs sites/test/css-pages.test.mjs sites/test/icon-pages.test.mjs sites/test/press-numbers.test.mjs sites/test/compare-numbers.test.mjs sites/test/start.test.mjs sites/test/sites.test.mjs"
+    "test:sites": "tsc -p sites && node --test sites/test/js-reference.test.mjs sites/test/router-reference.test.mjs sites/test/editor-reference.test.mjs sites/test/css-pages.test.mjs sites/test/icon-pages.test.mjs sites/test/press-numbers.test.mjs sites/test/compare-numbers.test.mjs sites/test/start.test.mjs sites/test/sites.test.mjs"
   },
   "devDependencies": {
     "@brishstack/compiler": "^0.1.1",
     "@brishstack/css": "^0.1.1",
+    "@brishstack/editor": "^0.1.1",
     "@brishstack/icons": "^0.1.1",
     "@brishstack/js": "^0.1.1",
     "@brishstack/press": "^0.1.1",

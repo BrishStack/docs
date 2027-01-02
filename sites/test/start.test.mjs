@@ -54,6 +54,17 @@ const starts = {
     await page.getByText('Welcome').waitFor();
     assert.ok(await page.evaluate(() => window.stays), 'the page was loaded again');
   },
+  editor: async (page) => {
+    const note = page.getByRole('textbox', { name: 'Your note' });
+    await note.click();
+    await page.keyboard.type('# Tea');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('Hot water first.');
+    await note.getByRole('heading', { name: 'Tea' }).waitFor();
+    await page.reload();
+    await note.getByRole('heading', { name: 'Tea' }).waitFor();
+    await note.getByText('Hot water first.').waitFor();
+  },
 };
 starts['router with js'] = starts.router;
 
@@ -126,7 +137,7 @@ for (const [name, use] of Object.entries(starts))
 
 test('each package shows what can be added to it, by its right name and with its guide', () => {
   const pages = { js: join(js, 'docs/start.md'), press: join(js, '../press/docs/getting-started.md') };
-  for (const site of ['js', 'css', 'icons', 'primitives', 'ui', 'router', 'press']) {
+  for (const site of ['js', 'css', 'icons', 'primitives', 'ui', 'router', 'press', 'editor']) {
     const text = readFileSync(pages[site] ?? join(sites, site, 'pages/start.md'), 'utf8').split('## Add what you need')[1]?.split('\n## ')[0];
     assert.ok(text, `${site} has no such list`);
     const rows = [...text.matchAll(/^\| .* \| `npm install (?:--save-dev )?([^`]+)` \| \[.*\]\((\S+)\) \|$/gm)];
