@@ -81,6 +81,12 @@ An `EditorEvent` has `document`, `selection` and `operations`: a list of `Operat
 | `setColumns(id, count)` | |
 | `onCurrent(command)` | for the block in use |
 
+| Tables | at the cell with the caret |
+| --- | --- |
+| `addRow(1)`, `addColumn(1)` | `-1` for above and before |
+| `removeRow`, `removeColumn` | all that the selection touches |
+| `goToCell(1)` | the next cell. `-1` for the one before |
+
 A command of your own gets an `Edit`, and gives `true` if it did something.
 
 ## Your own kinds

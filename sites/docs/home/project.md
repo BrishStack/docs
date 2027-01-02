@@ -25,7 +25,7 @@ A plan, and no promise. It has no dates, because dates for a small project are g
 
 | When | What |
 | --- | --- |
-| Next | the checks above, and tables in the editor |
+| Next | the checks above |
 | Until `1.0.0` | real use, which is expected to change some names. A product made with these packages has to run on them for at least a month |
 
 Some things we do not plan, so that you need not wait for them:

@@ -4,7 +4,7 @@ home: true
 
 # People write, you get plain JSON
 
-A text editor made of blocks: titles, lists, tasks, pictures, videos, columns, and your own. For BrishStack, React, Preact, Vue, Solid, Svelte and Angular, or a page without any of them.
+A text editor made of blocks: titles, lists, tasks, tables, pictures, videos, columns, and your own. For BrishStack, React, Preact, Vue, Solid, Svelte and Angular, or a page without any of them.
 
 ```sh tab=npm
 npm install @brishstack/editor
@@ -167,7 +167,7 @@ const html = ok ? renderHtml(sent) : undefined;
 
 ## Your hands stay on the keys
 
-Everything works without a mouse: moving blocks, columns, pictures, and every tool.
+Everything works without a mouse: moving blocks, tables, columns, pictures, and every tool.
 
 [All keys](/docs/keyboard)
 
@@ -181,16 +181,16 @@ Everything works without a mouse: moving blocks, columns, pictures, and every to
 
 ## What it weighs, and what is missing
 
-Minified and compressed. A test fails when one of them grows past its limit. Not there yet: tables, and several people writing in one text at once. Phones and screen readers have not been tried by hand yet.
+Minified and compressed. A test fails when one of them grows past its limit. Not there yet: several people writing in one text at once. Phones and screen readers have not been tried by hand yet.
 
 [What nobody has tried yet](/docs/not-working)
 
 | An app that uses | Loads |
 | --- | ---: |
-| The whole editor, at most | 54 kB |
+| The whole editor, at most | 57 kB |
 | Its styles | 3.8 kB |
-| Only the document, its checks and commands | 4.9 kB |
-| Only the HTML of a document | 4 kB |
+| Only the document, its checks and commands | 5 kB |
+| Only the HTML of a document | 4.3 kB |
 
 ## Goes with
 

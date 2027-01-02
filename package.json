@@ -20,7 +20,7 @@
   "devDependencies": {
     "@brishstack/compiler": "^0.1.1",
     "@brishstack/css": "^0.1.1",
-    "@brishstack/editor": "^0.1.1",
+    "@brishstack/editor": "^0.2.0",
     "@brishstack/icons": "^0.1.1",
     "@brishstack/js": "^0.1.1",
     "@brishstack/press": "^0.1.1",

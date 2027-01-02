@@ -12,6 +12,11 @@ const first: EditorDocument = {
       type: 'list',
       data: { kind: 'tasks', items: [{ text: 'Boil the water', checked: true }, { text: 'Add ginger and cardamom' }, { text: 'Pour in the milk' }] },
     },
+    {
+      id: 't',
+      type: 'table',
+      data: { head: true, rows: [[{ text: 'For one cup' }, { text: 'How much' }], [{ text: 'Milk' }, { text: '100 ml' }], [{ text: 'Black tea' }, { text: '1 spoon' }]] },
+    },
     { id: 'd', type: 'quote', data: { text: 'There is no hurry.' } },
     { id: 'e', type: 'paragraph', data: { text: '' } },
   ],
