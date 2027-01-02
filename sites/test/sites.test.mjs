@@ -2035,8 +2035,8 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
         test(`${path} loads at most ${limit} kB of script, live examples aside`, async () => {
           const page = await open(path);
           await page.waitForTimeout(800);
-          const soft = page.scripts.filter(({ url }) => url.endsWith('/assets/soft.js'));
-          const base = page.scripts.filter(({ url }) => !url.endsWith('/assets/soft.js'));
+          const soft = page.scripts.filter(({ url }) => new URL(url, 'http://x').pathname.endsWith('/assets/soft.js'));
+          const base = page.scripts.filter(({ url }) => !new URL(url, 'http://x').pathname.endsWith('/assets/soft.js'));
           const size = base.reduce((sum, { body }) => sum + gzipSync(body).length, 0);
           assert.ok(size > 0 && size <= limit * 1000, `base ${size} bytes`);
           for (const { body } of soft) {

@@ -16,7 +16,7 @@ const pages = Object.fromEntries(
   ),
 );
 const shell = read('playground/index.html');
-const [, base] = /href="([^"]*)assets\/press\.css"/.exec(shell);
+const [, base] = /href="([^"]*)assets\/press\.css[?"]/.exec(shell);
 /** The classes of the header, which no file here has. */
 const candidates = new Set([...shell.matchAll(/ class="([^"]*)"/g)].flatMap(([, names]) => names.replaceAll('&amp;', '&').split(/\s+/)));
 
@@ -35,7 +35,7 @@ const replace = (text, from, to) => {
   return text.replace(from, to);
 };
 for (const file of Object.keys(pages)) {
-  let html = replace(read(file), `${base}assets/press.css`, base + sheet);
+  let html = replace(read(file), /(?<=<link rel="stylesheet" href=")[^"]*assets\/press\.css[^"]*/, base + sheet);
   html = replace(html, '</head>', `<script type="module" src="${base}${page[0].fileName}"></script>\n</head>`);
   html = replace(
     html,
