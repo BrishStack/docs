@@ -1894,7 +1894,7 @@ for (const engine of process.env.BROWSER?.split(',') ?? ['chromium', 'firefox', 
           await example.scrollIntoViewIfNeeded();
           const frame = page.frameLocator('[data-live] iframe');
           const both = async (title) => {
-            await page.waitForFunction((title) => document.querySelector('[data-live] textarea').value.startsWith(`# ${title}`), title);
+            await page.waitForFunction((title) => document.querySelector('[data-live] textarea')?.value.startsWith(`# ${title}`), title);
             await frame.getByRole('heading', { level: 1, name: title }).waitFor();
           };
           const press = (label) => example.getByRole('button', { name: label, exact: true }).click();
