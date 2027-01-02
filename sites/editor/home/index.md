@@ -181,7 +181,7 @@ Everything works without a mouse: moving blocks, tables, columns, pictures, and 
 
 ## What it weighs, and what is missing
 
-Minified and compressed. A test fails when one of them grows past its limit. Not there yet: several people writing in one text at once. Phones and screen readers have not been tried by hand yet.
+Minified and compressed. A test fails when one of them grows past its limit. Not there yet: several people writing in one text at once. By hand it was tried in Chrome on an Android phone; iPhones and screen readers not yet.
 
 [What nobody has tried yet](/docs/not-working)
 
